@@ -19,11 +19,6 @@ public class ChroniclesApplication {
 	}
 
 	@Bean
-	public PasswordEncoder passwordEncoder() {
-		return new BCryptPasswordEncoder();
-	}
-
-	@Bean
 	public ModelMapper instanceModelMapper() {
 		ModelMapper mapper = new ModelMapper();
 		return mapper;

@@ -1,28 +1,27 @@
 package it.aulab.chronicles.config;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-
-import it.aulab.chronicles.services.CustomUserDetailsService;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
-@EnableWebSecurity
 public class SecurityConfig {
 
-    @Autowired
-    private CustomUserDetailsService customUserDetailsService;
+    private final JwtAuthFilter jwtAuthFilter;
 
-    @Autowired
-    private PasswordEncoder passwordEncoder;
+    public SecurityConfig(JwtAuthFilter jwtAuthFilter) {
+        this.jwtAuthFilter = jwtAuthFilter;
+    }
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -30,67 +29,47 @@ public class SecurityConfig {
         http
             .cors(cors -> {})
             .csrf(csrf -> csrf.disable())
-            .authorizeHttpRequests((authorize) ->
-                authorize
-                    .requestMatchers("/admin/dashboard", "/categories/create", "/categories/edit/{id}", "/categories/update/{id}", "/categories/delete/{id}").hasRole("ADMIN")
-                    .requestMatchers("/revisor/dashboard", "/revisor/detail/{id}", "/accept").hasRole("REVISOR")
-                    .requestMatchers("/writer/dashboard", "/articles/create", "/articles/edit/{id}", "/articles/update/{id}", "/articles/delete/{id}").hasRole("WRITER")
-                    .requestMatchers(
-                        "/register/**",
-                        "/register",
-                        "/login",
-                        "/",
-                        "/articles",
-                        "/images/**",
-                        "/articles/detail/**",
-                        "/categories/search/{id}",
-                        "/search/{id}",
-                        "/articles/search",
-                        "/css/**",
-                        "/js/**",
-                        "/webjars/**"
-                    ).permitAll()
-                    .requestMatchers("/api/auth/me").permitAll()
-                    .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/articles/**").permitAll()
-                    .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/articles").hasRole("WRITER")
-                    .requestMatchers("/api/**").authenticated()
-                    .anyRequest().authenticated()
+            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .exceptionHandling(e -> e
+                .defaultAuthenticationEntryPointFor(
+                    new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
+                    req -> req.getRequestURI().startsWith("/api/")
+                )
             )
-            .formLogin(form ->
-                form
-                    .loginPage("/login")
-                    .loginProcessingUrl("/login")
-                    .defaultSuccessUrl("/", true)
-                    .permitAll()
-            )
-            .logout(logout ->
-                logout
-                    .logoutUrl("/logout")
-                    .permitAll()
-            )
-            .exceptionHandling(exception ->
-                exception.accessDeniedPage("/error/403")
-            )
-            .sessionManagement(session ->
-                session
-                    .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
-                    .maximumSessions(1)
-                    .expiredUrl("/login?session-expired=true")
+            .authorizeHttpRequests(auth -> auth
+
+                // AUTH
+                .requestMatchers("/api/auth/login").permitAll()
+                .requestMatchers("/api/auth/register").permitAll() // se lo fai
+                .requestMatchers(HttpMethod.GET, "/api/articles/**").permitAll()
+
+                // WRITE
+                .requestMatchers(HttpMethod.POST, "/api/articles/**").hasRole("WRITER")
+                .requestMatchers(HttpMethod.PUT, "/api/articles/**").hasRole("WRITER")
+                .requestMatchers(HttpMethod.DELETE, "/api/articles/**").hasRole("WRITER")
+
+                // tutto il resto API protetto
+                .requestMatchers("/api/**").authenticated()
+
+                // (opzionale) lascia passare assets se ancora servono
+                .requestMatchers("/", "/css/**", "/js/**", "/images/**", "/webjars/**").permitAll()
+
+                .anyRequest().permitAll()
             );
+
+        // JWT filter prima del filtro username/password
+        http.addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
 
-    @Autowired
-    public void configureGlobal(AuthenticationManagerBuilder auth)
-    throws Exception {
-        auth.userDetailsService(customUserDetailsService).passwordEncoder(passwordEncoder);
+    @Bean
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
+        return config.getAuthenticationManager();
     }
 
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration)
-    throws Exception {
-        return authenticationConfiguration.getAuthenticationManager();
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
     }
 }
-
