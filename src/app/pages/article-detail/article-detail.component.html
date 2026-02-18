@@ -1,0 +1,22 @@
+<a routerLink="/" style="display:inline-block;margin:16px 0;">← Torna agli articoli</a>
+
+<p *ngIf="loading">Caricamento...</p>
+<p *ngIf="error">{{ error }}</p>
+
+<div *ngIf="!loading && !error && article" class="detail">
+
+  <h1 class="title">{{ article.title }}</h1>
+
+  <div class="meta">
+    <span *ngIf="article.authorName">👤 {{ article.authorName }}</span>
+    <span *ngIf="article.categoryName">🏷️ {{ article.categoryName }}</span>
+    <span *ngIf="article.publishDate">📅 {{ article.publishDate }}</span>
+  </div>
+
+  <img *ngIf="article.imageUrl" class="hero" [src]="article.imageUrl" alt="Immagine articolo" />
+
+  <h3 class="subtitle" *ngIf="article.subtitle">{{ article.subtitle }}</h3>
+
+  <p class="body">{{ article.body }}</p>
+
+</div>

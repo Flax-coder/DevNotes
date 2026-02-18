@@ -1,0 +1,28 @@
+<h1 style="margin-bottom:20px;">Articoli</h1>
+
+<p *ngIf="loading">Caricamento...</p>
+<p *ngIf="error">{{ error }}</p>
+
+<div class="grid" *ngIf="!loading && !error">
+  <div class="card" *ngFor="let a of articles">
+
+    <img *ngIf="a.imageUrl" [src]="a.imageUrl" />
+
+    <div class="card-body">
+      <h3>{{ a.title }}</h3>
+
+      <div class="meta">
+        <span *ngIf="a.authorName">👤 {{ a.authorName }}</span>
+        <span *ngIf="a.categoryName">🏷️ {{ a.categoryName }}</span>
+      </div>
+
+      <p class="subtitle">{{ a.subtitle }}</p>
+
+      <a [routerLink]="['/articles', a.id]">Leggi</a>
+      
+    </div>
+
+  </div>
+</div>
+
+
