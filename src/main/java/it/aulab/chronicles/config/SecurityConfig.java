@@ -37,27 +37,15 @@ public class SecurityConfig {
                 )
             )
             .authorizeHttpRequests(auth -> auth
-
-                // AUTH
-                .requestMatchers("/api/auth/login").permitAll()
-                .requestMatchers("/api/auth/register").permitAll() // se lo fai
+                .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/articles/**").permitAll()
-
-                // WRITE
                 .requestMatchers(HttpMethod.POST, "/api/articles/**").hasRole("WRITER")
                 .requestMatchers(HttpMethod.PUT, "/api/articles/**").hasRole("WRITER")
                 .requestMatchers(HttpMethod.DELETE, "/api/articles/**").hasRole("WRITER")
-
-                // tutto il resto API protetto
                 .requestMatchers("/api/**").authenticated()
-
-                // (opzionale) lascia passare assets se ancora servono
-                .requestMatchers("/", "/css/**", "/js/**", "/images/**", "/webjars/**").permitAll()
-
                 .anyRequest().permitAll()
             );
 
-        // JWT filter prima del filtro username/password
         http.addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
