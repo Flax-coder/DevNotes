@@ -1,0 +1,34 @@
+<h1>Login</h1>
+
+<form [formGroup]="form" (ngSubmit)="submit()">
+
+  <div>
+    <label>Email</label><br />
+    <input type="email" formControlName="email" />
+    <div *ngIf="form.get('email')?.invalid && form.get('email')?.touched" style="color:red;">
+      Email non valida
+    </div>
+  </div>
+
+  <div style="margin-top: 10px;">
+    <label>Password</label><br />
+    <input type="password" formControlName="password" />
+    <div *ngIf="form.get('password')?.invalid && form.get('password')?.touched" style="color:red;">
+      Password obbligatoria
+    </div>
+  </div>
+
+  <button style="margin-top: 15px;" type="submit" [disabled]="form.invalid || loading">
+    {{ loading ? 'Accesso...' : 'Entra' }}
+  </button>
+
+  <p style="margin-top: 15px;">
+    Non hai un account?
+    <a routerLink="/register">Registrati</a>
+  </p>
+
+  <p *ngIf="error" style="color:red;">
+    {{ error }}
+  </p>
+
+</form>

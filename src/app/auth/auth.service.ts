@@ -1,0 +1,76 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { BehaviorSubject, tap } from 'rxjs';
+import { environment } from '../../environments/environment';
+import { AuthResponse, LoginRequest } from './auth.models';
+
+type AuthState = {
+  token: string | null;
+  roles: string[];
+  email?: string;
+  fullname?: string;
+  id?: number;
+};
+
+const LS_KEY = 'chronicles_auth';
+
+@Injectable({ providedIn: 'root' })
+export class AuthService {
+  private state$ = new BehaviorSubject<AuthState>(this.loadFromStorage());
+
+  constructor(private http: HttpClient) {}
+
+  register(payload: { fullname?: string; email: string; password: string }) {
+    return this.http.post(`${environment.apiBaseUrl}/api/auth/register`, payload);
+    }
+
+  login(payload: LoginRequest) {
+    return this.http
+      .post<AuthResponse>(`${environment.apiBaseUrl}/api/auth/login`, payload)
+      .pipe(
+        tap((res) => {
+          const next: AuthState = {
+            token: res.accessToken,
+            roles: res.roles ?? [],
+            email: res.email ?? '',
+            fullname: res.fullname ?? '',
+            id: res.id ?? 0
+          };
+          this.state$.next(next);
+          localStorage.setItem(LS_KEY, JSON.stringify(next));
+        })
+      );
+  }
+
+  logout() {
+    this.state$.next({ token: null, roles: [] });
+    localStorage.removeItem(LS_KEY);
+  }
+
+  getToken(): string | null {
+    return this.state$.value.token;
+  }
+
+  hasRole(role: string): boolean {
+    const r = role.startsWith('ROLE_') ? role : `ROLE_${role}`;
+    return this.state$.value.roles.includes(r);
+  }
+
+  isLoggedIn(): boolean {
+    return !!this.getToken();
+  }
+
+  private loadFromStorage(): AuthState {
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (!raw) return { token: null, roles: [] };
+      const parsed = JSON.parse(raw);
+      return {
+        token: parsed.token ?? null,
+        roles: Array.isArray(parsed.roles) ? parsed.roles : []
+      };
+    } catch {
+      return { token: null, roles: [] };
+    }
+  }
+}

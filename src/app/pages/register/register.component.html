@@ -1,0 +1,39 @@
+<h1>Registrazione</h1>
+
+<form [formGroup]="form" (ngSubmit)="submit()">
+
+  <div>
+    <label>Nome</label><br />
+    <input type="text" formControlName="fullname" />
+  </div>
+
+  <div style="margin-top: 10px;">
+    <label>Email</label><br />
+    <input type="email" formControlName="email" />
+    <div *ngIf="form.get('email')?.invalid && form.get('email')?.touched" style="color:red;">
+      Email non valida
+    </div>
+  </div>
+
+  <div style="margin-top: 10px;">
+    <label>Password</label><br />
+    <input type="password" formControlName="password" />
+    <div *ngIf="form.get('password')?.invalid && form.get('password')?.touched" style="color:red;">
+      Minimo 6 caratteri
+    </div>
+  </div>
+
+  <button style="margin-top: 15px;" type="submit" [disabled]="form.invalid || loading">
+    {{ loading ? 'Creazione...' : 'Crea account' }}
+  </button>
+
+  <p style="margin-top: 15px;">
+    Hai già un account?
+    <a routerLink="/login">Login</a>
+  </p>
+
+  <p *ngIf="error" style="color:red;">
+    {{ error }}
+  </p>
+
+</form>
