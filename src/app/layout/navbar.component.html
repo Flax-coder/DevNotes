@@ -1,0 +1,24 @@
+<header class="nav">
+  <a class="brand" routerLink="/">AulabChronicles</a>
+
+  <nav class="links">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+      Articoli
+    </a>
+
+    <a
+      *ngIf="auth.isLoggedIn() && (auth.hasRole('WRITER') || auth.hasRole('ADMIN'))"
+      routerLink="/articles/create"
+      routerLinkActive="active"
+    >
+      Nuovo articolo
+    </a>
+
+    <span class="spacer"></span>
+
+    <a *ngIf="!auth.isLoggedIn()" routerLink="/login" routerLinkActive="active">Login</a>
+    <a *ngIf="!auth.isLoggedIn()" routerLink="/register" routerLinkActive="active">Registrati</a>
+
+    <button *ngIf="auth.isLoggedIn()" class="btn" (click)="logout()">Logout</button>
+  </nav>
+</header>

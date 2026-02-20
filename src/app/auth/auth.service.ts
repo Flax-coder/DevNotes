@@ -16,13 +16,13 @@ const LS_KEY = 'chronicles_auth';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private state$ = new BehaviorSubject<AuthState>(this.loadFromStorage());
+    private state$ = new BehaviorSubject<AuthState>(this.loadFromStorage());
 
-  constructor(private http: HttpClient) {}
+    constructor(private http: HttpClient) {}
 
-  register(payload: { fullname?: string; email: string; password: string }) {
-    return this.http.post(`${environment.apiBaseUrl}/api/auth/register`, payload);
-    }
+    register(payload: { fullname?: string; email: string; password: string }) {
+        return this.http.post(`${environment.apiBaseUrl}/api/auth/register`, payload);
+        }
 
   login(payload: LoginRequest) {
     return this.http
@@ -42,35 +42,44 @@ export class AuthService {
       );
   }
 
-  logout() {
-    this.state$.next({ token: null, roles: [] });
-    localStorage.removeItem(LS_KEY);
-  }
-
-  getToken(): string | null {
-    return this.state$.value.token;
-  }
-
-  hasRole(role: string): boolean {
-    const r = role.startsWith('ROLE_') ? role : `ROLE_${role}`;
-    return this.state$.value.roles.includes(r);
-  }
-
-  isLoggedIn(): boolean {
-    return !!this.getToken();
-  }
-
-  private loadFromStorage(): AuthState {
-    try {
-      const raw = localStorage.getItem(LS_KEY);
-      if (!raw) return { token: null, roles: [] };
-      const parsed = JSON.parse(raw);
-      return {
-        token: parsed.token ?? null,
-        roles: Array.isArray(parsed.roles) ? parsed.roles : []
-      };
-    } catch {
-      return { token: null, roles: [] };
+    logout() {
+        this.state$.next({ token: null, roles: [] });
+        localStorage.removeItem(LS_KEY);
     }
-  }
+
+    getToken(): string | null {
+        return this.state$.value.token;
+    }
+
+    hasRole(role: string): boolean {
+        const r = role.startsWith('ROLE_') ? role : `ROLE_${role}`;
+        return this.state$.value.roles.includes(r);
+    }
+
+    isLoggedIn(): boolean {
+        const s = this.state$.value;
+        return !!s.email || (s.roles?.length ?? 0) > 0;
+    }
+
+    getState() {
+        return this.state$.asObservable();
+    }
+
+    getUserEmail(): string | undefined {
+        return this.state$.value.email;
+    }
+
+    private loadFromStorage(): AuthState {
+        try {
+        const raw = localStorage.getItem(LS_KEY);
+        if (!raw) return { token: null, roles: [] };
+        const parsed = JSON.parse(raw);
+        return {
+            token: parsed.token ?? null,
+            roles: Array.isArray(parsed.roles) ? parsed.roles : []
+        };
+        } catch {
+        return { token: null, roles: [] };
+        }
+    }
 }

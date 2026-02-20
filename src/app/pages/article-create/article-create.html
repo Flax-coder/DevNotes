@@ -1,0 +1,32 @@
+<h2>Crea nuovo articolo</h2>
+
+<form [formGroup]="form" (ngSubmit)="submit()">
+
+  <div>
+    <label>Titolo</label>
+    <input type="text" formControlName="title">
+  </div>
+
+  <div>
+    <label>Sottotitolo</label>
+    <input type="text" formControlName="subtitle">
+  </div>
+
+  <div>
+    <label>Contenuto</label>
+    <textarea rows="6" formControlName="content"></textarea>
+  </div>
+
+  <div>
+    <label>Categoria</label>
+    <input type="number" formControlName="categoryId">
+  </div>
+
+  <button type="submit" [disabled]="loading || form.invalid">
+    {{ loading ? 'Salvataggio...' : 'Salva' }}
+  </button>
+
+  <p *ngIf="error" style="color:red">{{ error }}</p>
+
+</form>
+

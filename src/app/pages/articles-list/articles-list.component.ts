@@ -1,9 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { ArticlesService } from '../../services/articles.service';
 import { ArticleApi } from '../../models/article-api';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs/operators';
+import { AuthService } from '../../auth/auth.service';
 
 
 @Component({
@@ -17,6 +18,7 @@ export class ArticlesListComponent implements OnInit {
   articles: ArticleApi[] = [];
   loading = true;
   error = '';
+  auth = inject(AuthService);
 
   constructor(private articlesService: ArticlesService, private cdr: ChangeDetectorRef) {}
 

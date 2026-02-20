@@ -18,4 +18,8 @@ export class ArticlesService {
     return this.http.get<ArticleApi>(`${this.baseUrl}/${id}`);
   }
 
+  create(data: any) {
+    return this.http.post('/api/articles', data);
+  }
+
 }
