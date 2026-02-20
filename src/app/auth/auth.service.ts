@@ -12,6 +12,13 @@ type AuthState = {
   id?: number;
 };
 
+export type RegisterRequest = {
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+};
+
 const LS_KEY = 'chronicles_auth';
 
 @Injectable({ providedIn: 'root' })
@@ -20,9 +27,10 @@ export class AuthService {
 
     constructor(private http: HttpClient) {}
 
-    register(payload: { fullname?: string; email: string; password: string }) {
-        return this.http.post(`${environment.apiBaseUrl}/api/auth/register`, payload);
-        }
+
+  register(payload: { username: string; email: string; password: string }) {
+    return this.http.post(`${environment.apiBaseUrl}/api/auth/register`, payload);
+  }
 
   login(payload: LoginRequest) {
     return this.http

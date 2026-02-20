@@ -1,39 +1,92 @@
-<h1>Registrazione</h1>
+<section class="auth">
+  <div class="card">
+    <h1>Registrati</h1>
+    <p class="subtitle">Crea un account per iniziare</p>
 
-<form [formGroup]="form" (ngSubmit)="submit()">
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
 
-  <div>
-    <label>Nome</label><br />
-    <input type="text" formControlName="fullname" />
+      <div class="field">
+        <label for="username">Username</label>
+        <input
+          id="username"
+          type="text"
+          formControlName="username"
+          autocomplete="username"
+          placeholder="warren.peck"
+          [class.invalid]="isInvalid('username')"
+        />
+        <small class="error" *ngIf="showError('username','required')">Username obbligatorio</small>
+        <small class="error" *ngIf="showError('username','minlength')">Minimo 3 caratteri</small>
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+          placeholder="nome@dominio.it"
+          [class.invalid]="isInvalid('email')"
+        />
+        <small class="error" *ngIf="showError('email','required')">Email obbligatoria</small>
+        <small class="error" *ngIf="showError('email','email')">Formato email non valido</small>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+
+        <div class="password-row">
+          <input
+            id="password"
+            [type]="showPwd ? 'text' : 'password'"
+            formControlName="password"
+            autocomplete="new-password"
+            placeholder="••••••••"
+            [class.invalid]="isInvalid('password')"
+          />
+          <button type="button" class="ghost" (click)="showPwd = !showPwd">
+            {{ showPwd ? 'Nascondi' : 'Mostra' }}
+          </button>
+        </div>
+
+        <small class="error" *ngIf="showError('password','required')">Password obbligatoria</small>
+        <small class="error" *ngIf="showError('password','minlength')">Minimo 8 caratteri</small>
+      </div>
+
+      <div class="field">
+        <label for="passwordConfirm">Conferma password</label>
+
+        <div class="password-row">
+          <input
+            id="passwordConfirm"
+            [type]="showPwdConfirm ? 'text' : 'password'"
+            formControlName="passwordConfirm"
+            autocomplete="new-password"
+            placeholder="••••••••"
+            [class.invalid]="isInvalid('passwordConfirm') || (submitted && form.hasError('passwordMismatch'))"
+          />
+          <button type="button" class="ghost" (click)="showPwdConfirm = !showPwdConfirm">
+            {{ showPwdConfirm ? 'Nascondi' : 'Mostra' }}
+          </button>
+        </div>
+
+        <small class="error" *ngIf="showError('passwordConfirm','required')">Conferma obbligatoria</small>
+        <small class="error" *ngIf="submitted && form.hasError('passwordMismatch')">
+          Le password non coincidono
+        </small>
+      </div>
+
+      <button class="primary" type="submit" [disabled]="form.invalid || loading || form.hasError('passwordMismatch')">
+        <span *ngIf="!loading">Crea account</span>
+        <span *ngIf="loading">Creazione…</span>
+      </button>
+
+      <p class="server-error" *ngIf="serverError">{{ serverError }}</p>
+
+      <div class="links">
+        <a routerLink="/login">Hai già un account? Login</a>
+      </div>
+    </form>
   </div>
-
-  <div style="margin-top: 10px;">
-    <label>Email</label><br />
-    <input type="email" formControlName="email" />
-    <div *ngIf="form.get('email')?.invalid && form.get('email')?.touched" style="color:red;">
-      Email non valida
-    </div>
-  </div>
-
-  <div style="margin-top: 10px;">
-    <label>Password</label><br />
-    <input type="password" formControlName="password" />
-    <div *ngIf="form.get('password')?.invalid && form.get('password')?.touched" style="color:red;">
-      Minimo 6 caratteri
-    </div>
-  </div>
-
-  <button style="margin-top: 15px;" type="submit" [disabled]="form.invalid || loading">
-    {{ loading ? 'Creazione...' : 'Crea account' }}
-  </button>
-
-  <p style="margin-top: 15px;">
-    Hai già un account?
-    <a routerLink="/login">Login</a>
-  </p>
-
-  <p *ngIf="error" style="color:red;">
-    {{ error }}
-  </p>
-
-</form>
+</section>
