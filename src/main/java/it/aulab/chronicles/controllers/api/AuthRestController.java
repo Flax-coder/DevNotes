@@ -10,23 +10,36 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import it.aulab.chronicles.config.JwtService;
+import it.aulab.chronicles.dtos.RegisterRequest;
+import it.aulab.chronicles.dtos.UserDto;
+import it.aulab.chronicles.models.User;
+import it.aulab.chronicles.repositories.UserRepository;
 import it.aulab.chronicles.services.CustomUserDetails;
+import jakarta.validation.Valid;
 
 @RestController
 public class AuthRestController {
 
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public AuthRestController(AuthenticationManager authenticationManager, JwtService jwtService) {
+    public AuthRestController(AuthenticationManager authenticationManager, 
+                                JwtService jwtService,
+                                UserRepository userRepository,
+                                PasswordEncoder passwordEncoder) {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @GetMapping("/api/auth/me")
@@ -48,7 +61,6 @@ public class AuthRestController {
         );
     }
 
-    // DTO semplice per il login
     public static class LoginRequest {
         public String email;
         public String password;
@@ -62,12 +74,10 @@ public class AuthRestController {
                     .body(Map.of("error", "Email e password richieste"));
         }
 
-        // 1) Autentica con Spring Security
         Authentication auth = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(body.email, body.password)
         );
 
-        // 2) Principal = il tuo CustomUserDetails (se il tuo UserDetailsService lo restituisce)
         Object principal = auth.getPrincipal();
         if (!(principal instanceof CustomUserDetails userDetails)) {
             var roles = auth.getAuthorities().stream()
@@ -82,15 +92,12 @@ public class AuthRestController {
             ));
         }
 
-        // 3) Token JWT
         String token = jwtService.generateToken(userDetails);
 
-        // 4) Ruoli
         List<String> roles = userDetails.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
                 .toList();
 
-        // 5) Risposta per Angular
         return ResponseEntity.ok(Map.of(
                 "token", token,
                 "roles", roles,
@@ -98,6 +105,24 @@ public class AuthRestController {
                 "fullname", userDetails.getFullname(),
                 "id", userDetails.getId()
         ));
+    }
+
+    @PostMapping("/api/auth/register")
+        public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest dto) {
+
+        if (userRepository.existsByEmail(dto.getEmail())) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Map.of("error", "Email già registrata"));
+        }
+
+        User u = new User();
+        u.setUsername(dto.getUsername());
+        u.setEmail(dto.getEmail());
+        u.setPassword(passwordEncoder.encode(dto.getPassword()));
+
+        userRepository.save(u);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("ok", true));
     }
 
     @PostMapping("/api/auth/logout")
