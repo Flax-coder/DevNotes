@@ -37,7 +37,9 @@ public class CategoryService implements CrudService<CategoryDto, Category, Long>
 
     @Override
     public CategoryDto read(Long key) {
-        return modelMapper.map(categoryRepository.findById(key), CategoryDto.class);
+        return modelMapper.map(
+        categoryRepository.findById(key).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND)),
+            CategoryDto.class);
     }
 
     @Override

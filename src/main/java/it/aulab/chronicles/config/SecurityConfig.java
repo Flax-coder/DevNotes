@@ -39,9 +39,11 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/articles/**").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/articles/**").hasRole("WRITER")
-                .requestMatchers(HttpMethod.PUT, "/api/articles/**").hasRole("WRITER")
-                .requestMatchers(HttpMethod.DELETE, "/api/articles/**").hasRole("WRITER")
+                .requestMatchers(HttpMethod.POST, "/api/articles/**").hasAnyRole("WRITER","ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/articles/**").hasAnyRole("WRITER","ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/articles/**").hasAnyRole("WRITER","ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/review/**").hasAnyRole("REVISOR","ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/api/review/**").hasAnyRole("REVISOR","ADMIN")
                 .requestMatchers("/api/**").authenticated()
                 .anyRequest().permitAll()
             );

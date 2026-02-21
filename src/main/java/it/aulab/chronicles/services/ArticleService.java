@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -173,12 +174,14 @@ public class ArticleService implements CrudService<ArticleDto, Article, Long> {
         return dtos;
     }
 
+    @Transactional
     public void setIsAccepted(Boolean result, Long id) {
-        Article article = articleRepository.findById(id).get();
+        Article article = articleRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Article not found"));
         article.setIsAccepted(result);
         articleRepository.save(article);
     }
-
+    
     public List<ArticleDto> search(String keyword) {
         List<ArticleDto> dtos = new ArrayList<ArticleDto>();
         for (Article article : articleRepository.search(keyword)) {
@@ -204,7 +207,7 @@ public class ArticleService implements CrudService<ArticleDto, Article, Long> {
     }
 
     public List<ArticleApiDto> readAllApi() {
-        return articleRepository.findAll()
+        return articleRepository.findByIsAcceptedTrue()
             .stream()
             .map(this::toApiDto)
             .toList();
@@ -215,4 +218,12 @@ public class ArticleService implements CrudService<ArticleDto, Article, Long> {
             .orElseThrow(() -> new RuntimeException("Article not found"));
         return toApiDto(a);
     }
+
+        public List<ArticleApiDto> readPendingApi() {
+        return articleRepository.findByIsAcceptedNull()
+                .stream()
+                .map(this::toApiDto)
+                .toList();
+    }
+
 }
