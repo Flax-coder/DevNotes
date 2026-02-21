@@ -5,27 +5,32 @@ import { ArticleDetailComponent } from './pages/article-detail/article-detail.co
 import { LoginComponent } from './pages/login/login.component';
 import { RegisterComponent } from './pages/register/register.component';
 import { ArticleCreateComponent } from './pages/article-create/article-create';
-
+import { ReviewComponent } from './pages/review/review.component';
 import { roleGuard } from './auth/role.guard';
 
 export const routes: Routes = [
 
   { path: '', component: ArticlesListComponent, pathMatch: 'full' },
 
-  // 🔥 prima le rotte specifiche
   {
     path: 'articles/create',
     component: ArticleCreateComponent,
     canActivate: [roleGuard('WRITER', 'ADMIN')],
   },
 
-  // 🔥 poi quelle parametriche
+  {
+    path: 'review',
+    component: ReviewComponent,
+    canActivate: [roleGuard('REVISOR', 'ADMIN')],
+  },
+
   { path: 'articles/:id', component: ArticleDetailComponent },
 
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
 
   { path: '**', redirectTo: '' },
+  
 ];
 
 

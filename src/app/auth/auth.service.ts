@@ -38,7 +38,7 @@ export class AuthService {
       .pipe(
         tap((res) => {
           const next: AuthState = {
-            token: res.accessToken,
+            token: res.token,
             roles: res.roles ?? [],
             email: res.email ?? '',
             fullname: res.fullname ?? '',
@@ -64,9 +64,16 @@ export class AuthService {
         return this.state$.value.roles.includes(r);
     }
 
+    getRoles(): string[] {
+      return this.state$.value.roles ?? [];
+    }
+
+    hasAnyRole(...roles: string[]): boolean {
+      return roles.some((r) => this.hasRole(r));
+    }
+
     isLoggedIn(): boolean {
-        const s = this.state$.value;
-        return !!s.email || (s.roles?.length ?? 0) > 0;
+      return !!this.state$.value.token;
     }
 
     getState() {

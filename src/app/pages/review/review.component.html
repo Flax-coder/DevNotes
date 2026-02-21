@@ -1,0 +1,36 @@
+<section class="page">
+  <div class="container">
+    <div class="panel">
+      <h1 class="page-title">Revisione articoli</h1>
+      <p class="page-subtitle">Accetta o rifiuta gli articoli in attesa</p>
+
+      <p class="info" *ngIf="loading">Caricamento…</p>
+      <p class="server-error" *ngIf="error">{{ error }}</p>
+
+      <p class="info" *ngIf="!loading && !error && items.length === 0">
+        Nessun articolo in attesa 🎉
+      </p>
+
+      <div class="list" *ngIf="items.length > 0">
+        <article class="card" *ngFor="let a of items">
+          <div class="card-body">
+            <h3 class="card-title">{{ a.title }}</h3>
+            <p class="card-subtitle" *ngIf="a.subtitle">{{ a.subtitle }}</p>
+
+            <div class="meta">
+              <span *ngIf="a.authorName">Autore: <b>{{ a.authorName }}</b></span>
+              <span *ngIf="a.categoryName">Categoria: <b>{{ a.categoryName }}</b></span>
+              <span *ngIf="a.publishDate">Data: <b>{{ a.publishDate }}</b></span>
+            </div>
+          </div>
+
+          <div class="card-actions">
+            <button class="btn btn-primary" (click)="accept(a.id)">Accetta</button>
+            <button class="btn btn-ghost" (click)="reject(a.id)">Rifiuta</button>
+            <a class="btn btn-link" [routerLink]="['/articles', a.id]">Apri</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
