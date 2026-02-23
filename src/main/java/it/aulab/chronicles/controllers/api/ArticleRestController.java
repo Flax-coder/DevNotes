@@ -3,6 +3,8 @@ package it.aulab.chronicles.controllers.api;
 import java.security.Principal;
 import java.util.List;
 
+import org.springframework.http.MediaType;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -27,18 +29,23 @@ public class ArticleRestController {
         return articleService.readAllApi();
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/{id:\\d+}")
     public ArticleApiDto show(@PathVariable Long id) {
         return articleService.readApi(id);
     }
 
-    @PostMapping
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public ArticleDto store(
-        @ModelAttribute Article article,
-        @RequestParam(required = false) MultipartFile file,
-        Principal principal
-    ) {
+            @ModelAttribute Article article,
+            Principal principal,
+            @RequestParam(name = "file" , required = false) MultipartFile file) {
+
         return articleService.create(article, principal, file);
+    }
+
+    @GetMapping("/mine")
+    public List<ArticleApiDto> mine(Principal principal) {
+        return articleService.readMineApi(principal);
     }
 }
 

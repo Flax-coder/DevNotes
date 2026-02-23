@@ -45,7 +45,7 @@ public class Article {
     @Size(max = 1000)
     private String body;
 
-    @Column(nullable = true, length = 8)
+    @Column(nullable = false)
     @NotNull
     private LocalDate publishDate;
 
@@ -66,19 +66,15 @@ public class Article {
     private Image image;
 
     @Override
-    public boolean equals(Object obj) {
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Article)) return false;
+        Article article = (Article) o;
+        return id != null && id.equals(article.id);
+    }
 
-        Article article = (Article) obj;
-
-        if (title.equals(article.getTitle()) &&
-            subtitle.equals(article.getSubtitle()) &&
-            body.equals(article.getBody()) &&
-            publishDate.equals(article.getPublishDate()) &&
-            category.getName().equals(article.getCategory().getName()) &&
-            image.getPath().equals(article.getImage().getPath())) {
-            return true;
-        }
-
-        return false;
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
     }
 }

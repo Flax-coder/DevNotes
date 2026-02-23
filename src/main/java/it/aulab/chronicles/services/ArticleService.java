@@ -22,6 +22,7 @@ import it.aulab.chronicles.models.Article;
 import it.aulab.chronicles.models.Category;
 import it.aulab.chronicles.models.User;
 import it.aulab.chronicles.repositories.ArticleRepository;
+import it.aulab.chronicles.repositories.CategoryRepository;
 import it.aulab.chronicles.repositories.UserRepository;
 
 @Service
@@ -32,6 +33,9 @@ public class ArticleService implements CrudService<ArticleDto, Article, Long> {
 
     @Autowired
     private ArticleRepository articleRepository;
+
+    @Autowired
+    private CategoryRepository categoryRepository;
 
     @Autowired
     private ModelMapper modelMapper;
@@ -67,29 +71,42 @@ public class ArticleService implements CrudService<ArticleDto, Article, Long> {
         String url = "";
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication != null) {
-            CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
-            User user = (userRepository.findById(userDetails.getId())).get();
-            article.setUser(user);
+        if (authentication == null || !(authentication.getPrincipal() instanceof CustomUserDetails userDetails)) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not authenticated");
         }
 
-        if (!file.isEmpty()) {
+        User user = userRepository.findById(userDetails.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
+
+        article.setUser(user);
+
+        if (article.getCategory() == null || article.getCategory().getId() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Category is required");
+        }
+
+        Category category = categoryRepository.findById(article.getCategory().getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Category not found"));
+
+        article.setCategory(category);
+
+        article.setIsAccepted(null);
+
+        if (file != null && !file.isEmpty()) {
             try {
                 CompletableFuture<String> futureUrl = imageService.saveImageOnCloud(file);
                 url = futureUrl.get();
             } catch (Exception e) {
-                e.printStackTrace();
-            }            
+                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Image upload failed", e);
+            }
         }
 
-        article.setIsAccepted(null);
+        Article saved = articleRepository.save(article);
 
-        ArticleDto dto = modelMapper.map(articleRepository.save(article), ArticleDto.class);
-        if (!file.isEmpty()) {
-            imageService.saveImageOnDB(url, article);
+        if (file != null && !file.isEmpty()) {
+            imageService.saveImageOnDB(url, saved);
         }
 
-        return dto;
+        return modelMapper.map(saved, ArticleDto.class);
     }
 
     @Override
@@ -226,4 +243,22 @@ public class ArticleService implements CrudService<ArticleDto, Article, Long> {
                 .toList();
     }
 
+public List<ArticleApiDto> readMineApi(Principal principal) {
+
+    if (principal == null) {
+        throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not authenticated");
+    }
+
+    String identity = principal.getName();
+
+    User user = userRepository.findByEmail(identity);
+    if (user == null) {
+        throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found");
+    }
+
+    return articleRepository.findByUser(user)
+            .stream()
+            .map(this::toApiDto)
+            .toList();
+}
 }
