@@ -18,4 +18,12 @@ export class NavbarComponent {
     this.auth.logout();
     this.router.navigateByUrl('/');
   }
+
+  isWriterOrAdmin(): boolean {
+    return this.auth.hasAnyRole('WRITER', 'ADMIN');
+  }
+
+  isRevisorOrAdmin(): boolean {
+    return this.auth.hasAnyRole('REVISOR', 'ADMIN');
+  }
 }

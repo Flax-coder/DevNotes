@@ -27,10 +27,10 @@ export class ArticleCreateComponent implements OnInit {
 
   form = this.fb.nonNullable.group({
     title: ['', [Validators.required, Validators.minLength(3)]],
-    subtitle: [''],
+    subtitle: ['', [Validators.required, Validators.minLength(3)]],
     categoryId: [null as number | null, Validators.required],
-    body: ['', [Validators.required]], // <-- era "content" nel tuo TS
-    publishDate: [''],
+    body: ['', [Validators.required]],
+    publishDate: ['', [Validators.required]],
   });
 
   ngOnInit(): void {
@@ -60,19 +60,24 @@ export class ArticleCreateComponent implements OnInit {
 
     this.loading = true;
 
-    const v = this.form.getRawValue();
+    const payload = {
+      title: (this.form.controls.title.value ?? '').trim(),
+      subtitle: (this.form.controls.subtitle.value ?? '').trim(),
+      body: (this.form.controls.body.value ?? '').trim(),
+      publishDate: this.form.controls.publishDate.value ?? '',
+      categoryId: this.form.controls.categoryId.value,
+    };
 
-    const fd = new FormData();
-    fd.append('title', v.title);
-    fd.append('subtitle', v.subtitle ?? '');
-    fd.append('categoryId', String(v.categoryId ?? ''));
-    fd.append('body', v.body);
-    fd.append('publishDate', v.publishDate ?? '');
-    if (this.selectedFile) fd.append('image', this.selectedFile);
-
-    this.articlesService.create(fd).subscribe({
-      next: () => { this.loading = false; this.router.navigateByUrl('/articles'); },
-      error: () => { this.loading = false; this.serverError = 'Errore durante la creazione'; },
+    this.articlesService.create(payload, this.selectedFile).subscribe({
+      next: () => {
+        this.loading = false;
+        this.router.navigateByUrl('/articles');
+      },
+      error: (err) => {
+        this.loading = false;
+        this.serverError = 'Errore durante la creazione';
+        console.error(err);
+      },
     });
   }
 

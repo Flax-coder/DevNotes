@@ -1,3 +1,4 @@
+// articles.service.ts
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -21,17 +22,35 @@ export class ArticlesService {
     return this.http.get<ArticleApi>(`${this.articlesUrl}/${id}`);
   }
 
-  create(payload: any, file?: File | null) {
+  getMine(): Observable<ArticleApi[]> {
+    return this.http.get<ArticleApi[]>(`${this.articlesUrl}/mine`);
+  }
+
+  private toFormData(payload: any, file?: File | null): FormData {
     const fd = new FormData();
-    fd.append('title', payload.title);
+    fd.append('title', payload.title ?? '');
     fd.append('subtitle', payload.subtitle ?? '');
-    fd.append('body', payload.body);
+    fd.append('body', payload.body ?? '');
     if (payload.publishDate) fd.append('publishDate', payload.publishDate);
+
     if (payload.categoryId != null) fd.append('category.id', String(payload.categoryId));
 
     if (file) fd.append('file', file);
+    return fd;
+  }
 
-    return this.http.post(`${this.articlesUrl}`, fd);
+  create(payload: any, file?: File | null) {
+    const fd = this.toFormData(payload, file);
+    return this.http.post(this.articlesUrl, fd);
+  }
+
+  update(id: number, payload: any, file?: File | null) {
+    const fd = this.toFormData(payload, file);
+    return this.http.put(`${this.articlesUrl}/${id}`, fd);
+  }
+
+  delete(id: number) {
+    return this.http.delete<void>(`${this.articlesUrl}/${id}`);
   }
 
   getCategories(): Observable<CategoryDto[]> {

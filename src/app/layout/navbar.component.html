@@ -15,6 +15,14 @@
     </a>
 
     <a
+      *ngIf="auth.isLoggedIn() && (auth.hasRole('WRITER') || auth.hasRole('ADMIN'))"
+      routerLink="/writer/articles"
+      routerLinkActive="active"
+    >
+      I miei articoli
+    </a>
+
+    <a
       *ngIf="auth.isLoggedIn() && auth.hasAnyRole('ADMIN', 'REVISOR')"
       routerLink="/review"
       routerLinkActive="active"

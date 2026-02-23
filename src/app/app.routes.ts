@@ -6,6 +6,7 @@ import { LoginComponent } from './pages/login/login.component';
 import { RegisterComponent } from './pages/register/register.component';
 import { ArticleCreateComponent } from './pages/article-create/article-create';
 import { ReviewComponent } from './pages/review/review.component';
+import { WriterArticlesComponent } from './pages/writer/writer-articles.component';
 import { roleGuard } from './auth/role.guard';
 
 export const routes: Routes = [
@@ -29,8 +30,14 @@ export const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
 
-  { path: '**', redirectTo: '' },
   
+  {
+    path: 'writer/articles',
+    component: WriterArticlesComponent,
+    canActivate: [roleGuard('WRITER', 'ADMIN')],
+  },
+  
+  { path: '**', redirectTo: '' },
 ];
 
 

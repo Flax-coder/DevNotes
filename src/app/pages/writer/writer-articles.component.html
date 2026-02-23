@@ -1,0 +1,55 @@
+<section class="page">
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1 class="title">I miei articoli</h1>
+        <p class="subtitle">Qui trovi gli articoli che hai creato. Puoi modificarli o cancellarli.</p>
+      </div>
+
+      <button class="btn btn-primary" type="button" (click)="goCreate()">
+        + Nuovo articolo
+      </button>
+    </div>
+
+    <div class="panel">
+      <div class="state" *ngIf="loading">Caricamento…</div>
+      <div class="state error" *ngIf="!loading && error">{{ error }}</div>
+
+      <div class="state" *ngIf="!loading && !error && items.length === 0">
+        Nessun articolo ancora. Creane uno con “+ Nuovo articolo”.
+      </div>
+
+      <div class="list" *ngIf="!loading && !error && items.length > 0">
+        <div class="card" *ngFor="let a of items; trackBy: trackById">
+          <div class="card-main">
+            <div class="card-title">{{ $any(a).title }}</div>
+
+            <div class="meta">
+              <span class="pill">Categoria: {{ a.categoryName ?? '-' }}</span>
+              <span class="pill">Data: {{ $any(a).publishDate ?? '-' }}</span>
+
+              <!-- se hai isAccepted o status -->
+              <span class="pill" *ngIf="$any(a).isAccepted === true">✅ Accettato</span>
+              <span class="pill" *ngIf="$any(a).isAccepted === false">⛔ Rifiutato</span>
+              <span class="pill" *ngIf="$any(a).isAccepted == null">🕓 In revisione</span>
+            </div>
+
+            <div class="card-subtitle" *ngIf="$any(a).subtitle">
+              {{ $any(a).subtitle }}
+            </div>
+          </div>
+
+          <div class="card-actions">
+            <button class="btn btn-ghost" type="button" (click)="edit($any(a).id)">
+              Modifica
+            </button>
+
+            <button class="btn btn-danger" type="button" (click)="remove($any(a).id)">
+              Cancella
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
