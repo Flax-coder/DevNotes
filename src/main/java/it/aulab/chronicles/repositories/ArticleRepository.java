@@ -1,6 +1,7 @@
 package it.aulab.chronicles.repositories;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.ListCrudRepository;
@@ -16,6 +17,7 @@ public interface ArticleRepository extends ListCrudRepository<Article, Long> {
     List<Article> findByIsAcceptedTrue();
     List<Article> findByIsAcceptedFalse();
     List<Article> findByIsAcceptedNull();
+    Optional<Article> findByIdAndUser(Long id, User user);
 
     @Query("SELECT a FROM Article a WHERE " +
         "LOWER(a.title) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR " +

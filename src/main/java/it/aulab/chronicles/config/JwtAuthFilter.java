@@ -56,7 +56,6 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         String email;
         try {
             email = jwtService.extractUsername(token);
-            System.out.println("JWT OK, user=" + email);
         } catch (Exception e) {
             e.printStackTrace();
             filterChain.doFilter(request, response);
@@ -84,7 +83,6 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                         );
 
                 authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                System.out.println("AUTH SET with roles=" + roles);
                 SecurityContextHolder.getContext().setAuthentication(authToken);
             }
         }

@@ -243,7 +243,7 @@ public class ArticleService implements CrudService<ArticleDto, Article, Long> {
                 .toList();
     }
 
-public List<ArticleApiDto> readMineApi(Principal principal) {
+    public List<ArticleApiDto> readMineApi(Principal principal) {
 
     if (principal == null) {
         throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not authenticated");
@@ -260,5 +260,55 @@ public List<ArticleApiDto> readMineApi(Principal principal) {
             .stream()
             .map(this::toApiDto)
             .toList();
-}
+    }
+
+    public ArticleApiDto readMineOneApi(Long id, Principal principal) {
+
+        if (principal == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not authenticated");
+        }
+
+        String identity = principal.getName();
+
+        User user = userRepository.findByEmail(identity);
+        if (user == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found");
+        }
+
+        Article a = articleRepository.findByIdAndUser(id, user)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Article not found"));
+
+        return toApiDto(a);
+    }
+
+    public ArticleApiDto updateMine(Long id, Article incoming, Principal principal, MultipartFile file) {
+
+        if (principal == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not authenticated");
+        }
+
+        String identity = principal.getName();
+
+        User user = userRepository.findByEmail(identity);
+        if (user == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found");
+        }
+
+        Article a = articleRepository.findByIdAndUser(id, user)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Article not found"));
+
+        a.setTitle(incoming.getTitle());
+        a.setBody(incoming.getBody());
+
+        if (incoming.getCategory() != null && incoming.getCategory().getId() != null) {
+            var cat = categoryRepository.findById(incoming.getCategory().getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid category"));
+            a.setCategory(cat);
+        }
+
+        // TODO: gestione file come in create(...) se vuoi supportare immagine
+
+        Article saved = articleRepository.save(a);
+        return toApiDto(saved);
+    }
 }
