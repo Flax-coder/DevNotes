@@ -1,11 +1,16 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import {
+  ApplicationConfig,
+  provideBrowserGlobalErrorListeners,
+  provideZoneChangeDetection,
+  importProvidersFrom,   
+} from '@angular/core';
+
 import { provideRouter } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { provideZoneChangeDetection } from '@angular/core';
 
 import { routes } from './app.routes';
 import { authInterceptor } from './auth/jwt.interceptor';
-
+import { ReactiveFormsModule } from '@angular/forms';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -13,6 +18,8 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideHttpClient(withInterceptors([authInterceptor])),
     provideZoneChangeDetection(),
-  ]
+
+    importProvidersFrom(ReactiveFormsModule),
+  ],
 };
 

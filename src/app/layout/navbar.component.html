@@ -30,6 +30,30 @@
       Review
     </a>
 
+    <a
+      *ngIf="auth.isLoggedIn() && auth.hasRole('ADMIN')"
+      routerLink="/admin/users"
+      routerLinkActive="active"
+    >
+      Admin Utenti
+    </a>
+
+    <a
+      *ngIf="auth.isLoggedIn() && auth.hasRole('ADMIN')"
+      routerLink="/admin/categories"
+      routerLinkActive="active"
+    >
+      Admin Categorie
+    </a>
+
+    <a
+      *ngIf="auth.isLoggedIn() && auth.hasRole('ADMIN')"
+      routerLink="/admin/articles"
+      routerLinkActive="active"
+    >
+      Admin Articoli
+    </a>
+
     <span class="spacer"></span>
 
     <a *ngIf="!auth.isLoggedIn()" routerLink="/login" routerLinkActive="active">Login</a>

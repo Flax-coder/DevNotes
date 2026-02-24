@@ -1,0 +1,59 @@
+/* Page spacing */
+.page {
+  padding: 40px 0;
+  min-height: 80vh;
+  background: #f6f7fb;
+}
+
+/* Title */
+.page-title {
+  text-align: center;
+  font-weight: 800;
+  margin: 0 0 28px;
+}
+
+/* Card */
+.form-card {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 28px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(0,0,0,.08);
+}
+
+/* Make label + controls behave (bootstrap-like) */
+.form-label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+/* Force full width controls */
+.form-control,
+.form-select {
+  width: 100%;
+  display: block;
+  border-radius: 10px;
+}
+
+/* Textarea size */
+textarea.form-control {
+  min-height: 220px;
+  resize: vertical;
+}
+
+/* Buttons row */
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+/* Mobile padding */
+@media (max-width: 576px) {
+  .form-card {
+    padding: 18px;
+  }
+}

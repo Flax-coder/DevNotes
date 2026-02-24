@@ -1,0 +1,81 @@
+<div class="page">
+
+  <div class="container">
+
+    <h1 class="page-title">Modifica articolo</h1>
+
+    <div class="form-card">
+
+      <form [formGroup]="form" (ngSubmit)="save()">
+
+        <div class="mb-3">
+          <label class="form-label">Titolo</label>
+
+          <input
+            type="text"
+            class="form-control"
+            formControlName="title"
+          >
+
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Contenuto</label>
+
+          <textarea
+            class="form-control"
+            formControlName="content"
+          ></textarea>
+
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Categoria</label>
+
+          <select
+            class="form-select"
+            formControlName="categoryId">
+
+            <option value="">Seleziona categoria</option>
+
+            <option
+              *ngFor="let c of categories"
+              [value]="c.id">
+
+              {{ c.name }}
+
+            </option>
+
+          </select>
+
+        </div>
+
+        <div class="actions">
+
+          <button
+            class="btn btn-dark"
+            type="submit"
+            [disabled]="form.invalid">
+
+            Salva modifiche
+
+          </button>
+
+          <button
+            class="btn btn-outline-secondary"
+            type="button"
+            (click)="cancel()">
+
+            Annulla
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+</div>

@@ -1,0 +1,5 @@
+.admin-page { padding: 1rem; }
+.tbl { width: 100%; border-collapse: collapse; }
+.tbl th, .tbl td { border-bottom: 1px solid #ddd; padding: .6rem; }
+.danger { border: 1px solid #c33; }
+.error { color: #c33; }

@@ -1,0 +1,29 @@
+<section class="admin-page">
+  <h1>Admin · Categorie</h1>
+
+  <p class="error" *ngIf="error">{{ error }}</p>
+  <p *ngIf="loading">Caricamento...</p>
+
+  <table class="tbl" *ngIf="!loading && categories.length">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nome</th>
+        <th>Slug</th>
+        <th>Azioni</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let c of categories">
+        <td>{{ c.id }}</td>
+        <td>{{ c.name }}</td>
+        <td>{{ c.slug || '-' }}</td>
+        <td>
+          <button class="danger" (click)="deleteCategory(c.id, c.name)">Elimina</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p *ngIf="!loading && !categories.length">Nessuna categoria.</p>
+</section>

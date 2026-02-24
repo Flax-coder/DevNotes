@@ -45,14 +45,14 @@ export class AuthService {
             id: res.id ?? 0
           };
           this.state$.next(next);
-          localStorage.setItem(LS_KEY, JSON.stringify(next));
+          sessionStorage.setItem(LS_KEY, JSON.stringify(next));
         })
       );
   }
 
     logout() {
         this.state$.next({ token: null, roles: [] });
-        localStorage.removeItem(LS_KEY);
+        sessionStorage.removeItem(LS_KEY);
     }
 
     getToken(): string | null {
@@ -85,16 +85,21 @@ export class AuthService {
     }
 
     private loadFromStorage(): AuthState {
-        try {
-        const raw = localStorage.getItem(LS_KEY);
+      try {
+        const raw = sessionStorage.getItem(LS_KEY);
         if (!raw) return { token: null, roles: [] };
+
         const parsed = JSON.parse(raw);
+
         return {
-            token: parsed.token ?? null,
-            roles: Array.isArray(parsed.roles) ? parsed.roles : []
+          token: parsed.token ?? null,
+          roles: Array.isArray(parsed.roles) ? parsed.roles : [],
+          email: parsed.email ?? undefined,
+          fullname: parsed.fullname ?? undefined,
+          id: parsed.id ?? undefined,
         };
-        } catch {
+      } catch {
         return { token: null, roles: [] };
-        }
+      }
     }
 }

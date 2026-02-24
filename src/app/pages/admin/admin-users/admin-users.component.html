@@ -1,0 +1,61 @@
+<section class="admin-page">
+  <h1>Admin · Utenti & Ruoli</h1>
+
+  <div class="toolbar">
+    <input
+      type="text"
+      [(ngModel)]="q"
+      placeholder="Cerca per username/email..."
+    />
+    <button (click)="loadUsers()" [disabled]="loading">Cerca</button>
+  </div>
+
+  <p class="error" *ngIf="globalError">{{ globalError }}</p>
+  <p *ngIf="loading">Caricamento...</p>
+
+  <table class="tbl" *ngIf="!loading && users.length">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Username</th>
+        <th>Email</th>
+        <th>Ruoli</th>
+        <th>Azioni</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let u of users">
+        <td>{{ u.id }}</td>
+        <td>{{ u.username }}</td>
+        <td>{{ u.email }}</td>
+
+        <td class="roles">
+          <label *ngFor="let r of allRoles" class="role-chip">
+            <input
+              type="checkbox"
+              [checked]="hasRole(u, r)"
+              (change)="toggleRole(u, r, $any($event.target).checked)"
+            />
+            {{ r }}
+          </label>
+        </td>
+
+        <td class="actions">
+          <button (click)="saveRoles(u)" [disabled]="u.saving || u.deleting">
+            {{ u.saving ? 'Salvo...' : 'Salva ruoli' }}
+          </button>
+
+          <button class="danger" (click)="deleteUser(u)" [disabled]="u.saving || u.deleting">
+            {{ u.deleting ? 'Elimino...' : 'Elimina' }}
+          </button>
+
+          <div class="row-msg ok" *ngIf="u.ok">{{ u.ok }}</div>
+          <div class="row-msg error" *ngIf="u.error">{{ u.error }}</div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p *ngIf="!loading && !users.length">Nessun utente trovato.</p>
+</section>

@@ -1,0 +1,16 @@
+.admin-page { padding: 1rem; }
+.toolbar { display: flex; gap: .5rem; margin: .75rem 0 1rem; }
+.toolbar input { flex: 1; padding: .4rem .6rem; }
+
+.tbl { width: 100%; border-collapse: collapse; }
+.tbl th, .tbl td { border-bottom: 1px solid #ddd; padding: .6rem; vertical-align: top; }
+.roles { display: flex; flex-wrap: wrap; gap: .5rem; }
+.role-chip { display: inline-flex; gap: .35rem; align-items: center; }
+
+.actions { min-width: 220px; }
+.actions button { margin-right: .5rem; }
+.danger { border: 1px solid #c33; }
+
+.row-msg { margin-top: .35rem; font-size: .9rem; }
+.error { color: #c33; }
+.ok { color: #1a7f37; }

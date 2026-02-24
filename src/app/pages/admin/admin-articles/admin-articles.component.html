@@ -1,0 +1,31 @@
+<section class="admin-page">
+  <h1>Admin · Articoli</h1>
+
+  <p class="error" *ngIf="error">{{ error }}</p>
+  <p *ngIf="loading">Caricamento...</p>
+
+  <table class="tbl" *ngIf="!loading && articles.length">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Titolo</th>
+        <th>Status</th>
+        <th>Autore</th>
+        <th>Azioni</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let a of articles">
+        <td>{{ a.id }}</td>
+        <td>{{ a.title }}</td>
+        <td>{{ a.status }}</td>
+        <td>{{ a.authorEmail || a.authorId || '-' }}</td>
+        <td>
+          <button class="danger" (click)="deleteArticle(a.id, a.title)">Elimina</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p *ngIf="!loading && !articles.length">Nessun articolo.</p>
+</section>

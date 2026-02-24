@@ -1,4 +1,3 @@
-// articles.service.ts
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -68,4 +67,14 @@ export class ArticlesService {
   reject(id: number) {
     return this.http.patch<void>(`${this.reviewUrl}/articles/${id}/reject`, {});
   }
+
+  getWriterArticleById(id: number) {
+    return this.http.get<any>(`${environment.apiBaseUrl}/api/articles/mine/${id}`);
+  }
+
+  updateWriter(id: number, payload: any, file: File | null) {
+    const fd = this.toFormData(payload, file);
+    return this.http.put(`${environment.apiBaseUrl}/api/articles/mine/${id}`, fd);
+  }
+
 }

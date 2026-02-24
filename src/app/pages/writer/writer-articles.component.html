@@ -28,7 +28,6 @@
               <span class="pill">Categoria: {{ a.categoryName ?? '-' }}</span>
               <span class="pill">Data: {{ $any(a).publishDate ?? '-' }}</span>
 
-              <!-- se hai isAccepted o status -->
               <span class="pill" *ngIf="$any(a).isAccepted === true">✅ Accettato</span>
               <span class="pill" *ngIf="$any(a).isAccepted === false">⛔ Rifiutato</span>
               <span class="pill" *ngIf="$any(a).isAccepted == null">🕓 In revisione</span>
@@ -40,7 +39,8 @@
           </div>
 
           <div class="card-actions">
-            <button class="btn btn-ghost" type="button" (click)="edit($any(a).id)">
+            <button class="btn btn-outline-dark btn-sm"
+                    [routerLink]="['/writer/articles', ($any(a).id), 'edit']">
               Modifica
             </button>
 

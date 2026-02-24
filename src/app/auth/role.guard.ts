@@ -1,12 +1,12 @@
-import { CanActivateFn, Router } from '@angular/router';
+import { CanActivateFn, ActivatedRouteSnapshot, RouterStateSnapshot, Router } from '@angular/router';
 import { inject } from '@angular/core';
 import { AuthService } from './auth.service';
 
-export const roleGuard = (
-  ...roles: ('ADMIN' | 'WRITER' | 'REVISOR')[]
-): CanActivateFn => {
+type Role = 'ADMIN' | 'WRITER' | 'REVISOR';
 
-  return () => {
+export const roleGuard =
+  (...rolesFromFactory: Role[]): CanActivateFn =>
+  (route: ActivatedRouteSnapshot, _state: RouterStateSnapshot) => {
     const auth = inject(AuthService);
     const router = inject(Router);
 
@@ -15,11 +15,14 @@ export const roleGuard = (
       return false;
     }
 
-    const allowed = roles.some(role => auth.hasRole(role));
+    const rolesFromData = (route.data?.['roles'] as Role[] | undefined) ?? [];
+    const roles = rolesFromFactory.length ? rolesFromFactory : rolesFromData;
 
+    if (!roles.length) return true;
+
+    const allowed = roles.some(r => auth.hasRole(r));
     if (allowed) return true;
 
     router.navigateByUrl('/');
     return false;
   };
-};

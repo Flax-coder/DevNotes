@@ -8,6 +8,7 @@ import { ArticleCreateComponent } from './pages/article-create/article-create';
 import { ReviewComponent } from './pages/review/review.component';
 import { WriterArticlesComponent } from './pages/writer/writer-articles.component';
 import { roleGuard } from './auth/role.guard';
+import { ArticleEditComponent } from './pages/writer/article-edit/article-edit.component';
 
 export const routes: Routes = [
 
@@ -35,6 +36,39 @@ export const routes: Routes = [
     path: 'writer/articles',
     component: WriterArticlesComponent,
     canActivate: [roleGuard('WRITER', 'ADMIN')],
+  },
+
+  {
+    path: 'writer/articles/:id/edit',
+    component: ArticleEditComponent,
+    canActivate: [roleGuard('WRITER','ADMIN')],
+  },
+
+  {
+    path: 'admin',
+    canActivate: [roleGuard('ADMIN')],
+    children: [
+      { path: '', redirectTo: 'users', pathMatch: 'full' },
+
+      {
+        path: 'users',
+        loadComponent: () =>
+          import('./pages/admin/admin-users/admin-users.component')
+            .then(m => m.AdminUsersComponent),
+      },
+      {
+        path: 'categories',
+        loadComponent: () =>
+          import('./pages/admin/admin-categories/admin-categories.component')
+            .then(m => m.AdminCategoriesComponent),
+      },
+      {
+        path: 'articles',
+        loadComponent: () =>
+          import('./pages/admin/admin-articles/admin-articles.component')
+            .then(m => m.AdminArticlesComponent),
+      },
+    ],
   },
   
   { path: '**', redirectTo: '' },
