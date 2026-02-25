@@ -66,7 +66,13 @@ export const routes: Routes = [
         path: 'articles',
         loadComponent: () =>
           import('./pages/admin/admin-articles/admin-articles.component')
-            .then(m => m.AdminArticlesComponent),
+        .then(m => m.AdminArticlesComponent),
+      },
+      {
+        path: 'articles/:id/edit',
+        loadComponent: () =>
+          import('./pages/admin/admin-article-edit/admin-article-edit.component')
+            .then(m => m.AdminArticleEditComponent),
       },
     ],
   },

@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { AdminArticlesService, AdminArticleDto } from '../../../services/admin-articles.service';
+import { ArticleApiDto } from '../../../models/article-api';
+import { AdminArticlesService } from '../../../services/admin-articles.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-admin-articles',
@@ -10,11 +12,11 @@ import { AdminArticlesService, AdminArticleDto } from '../../../services/admin-a
   styleUrl: './admin-articles.component.css',
 })
 export class AdminArticlesComponent implements OnInit {
-  articles: AdminArticleDto[] = [];
+  articles: ArticleApiDto[] = [];
   loading = false;
   error: string | null = null;
 
-  constructor(private adminArticles: AdminArticlesService) {}
+constructor(private router: Router, private adminArticles: AdminArticlesService) {}
 
   ngOnInit(): void {
     this.load();
@@ -28,6 +30,10 @@ export class AdminArticlesComponent implements OnInit {
       next: (data) => { this.articles = data; this.loading = false; },
       error: () => { this.error = 'Errore nel caricamento articoli.'; this.loading = false; }
     });
+  }
+
+  editArticle(id: number) {
+    this.router.navigate(['/admin', 'articles', id, 'edit']);
   }
 
   deleteArticle(id: number, title: string): void {

@@ -1,12 +1,15 @@
-export interface ArticleApi {
-  id: number;
-  title: string;
-  subtitle?: string;
-  body: string;
-  publishDate?: string;
-  isAccepted?: boolean | null;
+export type ArticleApiDto = {
 
-  authorName?: string | null;
-  categoryName?: string | null;
-  imageUrl?: string | null;
-}
+ id: number;
+ title: string;
+
+ subtitle?: string | null;
+ body?: string | null;
+ publishDate?: string | null;
+ isAccepted?: boolean | null;
+
+ authorName?: string | null;
+ categoryName?: string | null;
+ imageUrl?: string | null;
+
+};

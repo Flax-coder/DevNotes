@@ -2,7 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { ArticlesService } from '../../services/articles.service';
-import { ArticleApi } from '../../models/article-api';
+import { ArticleApiDto } from '../../models/article-api';
 
 @Component({
   selector: 'app-writer-articles',
@@ -17,7 +17,7 @@ export class WriterArticlesComponent implements OnInit {
 
   loading = false;
   error = '';
-  items: ArticleApi[] = [];
+  items: ArticleApiDto[] = [];
 
   ngOnInit(): void {
     this.load();
@@ -59,7 +59,7 @@ export class WriterArticlesComponent implements OnInit {
     });
   }
 
-  trackById(_: number, a: ArticleApi) {
+  trackById(_: number, a: ArticleApiDto) {
     return (a as any).id;
   }
 }

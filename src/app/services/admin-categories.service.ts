@@ -6,8 +6,7 @@ import { Observable } from 'rxjs';
 export type CategoryDto = {
   id: number;
   name: string;
-  slug?: string;
-  createdAt?: string;
+  numberOfArticles?: number;
 };
 
 export type CreateCategoryRequest = {

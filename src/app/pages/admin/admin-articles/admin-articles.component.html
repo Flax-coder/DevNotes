@@ -1,5 +1,7 @@
 <section class="admin-page">
-  <h1>Admin · Articoli</h1>
+  <div class="header">
+    <h1>Admin · Articoli</h1>
+  </div>
 
   <p class="error" *ngIf="error">{{ error }}</p>
   <p *ngIf="loading">Caricamento...</p>
@@ -7,20 +9,29 @@
   <table class="tbl" *ngIf="!loading && articles.length">
     <thead>
       <tr>
-        <th>ID</th>
         <th>Titolo</th>
         <th>Status</th>
         <th>Autore</th>
-        <th>Azioni</th>
+        <th>Categoria</th>
+        <th class="actions">Azioni</th>
       </tr>
     </thead>
+
     <tbody>
       <tr *ngFor="let a of articles">
-        <td>{{ a.id }}</td>
         <td>{{ a.title }}</td>
-        <td>{{ a.status }}</td>
-        <td>{{ a.authorEmail || a.authorId || '-' }}</td>
+
         <td>
+          <span class="badge approved" *ngIf="a.isAccepted === true">APPROVATO</span>
+          <span class="badge pending" *ngIf="a.isAccepted === false">IN REVIEW</span>
+          <span class="badge draft" *ngIf="a.isAccepted == null">-</span>
+        </td>
+
+        <td>{{ a.authorName ?? '-' }}</td>
+        <td>{{ a.categoryName ?? '-' }}</td>
+
+        <td class="actions">
+          <button class="btn-edit" (click)="editArticle(a.id)">Modifica</button>
           <button class="danger" (click)="deleteArticle(a.id, a.title)">Elimina</button>
         </td>
       </tr>

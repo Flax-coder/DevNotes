@@ -1,0 +1,14 @@
+.admin-page { padding: 1rem; max-width: 980px; margin: 0 auto; }
+.header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+
+.form { display: grid; gap: 1rem; }
+label { display: grid; gap: .35rem; }
+input, textarea, select { padding: .6rem; border: 1px solid #ddd; border-radius: .35rem; }
+
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.actions { display: flex; gap: .5rem; margin-top: .25rem; }
+
+.btn { border: 1px solid #2b6cb0; padding: .35rem .8rem; background: transparent; border-radius: .35rem; cursor: pointer; }
+
+.danger { border-color: #c33; color: #c33; }
+.error { color: #c33; }

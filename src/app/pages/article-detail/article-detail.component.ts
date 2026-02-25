@@ -2,7 +2,7 @@ import { Component, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ArticlesService } from '../../services/articles.service';
-import { ArticleApi } from '../../models/article-api';
+import { ArticleApiDto } from '../../models/article-api';
 import { switchMap, finalize } from 'rxjs/operators';
 import { EMPTY } from 'rxjs';
 
@@ -14,7 +14,7 @@ import { EMPTY } from 'rxjs';
   styleUrls: ['./article-detail.component.css']
 })
 export class ArticleDetailComponent {
-  article?: ArticleApi;
+  article?: ArticleApiDto;
   loading = true;
   error = '';
 

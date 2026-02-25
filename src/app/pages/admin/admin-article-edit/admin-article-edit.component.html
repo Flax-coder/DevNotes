@@ -1,0 +1,60 @@
+<section class="admin-page">
+  <div class="header">
+    <h1>Admin · Modifica Articolo</h1>
+    <button class="btn" type="button" (click)="cancel()">Torna alla lista</button>
+  </div>
+
+  <p class="error" *ngIf="error">{{ error }}</p>
+  <p *ngIf="loading">Caricamento...</p>
+
+  <form *ngIf="!loading" [formGroup]="form" (ngSubmit)="save()" class="form">
+    <label>
+      Titolo *
+      <input type="text" formControlName="title" />
+      <small class="error" *ngIf="form.controls.title.touched && form.controls.title.invalid">
+        Titolo obbligatorio (max 160).
+      </small>
+    </label>
+
+    <label>
+      Sottotitolo
+      <input type="text" formControlName="subtitle" />
+    </label>
+
+    <label>
+      Contenuto *
+      <textarea rows="10" formControlName="body"></textarea>
+      <small class="error" *ngIf="form.controls.body.touched && form.controls.body.invalid">
+        Contenuto obbligatorio.
+      </small>
+    </label>
+
+    <div class="row">
+      <label>
+        Stato
+        <select formControlName="isAccepted">
+          <option [ngValue]="null">DRAFT</option>
+          <option [ngValue]="false">IN REVIEW</option>
+          <option [ngValue]="true">APPROVATO</option>
+        </select>
+      </label>
+
+      <label>
+        Categoria
+        <select formControlName="categoryId">
+          <option [ngValue]="null">-- nessuna --</option>
+          <option *ngFor="let c of categories" [ngValue]="c.id">{{ c.name }}</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" type="submit" [disabled]="saving">
+        {{ saving ? 'Salvataggio...' : 'Salva' }}
+      </button>
+      <button class="btn danger" type="button" (click)="cancel()" [disabled]="saving">
+        Annulla
+      </button>
+    </div>
+  </form>
+</section>

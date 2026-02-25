@@ -1,29 +1,83 @@
 <section class="admin-page">
-  <h1>Admin · Categorie</h1>
+  <header class="admin-header">
+    <h1>Admin · Categorie</h1>
 
-  <p class="error" *ngIf="error">{{ error }}</p>
-  <p *ngIf="loading">Caricamento...</p>
+    <button class="btn btn--primary" type="button" (click)="openCreateCategory()">
+      + Aggiungi categoria
+    </button>
+  </header>
+
+  <p class="alert alert--error" *ngIf="error">{{ error }}</p>
+  <p class="alert alert--info" *ngIf="loading">Caricamento...</p>
 
   <table class="tbl" *ngIf="!loading && categories.length">
     <thead>
       <tr>
-        <th>ID</th>
         <th>Nome</th>
-        <th>Slug</th>
-        <th>Azioni</th>
+        <th class="col-count">Articoli</th>
+        <th class="col-actions">Azioni</th>
       </tr>
     </thead>
+
     <tbody>
       <tr *ngFor="let c of categories">
-        <td>{{ c.id }}</td>
         <td>{{ c.name }}</td>
-        <td>{{ c.slug || '-' }}</td>
-        <td>
-          <button class="danger" (click)="deleteCategory(c.id, c.name)">Elimina</button>
+        <td class="col-count">{{ c.numberOfArticles ?? 0 }}</td>
+        <td class="col-actions">
+          <button class="btn btn--danger" type="button" (click)="deleteCategory(c.id, c.name)">
+            Elimina
+          </button>
         </td>
       </tr>
     </tbody>
   </table>
 
-  <p *ngIf="!loading && !categories.length">Nessuna categoria.</p>
+  <p class="empty" *ngIf="!loading && !categories.length">Nessuna categoria.</p>
+
+  <!-- MODALE CREATE -->
+  <div
+    class="modal-backdrop"
+    *ngIf="showCreateModal"
+    (click)="closeCreateCategory()"
+    (keydown)="onModalKeydown($event)"
+    tabindex="0"
+  >
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal__header">
+        <h2 class="modal__title">Aggiungi categoria</h2>
+        <button class="icon-btn" type="button" (click)="closeCreateCategory()" [disabled]="saving">
+          ✕
+        </button>
+      </div>
+
+      <div class="modal__body">
+        <label class="field">
+          <span class="field__label">Nome</span>
+          <input
+            class="field__input"
+            type="text"
+            placeholder="es. Tecnologia"
+            [(ngModel)]="newCategoryName"
+            [disabled]="saving"
+            (keydown.enter)="submitCreateCategory()"
+            autofocus
+          />
+        </label>
+      </div>
+
+      <div class="modal__footer">
+        <button class="btn" type="button" (click)="closeCreateCategory()" [disabled]="saving">
+          Annulla
+        </button>
+        <button
+          class="btn btn--primary"
+          type="button"
+          (click)="submitCreateCategory()"
+          [disabled]="saving || !newCategoryName.trim()"
+        >
+          {{ saving ? 'Salvataggio...' : 'Salva' }}
+        </button>
+      </div>
+    </div>
+  </div>
 </section>

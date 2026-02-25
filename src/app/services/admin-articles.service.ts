@@ -2,10 +2,11 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 import { Observable } from 'rxjs';
+import { AdminArticleDto, UpdateAdminArticleRequest } from '../models/admin-article-api';
 
 export type ArticleStatus = 'DRAFT' | 'PENDING' | 'APPROVED' | 'REJECTED' | 'PUBLISHED';
 
-export type AdminArticleDto = {
+export type ArticleApiDto = {
   id: number;
   title: string;
   status: ArticleStatus;
@@ -37,7 +38,7 @@ export class AdminArticlesService {
     q?: string;
     page?: number;
     size?: number;
-  }): Observable<AdminArticleDto[]> {
+  }): Observable<ArticleApiDto[]> {
     let params = new HttpParams();
     if (!filters) filters = {};
 
@@ -48,21 +49,25 @@ export class AdminArticlesService {
     if (filters.page !== undefined) params = params.set('page', String(filters.page));
     if (filters.size !== undefined) params = params.set('size', String(filters.size));
 
-    return this.http.get<AdminArticleDto[]>(this.baseUrl, { params });
+    return this.http.get<ArticleApiDto[]>(this.baseUrl, { params });
   }
 
   getArticleById(id: number): Observable<AdminArticleDto> {
     return this.http.get<AdminArticleDto>(`${this.baseUrl}/${id}`);
   }
 
-  updateStatus(id: number, status: ArticleStatus): Observable<AdminArticleDto> {
-    const payload: UpdateArticleStatusRequest = { status };
-    return this.http.patch<AdminArticleDto>(`${this.baseUrl}/${id}/status`, payload);
+  updateArticle(id: number, payload: UpdateAdminArticleRequest): Observable<AdminArticleDto> {
+    return this.http.put<AdminArticleDto>(`${this.baseUrl}/${id}`, payload);
   }
 
-  updateCategories(id: number, categoryIds: number[]): Observable<AdminArticleDto> {
+  updateStatus(id: number, status: ArticleStatus): Observable<ArticleApiDto> {
+    const payload: UpdateArticleStatusRequest = { status };
+    return this.http.patch<ArticleApiDto>(`${this.baseUrl}/${id}/status`, payload);
+  }
+
+  updateCategories(id: number, categoryIds: number[]): Observable<ArticleApiDto> {
     const payload: UpdateArticleCategoriesRequest = { categoryIds };
-    return this.http.patch<AdminArticleDto>(`${this.baseUrl}/${id}/categories`, payload);
+    return this.http.patch<ArticleApiDto>(`${this.baseUrl}/${id}/categories`, payload);
   }
 
   deleteArticle(id: number): Observable<void> {

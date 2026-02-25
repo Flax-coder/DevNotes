@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { ArticleApi } from '../models/article-api';
+import { ArticleApiDto } from '../models/article-api';
 import { CategoryDto } from '../models/category.dto';
 
 @Injectable({ providedIn: 'root' })
@@ -13,16 +13,16 @@ export class ArticlesService {
 
   constructor(private http: HttpClient) {}
 
-  getAll(): Observable<ArticleApi[]> {
-    return this.http.get<ArticleApi[]>(this.articlesUrl);
+  getAll(): Observable<ArticleApiDto[]> {
+    return this.http.get<ArticleApiDto[]>(this.articlesUrl);
   }
 
-  getById(id: number): Observable<ArticleApi> {
-    return this.http.get<ArticleApi>(`${this.articlesUrl}/${id}`);
+  getById(id: number): Observable<ArticleApiDto> {
+    return this.http.get<ArticleApiDto>(`${this.articlesUrl}/${id}`);
   }
 
-  getMine(): Observable<ArticleApi[]> {
-    return this.http.get<ArticleApi[]>(`${this.articlesUrl}/mine`);
+  getMine(): Observable<ArticleApiDto[]> {
+    return this.http.get<ArticleApiDto[]>(`${this.articlesUrl}/mine`);
   }
 
   private toFormData(payload: any, file?: File | null): FormData {
@@ -56,8 +56,8 @@ export class ArticlesService {
     return this.http.get<CategoryDto[]>(this.categoriesUrl);
   }
 
-  getPending(): Observable<ArticleApi[]> {
-    return this.http.get<ArticleApi[]>(`${this.reviewUrl}/articles/pending`);
+  getPending(): Observable<ArticleApiDto[]> {
+    return this.http.get<ArticleApiDto[]>(`${this.reviewUrl}/articles/pending`);
   }
 
   accept(id: number) {
