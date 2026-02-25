@@ -28,11 +28,17 @@ public class CategoryService implements CrudService<CategoryDto, Category, Long>
 
     @Override
     public List<CategoryDto> readAll() {
-        List<CategoryDto> dtos = new ArrayList<CategoryDto>();
-        for (Category category : categoryRepository.findAll()) {
-            dtos.add(modelMapper.map(category, CategoryDto.class));
-        }
-        return dtos;
+    List<CategoryDto> dtos = new ArrayList<>();
+
+    for (var row : categoryRepository.findAllWithArticleCount()) {
+        CategoryDto dto = new CategoryDto();
+        dto.setId(row.getId());
+        dto.setName(row.getName());
+        dto.setNumberOfArticles(row.getNumberOfArticles().intValue());
+        dtos.add(dto);
+    }
+
+    return dtos;
     }
 
     @Override

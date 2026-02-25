@@ -306,8 +306,6 @@ public class ArticleService implements CrudService<ArticleDto, Article, Long> {
             a.setCategory(cat);
         }
 
-        // TODO: gestione file come in create(...) se vuoi supportare immagine
-
         Article saved = articleRepository.save(a);
         return toApiDto(saved);
     }

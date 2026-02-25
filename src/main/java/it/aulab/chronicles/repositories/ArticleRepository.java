@@ -1,5 +1,6 @@
 package it.aulab.chronicles.repositories;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -12,17 +13,73 @@ import it.aulab.chronicles.models.Category;
 import it.aulab.chronicles.models.User;
 
 public interface ArticleRepository extends ListCrudRepository<Article, Long> {
-    List<Article> findByCategory(Category category);
-    List<Article> findByUser(User user);
-    List<Article> findByIsAcceptedTrue();
-    List<Article> findByIsAcceptedFalse();
-    List<Article> findByIsAcceptedNull();
-    Optional<Article> findByIdAndUser(Long id, User user);
 
-    @Query("SELECT a FROM Article a WHERE " +
-        "LOWER(a.title) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR " +
-        "LOWER(a.subtitle) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR " +
-        "LOWER(a.user.username) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR " +
-        "LOWER(a.category.name) LIKE LOWER(CONCAT('%', :searchTerm, '%'))")
-    List<Article> search(@Param("searchTerm") String searchTerm);
+  List<Article> findByCategory(Category category);
+  List<Article> findByUser(User user);
+
+  List<Article> findByIsAcceptedTrue();
+  List<Article> findByIsAcceptedFalse();
+  List<Article> findByIsAcceptedNull();
+
+  Optional<Article> findByIdAndUser(Long id, User user);
+
+  @Query("""
+    SELECT a FROM Article a WHERE
+      LOWER(a.title) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR
+      LOWER(a.subtitle) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR
+      LOWER(a.user.username) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR
+      LOWER(a.category.name) LIKE LOWER(CONCAT('%', :searchTerm, '%'))
+  """)
+  List<Article> search(@Param("searchTerm") String searchTerm);
+
+  interface ArticleAdminRow {
+    Long getId();
+    String getTitle();
+    String getSubtitle();
+    String getBody();
+    LocalDate getPublishDate();
+    Boolean getIsAccepted();
+
+    String getAuthorName();
+    String getCategoryName();
+    String getImageUrl();
+  }
+
+  @Query("""
+    select
+      a.id as id,
+      a.title as title,
+      a.subtitle as subtitle,
+      a.body as body,
+      a.publishDate as publishDate,
+      a.isAccepted as isAccepted,
+      u.username as authorName,
+      c.name as categoryName,
+      i.path as imageUrl
+    from Article a
+    left join a.user u
+    left join a.category c
+    left join a.image i
+    order by a.id desc
+  """)
+  List<ArticleAdminRow> findAllForAdmin();
+
+  @Query("""
+    select
+      a.id as id,
+      a.title as title,
+      a.subtitle as subtitle,
+      a.body as body,
+      a.publishDate as publishDate,
+      a.isAccepted as isAccepted,
+      u.username as authorName,
+      c.name as categoryName,
+      i.path as imageUrl
+    from Article a
+    left join a.user u
+    left join a.category c
+    left join a.image i
+    where a.id = :id
+  """)
+  Optional<ArticleAdminRow> findAdminRowById(@Param("id") Long id);
 }
