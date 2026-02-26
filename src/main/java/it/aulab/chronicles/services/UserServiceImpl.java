@@ -54,13 +54,6 @@ public class UserServiceImpl implements UserService {
         return me != null && me.equalsIgnoreCase(user.getEmail());
     }
 
-    private boolean hasAdminRole(List<String> roles) {
-        return roles.stream().anyMatch(r -> {
-            String x = r.startsWith("ROLE_") ? r : "ROLE_" + r;
-            return "ROLE_ADMIN".equalsIgnoreCase(x);
-        });
-    }
-
     private UserApiDto toApiDto(User user) {
         List<String> roles = user.getRoles().stream()
             .map(Role::getName)

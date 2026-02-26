@@ -7,7 +7,6 @@ import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import it.aulab.chronicles.dtos.ArticleDto;
 import it.aulab.chronicles.dtos.api.ArticleApiDto;
 import it.aulab.chronicles.models.Article;
 import it.aulab.chronicles.services.ArticleService;
@@ -23,23 +22,26 @@ public class ArticleRestController {
         this.articleService = articleService;
     }
 
-    @GetMapping
-    public List<ArticleApiDto> index() {
-        return articleService.readAllApi();
-    }
-
     @GetMapping("/{id:\\d+}")
     public ArticleApiDto show(@PathVariable Long id) {
         return articleService.readApi(id);
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ArticleDto store(
-            @ModelAttribute Article article,
-            Principal principal,
-            @RequestParam(name = "file" , required = false) MultipartFile file) {
-
+        public ArticleApiDto store(
+        @ModelAttribute Article article,
+        Principal principal,
+        @RequestParam(name="file", required=false) MultipartFile file
+        ) {
         return articleService.create(article, principal, file);
+    }
+
+    @GetMapping
+    public List<ArticleApiDto> list(@RequestParam(name = "search", required = false) String search) {
+        if (search != null && !search.trim().isEmpty()) {
+            return articleService.searchApi(search);
+        }
+        return articleService.readAllApi();
     }
 
     @GetMapping("/mine")
@@ -61,5 +63,10 @@ public class ArticleRestController {
     ) {
         return articleService.updateMine(id, article, principal, file);
     }
+
+    @DeleteMapping("/{id}")
+    public void delete(@PathVariable Long id) {
+        articleService.delete(id);
+    }  
 }
 

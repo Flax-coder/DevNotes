@@ -1,8 +1,8 @@
 package it.aulab.chronicles.services;
 
+import java.util.ArrayList;
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,63 +16,80 @@ import it.aulab.chronicles.repositories.UserRepository;
 @Service
 public class CareerRequestServiceImpl implements CareerRequestService {
 
-    @Autowired
-    private CareerRequestRepository careerRequestRepository;
+  private final CareerRequestRepository careerRequestRepository;
+  private final RoleRepository roleRepository;
+  private final UserRepository userRepository;
 
-    @Autowired
-    private EmailService emailService;
+  public CareerRequestServiceImpl(
+      CareerRequestRepository careerRequestRepository,
+      RoleRepository roleRepository,
+      UserRepository userRepository
+  ) {
+    this.careerRequestRepository = careerRequestRepository;
+    this.roleRepository = roleRepository;
+    this.userRepository = userRepository;
+  }
 
-    @Autowired
-    private UserRepository userRepository;
+  @Override
+  public List<CareerRequest> findPendingWithUserAndRole() {
+    return careerRequestRepository.findPendingWithUserAndRole();
+  }
 
-    @Autowired
-    private RoleRepository roleRepository;
+  @Override
+  public long pendingCount() {
+    return careerRequestRepository.countByIsCheckedFalse();
+  }
 
-    @Transactional
-    public boolean isRoleAlreadyAssigned(User user, CareerRequest careerRequest) {
-        List<Long> allUsersIds = careerRequestRepository.findAllUsersIds();
+  @Override
+  @Transactional
+  public void accept(Long requestId) {
+    CareerRequest request = careerRequestRepository.findById(requestId).orElseThrow();
+    User user = request.getUser();
+    Role role = request.getRole();
 
-        if (!allUsersIds.contains(user.getId())) {
-            return false;
-        }
-
-        List<Long> requests = careerRequestRepository.findByUserId(user.getId());
-
-        return requests.stream().anyMatch(roleId -> roleId.equals(careerRequest.getRole().getId()));
+    if (user == null || role == null) {
+      throw new IllegalStateException("Richiesta non valida (user/role mancanti).");
     }
 
+    Role persistedRole = roleRepository.findByName(role.getName());
+    if (persistedRole == null) {
+      throw new IllegalStateException("Ruolo non trovato: " + role.getName());
+    }
+
+    if (user.getRoles() == null) user.setRoles(new ArrayList<>());
+
+    boolean already = user.getRoles().stream()
+        .anyMatch(r -> r.getId().equals(persistedRole.getId()));
+
+    if (!already) {
+      user.getRoles().add(persistedRole);
+      userRepository.save(user);
+    }
+
+    request.setIsChecked(true);
+    careerRequestRepository.save(request);
+  }
+
+  @Override
+  @Transactional
+  public void reject(Long requestId) {
+    CareerRequest request = careerRequestRepository.findById(requestId).orElseThrow();
+    request.setIsChecked(true);
+    careerRequestRepository.save(request);
+  }
+
+  @Override
+  public CareerRequest find(Long id) {
+    return careerRequestRepository.findById(id).orElseThrow();
+  }
+
     @Override
+    @Transactional
     public void save(CareerRequest careerRequest, User user) {
+
         careerRequest.setUser(user);
         careerRequest.setIsChecked(false);
+
         careerRequestRepository.save(careerRequest);
-
-        emailService.sendSimpleEmail("aulabchronicle@admin.com", "Richiesta per ruolo: " + careerRequest.getRole().getName(), "C'è una nuova richiesta di collaborazione da parte di " + user.getUsername());
     }
-
-    @Override
-    public void careerAccept(Long requestId) {
-        
-        CareerRequest request = careerRequestRepository.findById(requestId).get();
-
-        User user = request.getUser();
-        Role role = request.getRole();
-
-        List<Role> rolesUser = user.getRoles();
-        Role newRole = roleRepository.findByName(role.getName());
-        rolesUser.add(newRole);
-
-        user.setRoles(rolesUser);
-        userRepository.save(user);
-        request.setIsChecked(true);
-        careerRequestRepository.save(request);
-
-        emailService.sendSimpleEmail(user.getEmail(), "Ruolo abilitato", "Ciao, la tua richiesta di collaborazione è stata accettata dalla nostra amministrazione");
-    }
-
-    @Override
-    public CareerRequest find(Long id) {
-        return careerRequestRepository.findById(id).get();
-    }
-    
 }

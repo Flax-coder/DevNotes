@@ -9,11 +9,28 @@ import org.springframework.data.repository.query.Param;
 import it.aulab.chronicles.models.CareerRequest;
 
 public interface CareerRequestRepository extends CrudRepository<CareerRequest, Long> {
+
+    List<CareerRequest> findByIsCheckedFalseOrderByIdDesc();
     List<CareerRequest> findByIsCheckedFalse();
 
-    @Query(value = "SELECT user_id FROM users_roles", nativeQuery = true)
-    List<Long> findAllUsersIds();
+    long countByIsCheckedFalse();
 
-    @Query(value = "SELECT role_id FROM users_roles WHERE user_id = :id ", nativeQuery = true)
-    List<Long> findByUserId(@Param("id") Long id);
+    @Query("""
+        SELECT cr FROM CareerRequest cr
+        WHERE cr.isChecked = false AND
+        (LOWER(cr.user.username) LIKE LOWER(CONCAT('%', :q, '%')) OR
+        LOWER(cr.user.email) LIKE LOWER(CONCAT('%', :q, '%')) OR
+        LOWER(cr.body) LIKE LOWER(CONCAT('%', :q, '%')))
+        ORDER BY cr.id DESC
+    """)
+        List<CareerRequest> searchPending(@Param("q") String q);
+        @Query("""
+        select cr
+        from CareerRequest cr
+        join fetch cr.user u
+        join fetch cr.role r
+        where cr.isChecked = false
+        order by cr.createdAt desc
+    """)
+    List<CareerRequest> findPendingWithUserAndRole();
 }
