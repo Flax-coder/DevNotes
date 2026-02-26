@@ -1,0 +1,38 @@
+<div class="container">
+  <h1 class="title">Richiesta ruolo</h1>
+
+  <p class="muted">
+    Seleziona il ruolo che vuoi richiedere e scrivi una breve motivazione.
+  </p>
+
+  <form class="card" [formGroup]="form" (ngSubmit)="submit()">
+    <label class="label">Ruolo richiesto</label>
+    <select class="input" formControlName="roleName">
+      <option value="WRITER">WRITER</option>
+      <option value="REVISOR">REVISOR</option>
+    </select>
+
+    <div class="spacer"></div>
+
+    <label class="label">Motivazione</label>
+    <textarea
+      class="input textarea"
+      rows="6"
+      formControlName="body"
+      placeholder="Esempio: Vorrei contribuire con articoli su... Ho esperienza in..."
+    ></textarea>
+
+    <div class="hint" *ngIf="form.controls.body.touched && form.controls.body.invalid">
+      Inserisci almeno 10 caratteri (max 1000).
+    </div>
+
+    <p *ngIf="error" class="error">{{ error }}</p>
+    <p *ngIf="success" class="success">{{ success }}</p>
+
+    <div class="actions">
+      <button class="btn" type="submit" [disabled]="saving">
+        {{ saving ? 'Invio...' : 'Invia richiesta' }}
+      </button>
+    </div>
+  </form>
+</div>

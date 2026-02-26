@@ -1,0 +1,20 @@
+.list { display: grid; gap: 12px; margin-top: 12px; }
+.cardx{
+  display:block;
+  padding:14px 16px;
+  border:1px solid #eee;
+  border-radius:12px;
+  text-decoration:none;
+  color:inherit;
+  background:#fff;
+}
+.cardx:hover{ border-color:#ddd; box-shadow:0 6px 18px rgba(0,0,0,.06); }
+.title{ font-weight:700; font-size:18px; }
+.subtitle{ margin-top:6px; color:#555; }
+.meta{ display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
+.chip{
+  font-size:12px;
+  padding:3px 8px;
+  border-radius:999px;
+  background:#f2f2f2;
+}

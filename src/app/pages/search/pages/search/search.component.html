@@ -1,0 +1,27 @@
+<div class="container py-4">
+  <h1 class="mb-1">Risultati</h1>
+  <p class="text-muted" *ngIf="q">Ricerca: <strong>{{ q }}</strong></p>
+
+  <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+  <div *ngIf="loading">Caricamento...</div>
+
+  <div *ngIf="!loading && !error && items.length === 0" class="text-muted">
+    Nessun risultato.
+  </div>
+
+  <div class="list" *ngIf="!loading && !error && items.length">
+    <a
+      class="cardx"
+      *ngFor="let a of items"
+      [routerLink]="['/articles', a.id]"
+    >
+      <div class="title">{{ a.title }}</div>
+      <div class="meta">
+        <span *ngIf="a.categoryName" class="chip">{{ a.categoryName }}</span>
+        <span *ngIf="a.authorName" class="chip">{{ a.authorName }}</span>
+        <span *ngIf="a.publishDate" class="chip">{{ a.publishDate | date }}</span>
+      </div>
+      <div class="subtitle" *ngIf="a.subtitle">{{ a.subtitle }}</div>
+    </a>
+  </div>
+</div>

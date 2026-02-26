@@ -15,6 +15,14 @@
     </a>
 
     <a
+      *ngIf="auth.isLoggedIn() && !auth.hasRole('ADMIN')"
+      routerLink="/career-request"
+      routerLinkActive="active"
+    >
+      Richiedi ruolo
+    </a>
+
+    <a
       *ngIf="auth.isLoggedIn() && (auth.hasRole('WRITER') || auth.hasRole('ADMIN'))"
       routerLink="/writer/articles"
       routerLinkActive="active"
@@ -54,7 +62,33 @@
       Admin Articoli
     </a>
 
+    <a
+      *ngIf="auth.isLoggedIn() && auth.hasRole('ADMIN')"
+      routerLink="/admin/messages"
+      routerLinkActive="active"
+    >
+      Messaggi
+      <span
+        *ngIf="pendingCount > 0"
+        class="badge ms-1"
+      >
+        {{ pendingCount }}
+      </span>
+    </a>
+
     <span class="spacer"></span>
+
+    <form class="nav-search" (ngSubmit)="goSearch()">
+      <input
+        name="q"
+        [(ngModel)]="q"
+        class="nav-search__input"
+        type="search"
+        placeholder="Cerca articoli..."
+        autocomplete="off"
+      />
+      <button class="nav-search__btn" type="submit">Cerca</button>
+    </form>
 
     <a *ngIf="!auth.isLoggedIn()" routerLink="/login" routerLinkActive="active">Login</a>
     <a *ngIf="!auth.isLoggedIn()" routerLink="/register" routerLinkActive="active">Registrati</a>

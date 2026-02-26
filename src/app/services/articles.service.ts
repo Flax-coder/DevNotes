@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { ArticleApiDto } from '../models/article-api';
@@ -77,4 +77,10 @@ export class ArticlesService {
     return this.http.put(`${environment.apiBaseUrl}/api/articles/mine/${id}`, fd);
   }
 
+  search(q?: string): Observable<ArticleApiDto[]> {
+    let params = new HttpParams();
+    if (q && q.trim()) params = params.set('search', q.trim());
+
+    return this.http.get<ArticleApiDto[]>(`${environment.apiBaseUrl}/api/articles`, { params });
+  }
 }

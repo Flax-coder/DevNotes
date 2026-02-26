@@ -50,3 +50,35 @@ a.active {
 .btn:hover {
   background: #f9fafb;
 }
+
+.badge {
+  background-color: #dc3545;
+  color: white;
+  font-size: 0.7rem;
+  padding: 2px 6px;
+  border-radius: 10px;
+  vertical-align: middle;
+}
+
+.nav-search{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-left:16px;
+}
+.nav-search__input{
+  width: 320px;
+  max-width: 40vw;
+  padding:8px 10px;
+  border:1px solid #e3e3e3;
+  border-radius:10px;
+  outline:none;
+}
+.nav-search__input:focus{ border-color:#cfcfcf; }
+.nav-search__btn{
+  padding:8px 12px;
+  border-radius:10px;
+  border:1px solid #e3e3e3;
+  background:#fff;
+}
+.nav-search__btn:hover{ background:#f6f6f6; }

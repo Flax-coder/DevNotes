@@ -9,10 +9,14 @@ import { ReviewComponent } from './pages/review/review.component';
 import { WriterArticlesComponent } from './pages/writer/writer-articles.component';
 import { roleGuard } from './auth/role.guard';
 import { ArticleEditComponent } from './pages/writer/article-edit/article-edit.component';
+import { authGuard } from './auth/auth.guard';
+import { SearchComponent } from './pages/search/pages/search/search.component';
 
 export const routes: Routes = [
 
   { path: '', component: ArticlesListComponent, pathMatch: 'full' },
+  
+  { path: 'search', component: SearchComponent },
 
   {
     path: 'articles/create',
@@ -27,9 +31,15 @@ export const routes: Routes = [
   },
 
   { path: 'articles/:id', component: ArticleDetailComponent },
-
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
+  {
+  path: 'career-request',
+  loadComponent: () =>
+    import('./pages/career-request/career-request.component')
+      .then(m => m.CareerRequestComponent),
+    canActivate: [authGuard],
+  },
 
   
   {
@@ -55,6 +65,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/admin/admin-users/admin-users.component')
             .then(m => m.AdminUsersComponent),
+      },
+      {
+        path: 'messages',
+        loadComponent: () =>
+          import('./pages/admin/admin-messages/admin-messages.component')
+            .then(m => m.AdminMessagesComponent),
       },
       {
         path: 'categories',
