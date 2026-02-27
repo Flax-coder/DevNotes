@@ -1,14 +1,21 @@
 package it.aulab.chronicles.services;
 
-import java.io.IOException;
-import java.util.concurrent.CompletableFuture;
+import java.security.Principal;
+import java.util.List;
 
 import org.springframework.web.multipart.MultipartFile;
 
-import it.aulab.chronicles.models.Article;
+import it.aulab.chronicles.dtos.api.ImageApiDto;
 
 public interface ImageService {
-    void saveImageOnDB(String url, Article article);
-    CompletableFuture<String> saveImageOnCloud(MultipartFile file) throws Exception;
-    void deleteImage(String imagePath) throws IOException;
+
+    ImageApiDto uploadToArticle(Long articleId,
+                                Principal principal,
+                                MultipartFile file);
+
+    List<ImageApiDto> listByArticle(Long articleId);
+
+    void delete(Long imageId,
+                Principal principal);
+
 }

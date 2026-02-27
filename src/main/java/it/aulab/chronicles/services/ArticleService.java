@@ -14,7 +14,6 @@ import it.aulab.chronicles.dtos.api.ArticleApiDto;
 import it.aulab.chronicles.models.Article;
 import it.aulab.chronicles.models.User;
 import it.aulab.chronicles.repositories.ArticleRepository;
-import it.aulab.chronicles.repositories.CategoryRepository;
 import it.aulab.chronicles.repositories.UserRepository;
 
 @Service
@@ -25,9 +24,6 @@ public class ArticleService {
 
     @Autowired
     private ArticleRepository articleRepository;
-
-    @Autowired
-    private CategoryRepository categoryRepository;
 
     @Autowired
     private ImageService imageService;
@@ -48,10 +44,6 @@ public class ArticleService {
 
         return dto;
     }
-
-    // =========================
-    // PUBLIC ARTICLES
-    // =========================
 
     public List<ArticleApiDto> readAllApi() {
         return articleRepository.findByIsAcceptedTrue()
@@ -82,10 +74,6 @@ public class ArticleService {
                 .toList();
     }
 
-    // =========================
-    // WRITER ARTICLES
-    // =========================
-
     public List<ArticleApiDto> readMineApi(Principal principal) {
 
         User user = getUser(principal);
@@ -107,16 +95,17 @@ public class ArticleService {
         return toApiDto(a);
     }
 
-    public ArticleApiDto create(Article article,
-                                Principal principal,
-                                MultipartFile file) {
-
+    public ArticleApiDto create(Article article, Principal principal, MultipartFile file) {
         User user = getUser(principal);
 
         article.setUser(user);
         article.setIsAccepted(null);
 
         Article saved = articleRepository.save(article);
+
+        if (file != null && !file.isEmpty()) {
+            imageService.uploadToArticle(saved.getId(), principal, file);
+        }
 
         return toApiDto(saved);
     }
@@ -153,9 +142,6 @@ public class ArticleService {
         articleRepository.deleteById(id);
     }
 
-    // =========================
-    // UTILS
-    // =========================
 
     private User getUser(Principal principal) {
 

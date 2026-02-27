@@ -1,18 +1,24 @@
 package it.aulab.chronicles.services;
 
 import java.io.IOException;
+import java.security.Principal;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
+import it.aulab.chronicles.dtos.api.ImageApiDto;
 import it.aulab.chronicles.models.Article;
 import it.aulab.chronicles.models.Image;
+import it.aulab.chronicles.repositories.ArticleRepository;
 import it.aulab.chronicles.repositories.ImageRepository;
 
 import software.amazon.awssdk.core.sync.RequestBody;
@@ -27,6 +33,9 @@ public class MinioImageServiceImpl implements ImageService {
 
   @Autowired
   private ImageRepository imageRepository;
+
+  @Autowired
+  private ArticleRepository articleRepository;
 
   private final S3Client s3;
 
@@ -87,7 +96,6 @@ public class MinioImageServiceImpl implements ImageService {
   @Async
   @Transactional
   public void deleteImage(String imagePath) throws IOException {
-    // imagePath = public URL, ricaviamo la key
     if (imagePath == null || imagePath.isBlank()) return;
 
     imageRepository.deleteByPath(imagePath);
@@ -101,5 +109,51 @@ public class MinioImageServiceImpl implements ImageService {
         .build();
 
     s3.deleteObject(del);
+  }
+
+  @Override
+  public ImageApiDto uploadToArticle(Long articleId, Principal principal, MultipartFile file) {
+      Article article = articleRepository.findById(articleId)
+          .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+      String url;
+      try {
+          url = saveImageOnCloud(file).join();
+      } catch (Exception e) {
+          throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Upload fallito");
+      }
+
+      saveImageOnDB(url, article);
+
+      return ImageApiDto.builder().path(url).build();
+  }
+
+  @Override
+  public List<ImageApiDto> listByArticle(Long articleId) {
+
+      return imageRepository.findByArticleId(articleId)
+              .stream()
+              .map(img -> ImageApiDto.builder()
+                      .id(img.getId())
+                      .path(img.getPath())
+                      .build())
+              .toList();
+  }
+
+  @Override
+  public void delete(Long imageId, Principal principal) {
+      Image img = imageRepository.findById(imageId)
+          .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+try {
+    deleteImage(img.getPath()); // metodo che throws IOException
+    } catch (IOException e) {
+        throw new ResponseStatusException(
+            HttpStatus.INTERNAL_SERVER_ERROR,
+            "Errore durante la cancellazione dell'immagine su MinIO",
+            e
+        );
+    }
+      imageRepository.delete(img);
   }
 }
