@@ -1,18 +1,11 @@
-import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 
 import { ArticlesService } from '../../../services/articles.service';
-
-// Se li hai già tipizzati nel progetto, usa i tuoi tipi reali:
-type CategoryDto = { id: number; name: string };
-type ArticleDto = {
-  id: number;
-  title: string;
-  content: string;
-  category?: { id: number; name: string } | null;
-};
+import { CategoryDto } from '../../../models/category.dto';
+import { ImageApiDto } from '../../../models/image-api';
 
 @Component({
   selector: 'app-article-edit',
@@ -26,12 +19,16 @@ export class ArticleEditComponent {
 
   loading = true;
   saving = false;
-  error = '';
+
+  uploading = false;
+  deleting = new Set<number>();
+
+  error: string | null = null;
 
   categories: CategoryDto[] = [];
 
-  // opzionale: se vuoi permettere anche edit immagine
-  file: File | null = null;
+  images: ImageApiDto[] = [];
+  newFile: File | null = null;
 
   form: FormGroup;
 
@@ -44,52 +41,97 @@ export class ArticleEditComponent {
     this.form = this.fb.group({
       title: ['', [Validators.required, Validators.maxLength(160)]],
       content: ['', [Validators.required]],
-      // NB: con <option value=""> arriva stringa -> la convertiamo in save()
-      categoryId: ['' as string | number, [Validators.required]],
+      categoryId: ['', [Validators.required]],
     });
   }
 
   ngOnInit(): void {
     this.id = Number(this.route.snapshot.paramMap.get('id'));
+    this.loading = true;
+    this.error = null;
 
-    this.articles.getCategories().subscribe(
-      (cats: any[]) => (this.categories = cats ?? []),
-      () => (this.categories = [])
-    );
+    this.articles.getCategories().subscribe({
+      next: (cats) => (this.categories = cats ?? []),
+      error: () => (this.categories = []),
+    });
 
-    this.articles.getWriterArticleById(this.id).subscribe(
-      (a: any) => {
+    this.articles.getWriterArticleById(this.id).subscribe({
+      next: (a: any) => {
         this.form.patchValue({
-          title: a.title,
-          content: a.content,
-          categoryId: a.category?.id ?? '',
+          title: a?.title ?? '',
+          content: a?.content ?? a?.body ?? '',
+          categoryId: a?.category?.id ?? '',
         });
+
+        this.refreshImages();
         this.loading = false;
       },
-      () => {
+      error: () => {
         this.error = 'Non puoi modificare questo articolo (o non esiste).';
         this.loading = false;
-      }
-    );
+      },
+    });
   }
 
-  onFileChange(ev: Event): void {
+  refreshImages(): void {
+    this.articles.getImages(this.id).subscribe({
+      next: (imgs) => (this.images = (imgs ?? []).filter(Boolean)),
+      error: () => (this.images = []),
+    });
+  }
+
+  // input file: aggiungi immagine
+  onNewFileChange(ev: Event): void {
     const input = ev.target as HTMLInputElement;
-    this.file = input.files && input.files.length ? input.files[0] : null;
+    this.newFile = input.files && input.files.length ? input.files[0] : null;
+  }
+
+  uploadNewImage(): void {
+    if (!this.newFile) return;
+
+    this.uploading = true;
+    this.error = null;
+
+    this.articles.uploadImage(this.id, this.newFile).subscribe({
+      next: () => {
+        this.newFile = null;
+        this.uploading = false;
+        this.refreshImages();
+      },
+      error: () => {
+        this.error = 'Errore durante il caricamento immagine.';
+        this.uploading = false;
+      },
+    });
+  }
+
+  deleteOneImage(img: ImageApiDto): void {
+    if (!img?.id) return;
+
+    this.deleting.add(img.id);
+    this.error = null;
+
+    this.articles.deleteImage(img.id).subscribe({
+      next: () => {
+        this.images = this.images.filter((x) => x.id !== img.id);
+        this.deleting.delete(img.id);
+      },
+      error: () => {
+        this.error = 'Errore durante la rimozione immagine.';
+        this.deleting.delete(img.id);
+      },
+    });
   }
 
   save(): void {
     if (this.form.invalid) return;
 
     this.saving = true;
-    this.error = '';
+    this.error = null;
 
     const raw = this.form.getRawValue();
-
     const categoryId =
-      raw.categoryId === '' || raw.categoryId === null || raw.categoryId === undefined
-        ? null
-        : Number(raw.categoryId);
+      raw.categoryId === '' || raw.categoryId == null ? null : Number(raw.categoryId);
 
     const payload = {
       title: raw.title,
@@ -97,13 +139,14 @@ export class ArticleEditComponent {
       categoryId,
     };
 
-    this.articles.update(this.id, payload, this.file).subscribe(
-      () => this.router.navigateByUrl('/writer/articles'),
-      () => {
+    // qui NON passi file: le immagini si gestiscono con uploadImage()
+    this.articles.updateWriter(this.id, payload, null).subscribe({
+      next: () => this.router.navigateByUrl('/writer/articles'),
+      error: () => {
         this.error = 'Errore durante il salvataggio.';
         this.saving = false;
-      }
-    );
+      },
+    });
   }
 
   cancel(): void {

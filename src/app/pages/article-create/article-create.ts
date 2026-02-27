@@ -68,7 +68,7 @@ export class ArticleCreateComponent implements OnInit {
       categoryId: this.form.controls.categoryId.value,
     };
 
-    this.articlesService.create(payload, this.selectedFile).subscribe({
+    this.articlesService.create(payload).subscribe({
       next: () => {
         this.loading = false;
         this.router.navigateByUrl('/articles');
