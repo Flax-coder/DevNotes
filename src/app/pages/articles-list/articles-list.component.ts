@@ -34,4 +34,14 @@ export class ArticlesListComponent implements OnInit {
         error: () => this.error = 'Errore nel caricare gli articoli'
       });
   }
+
+  getCoverUrl(a: ArticleApiDto): string | null {
+
+    const path = a.images
+      ?.find(img => img?.path?.trim())
+      ?.path
+      ?.trim();
+
+    return path ? path : null;
+  }
 }

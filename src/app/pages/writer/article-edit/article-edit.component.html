@@ -7,21 +7,28 @@
       <div class="state error" *ngIf="!loading && error">{{ error }}</div>
 
       <form *ngIf="!loading" [formGroup]="form" (ngSubmit)="save()">
+        <!-- Titolo -->
         <div class="mb-3">
           <label class="form-label">Titolo</label>
           <input type="text" class="form-control" formControlName="title" />
         </div>
 
+        <!-- Contenuto -->
         <div class="mb-3">
           <label class="form-label">Contenuto</label>
           <textarea class="form-control" rows="8" formControlName="content"></textarea>
         </div>
 
+        <!-- Categoria -->
         <div class="mb-3">
           <label class="form-label">Categoria</label>
+
           <select class="form-select" formControlName="categoryId">
-            <option value="">Seleziona categoria</option>
-            <option *ngFor="let c of categories" [value]="c.id">{{ c.name }}</option>
+            <option [ngValue]="null" disabled hidden>Seleziona categoria</option>
+
+            <option *ngFor="let c of categories" [ngValue]="c.id">
+              {{ c.name }}
+            </option>
           </select>
         </div>
 
@@ -32,13 +39,14 @@
           <div class="images-grid" *ngIf="images.length > 0; else noImgs">
             <div class="image-item" *ngFor="let img of images">
               <img class="thumb" [src]="img.path" alt="image" />
+
               <button
                 type="button"
                 class="btn btn-sm btn-danger image-remove"
                 (click)="deleteOneImage(img)"
-                [disabled]="deleting.has(img.id)"
+                [disabled]="img.id ? deleting.has(img.id) : false"
               >
-                {{ deleting.has(img.id) ? '...' : 'X' }}
+                {{ img.id && deleting.has(img.id) ? '...' : 'X' }}
               </button>
             </div>
           </div>
@@ -46,23 +54,25 @@
           <ng-template #noImgs>
             <div class="muted">Nessuna immagine per questo articolo.</div>
           </ng-template>
-
-          <!-- ✅ AGGIUNGI NUOVA IMMAGINE -->
-          <div class="add-image-row">
-            <input type="file" (change)="onNewFileChange($event)" />
-            <button
-              type="button"
-              class="btn btn-outline-dark btn-sm"
-              (click)="uploadNewImage()"
-              [disabled]="!newFile || uploading"
-            >
-              {{ uploading ? 'Caricamento...' : 'Aggiungi immagine' }}
-            </button>
-          </div>
         </div>
 
+        <!-- ✅ AGGIUNGI NUOVE IMMAGINI (MULTIPLE) -->
+        <div class="add-image-row">
+          <input type="file" multiple (change)="onNewFilesChange($event)" />
+
+          <button
+            type="button"
+            class="btn btn-outline-dark btn-sm"
+            (click)="uploadNewImages()"
+            [disabled]="!newFiles.length || uploading"
+          >
+            {{ uploading ? 'Caricamento...' : 'Aggiungi immagini' }}
+          </button>
+        </div>
+
+        <!-- Azioni -->
         <div class="actions">
-          <button class="btn btn-dark" type="submit" [disabled]="form.invalid || saving">
+          <button class="btn btn-dark" type="submit" [disabled]="!canSave()">
             {{ saving ? 'Salvataggio...' : 'Salva modifiche' }}
           </button>
 

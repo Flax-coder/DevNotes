@@ -5,6 +5,7 @@ import { ArticlesService } from '../../services/articles.service';
 import { ArticleApiDto } from '../../models/article-api';
 import { switchMap, finalize } from 'rxjs/operators';
 import { EMPTY } from 'rxjs';
+import { ImageApiDto } from '../../models/image-api';
 
 @Component({
   selector: 'app-article-detail',
@@ -63,6 +64,20 @@ export class ArticleDetailComponent {
           this.loading = false;
         }
       });
+  }
+
+  validImages(a: ArticleApiDto | undefined): ImageApiDto[] {
+    const imgs = a?.images ?? [];
+    return imgs.filter(i => (i?.path ?? '').trim().length > 0);
+  }
+
+  trackImageById(_: number, img: ImageApiDto) {
+    return img.id;
+  }
+
+  onImgError(ev: Event) {
+    const el = ev.target as HTMLImageElement;
+    el.style.display = 'none';
   }
 }
 

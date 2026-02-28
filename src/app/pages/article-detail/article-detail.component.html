@@ -4,19 +4,92 @@
 <p *ngIf="error">{{ error }}</p>
 
 <div *ngIf="!loading && !error && article" class="detail">
-
   <h1 class="title">{{ article.title }}</h1>
 
   <div class="meta">
     <span *ngIf="article.authorName">👤 {{ article.authorName }}</span>
-    <span *ngIf="article.categoryName">🏷️ {{ article.categoryName }}</span>
+    <span *ngIf="article.categoryName">🏷 {{ article.categoryName }}</span>
     <span *ngIf="article.publishDate">📅 {{ article.publishDate }}</span>
   </div>
 
-  <img *ngIf="article.imageUrl" class="hero" [src]="article.imageUrl" alt="Immagine articolo" />
+  <!-- CAROUSEL -->
+  <div class="carousel-wrap" *ngIf="validImages(article).length > 0">
+    <div id="articleCarousel" class="carousel slide" data-bs-ride="carousel">
+
+      <!-- indicators -->
+      <div class="carousel-indicators" *ngIf="validImages(article).length > 1">
+        <button
+          *ngFor="let _ of validImages(article); let i = index"
+          type="button"
+          data-bs-target="#articleCarousel"
+          [attr.data-bs-slide-to]="i"
+          [class.active]="i === 0"
+          [attr.aria-current]="i === 0 ? 'true' : null"
+          [attr.aria-label]="'Slide ' + (i + 1)">
+        </button>
+      </div>
+
+      <!-- slides -->
+      <div class="carousel-inner">
+        <div
+          *ngFor="let img of validImages(article); let i = index; trackBy: trackImageById"
+          class="carousel-item"
+          [class.active]="i === 0"
+        >
+          <img
+            class="d-block w-100 hero"
+            [src]="img.path"
+            (error)="onImgError($event)"
+            alt="Immagine articolo"
+          />
+        </div>
+      </div>
+
+      <!-- controls -->
+      <button
+        *ngIf="validImages(article).length > 1"
+        class="carousel-control-prev"
+        type="button"
+        data-bs-target="#articleCarousel"
+        data-bs-slide="prev"
+      >
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Precedente</span>
+      </button>
+
+      <button
+        *ngIf="validImages(article).length > 1"
+        class="carousel-control-next"
+        type="button"
+        data-bs-target="#articleCarousel"
+        data-bs-slide="next"
+      >
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Successivo</span>
+      </button>
+
+    </div>
+  </div>
+
+  <!-- GALLERY: thumbnails che controllano il carousel -->
+  <div class="gallery" *ngIf="validImages(article).length > 0">
+    <button
+      type="button"
+      class="thumb-btn"
+      *ngFor="let img of validImages(article); let i = index; trackBy: trackImageById"
+      data-bs-target="#articleCarousel"
+      [attr.data-bs-slide-to]="i"
+      [attr.aria-label]="'Vai a immagine ' + (i + 1)"
+    >
+      <img
+        class="thumb"
+        [src]="img.path"
+        (error)="onImgError($event)"
+        alt="Immagine articolo"
+      />
+    </button>
+  </div>
 
   <h3 class="subtitle" *ngIf="article.subtitle">{{ article.subtitle }}</h3>
-
   <p class="body">{{ article.body }}</p>
-
 </div>

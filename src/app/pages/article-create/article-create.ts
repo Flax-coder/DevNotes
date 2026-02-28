@@ -2,7 +2,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { ArticlesService } from '../../services/articles.service';
+import { ArticlesService, CreateArticlePayload } from '../../services/articles.service';
 import { CategoryDto } from '../../models/category.dto';
 
 @Component({
@@ -20,7 +20,8 @@ export class ArticleCreateComponent implements OnInit {
   loading = false;
   serverError = '';
   submitted = false;
-  selectedFile: File | null = null;
+
+  selectedFiles: File[] = [];
 
   categories: CategoryDto[] = [];
   categoriesLoading = false;
@@ -35,7 +36,6 @@ export class ArticleCreateComponent implements OnInit {
 
   ngOnInit(): void {
     this.categoriesLoading = true;
-
     this.articlesService.getCategories().subscribe({
       next: (cats) => (this.categories = cats ?? []),
       error: () => (this.serverError = 'Errore nel caricamento categorie'),
@@ -43,14 +43,30 @@ export class ArticleCreateComponent implements OnInit {
     });
   }
 
-  isInvalid(name: keyof typeof this.form.controls): boolean {
-    const c = this.form.controls[name];
-    return c.invalid && (c.touched || this.submitted);
-  }
+  onFilesSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
 
-  showError(name: keyof typeof this.form.controls, errorKey: string): boolean {
-    const c = this.form.controls[name];
-    return c.hasError(errorKey) && (c.touched || this.submitted);
+    if (!input.files) {
+      this.selectedFiles = [];
+      return;
+    }
+
+    const files = Array.from(input.files);
+
+    const MAX_MB = 5;
+    const MAX_BYTES = MAX_MB * 1024 * 1024;
+
+    const ok = files.filter(f => f.size <= MAX_BYTES);
+    const discarded = files.length - ok.length;
+
+    this.selectedFiles = ok;
+
+    if (discarded > 0) {
+      this.serverError = `${discarded} file superano ${MAX_MB}MB e sono stati scartati.`;
+      input.value = '';
+    } else {
+      this.serverError = '';
+    }
   }
 
   onSubmit(): void {
@@ -60,15 +76,16 @@ export class ArticleCreateComponent implements OnInit {
 
     this.loading = true;
 
-    const payload = {
-      title: (this.form.controls.title.value ?? '').trim(),
-      subtitle: (this.form.controls.subtitle.value ?? '').trim(),
-      body: (this.form.controls.body.value ?? '').trim(),
-      publishDate: this.form.controls.publishDate.value ?? '',
-      categoryId: this.form.controls.categoryId.value,
+    const payload: CreateArticlePayload = {
+      title: this.form.controls.title.value.trim(),
+      subtitle: this.form.controls.subtitle.value.trim(),
+      body: this.form.controls.body.value.trim(),
+      publishDate: this.form.controls.publishDate.value,
+      categoryId: Number(this.form.controls.categoryId.value),
     };
 
-    this.articlesService.create(payload).subscribe({
+    // CREA + UPLOAD N IMMAGINI
+    this.articlesService.createWithImages(payload, this.selectedFiles).subscribe({
       next: () => {
         this.loading = false;
         this.router.navigateByUrl('/articles');
@@ -81,12 +98,17 @@ export class ArticleCreateComponent implements OnInit {
     });
   }
 
-  onFile(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    this.selectedFile = input.files?.[0] ?? null;
-  }
-
   cancel(): void {
     this.router.navigateByUrl('/articles');
+  }
+
+  isInvalid(name: keyof typeof this.form.controls): boolean {
+    const c = this.form.controls[name];
+    return c.invalid && (c.touched || this.submitted);
+  }
+
+  showError(name: keyof typeof this.form.controls, errorKey: string): boolean {
+    const c = this.form.controls[name];
+    return c.hasError(errorKey) && (c.touched || this.submitted);
   }
 }

@@ -45,13 +45,22 @@
 
 .error { color: #c33; }
 
-.badge{
+.badge {
   display: inline-block;
   border: 1px solid #ddd;
   border-radius: 999px;
   padding: .15rem .5rem;
   font-size: .8rem;
 }
-.badge.approved{ border-color: #2f855a; }
-.badge.pending{ border-color: #b7791f; }
-.badge.draft{ border-color: #718096; }
+.badge.approved { 
+  border-color: #2f855a;
+  color: #2f855a; 
+}
+.badge.pending { 
+  border-color: #b7791f;
+  color: #b7791f; 
+}
+.badge.draft { 
+  border-color: #718096;
+  color: #718096; 
+}

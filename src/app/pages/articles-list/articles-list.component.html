@@ -12,7 +12,12 @@
 <div class="grid" *ngIf="!loading && !error">
   <div class="card" *ngFor="let a of articles">
 
-    <img *ngIf="a.imageUrl" [src]="a.imageUrl" />
+    <img
+      *ngIf="getCoverUrl(a) as cover"
+      [src]="cover"
+      (error)="null"
+      class="card-img-top"
+    />
 
     <div class="card-body">
       <h3>{{ a.title }}</h3>

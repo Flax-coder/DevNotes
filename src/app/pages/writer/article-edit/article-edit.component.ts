@@ -6,6 +6,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ArticlesService } from '../../../services/articles.service';
 import { CategoryDto } from '../../../models/category.dto';
 import { ImageApiDto } from '../../../models/image-api';
+import { forkJoin } from 'rxjs';
 
 @Component({
   selector: 'app-article-edit',
@@ -19,7 +20,6 @@ export class ArticleEditComponent {
 
   loading = true;
   saving = false;
-
   uploading = false;
   deleting = new Set<number>();
 
@@ -28,9 +28,14 @@ export class ArticleEditComponent {
   categories: CategoryDto[] = [];
 
   images: ImageApiDto[] = [];
-  newFile: File | null = null;
+
+  // ✅ multi-upload
+  newFiles: File[] = [];
 
   form: FormGroup;
+
+  private initialValueJson = '';
+  imagesDirty = false;
 
   constructor(
     private fb: FormBuilder,
@@ -40,8 +45,9 @@ export class ArticleEditComponent {
   ) {
     this.form = this.fb.group({
       title: ['', [Validators.required, Validators.maxLength(160)]],
+      subtitle: ['', [Validators.required]],
       content: ['', [Validators.required]],
-      categoryId: ['', [Validators.required]],
+      categoryId: [null as number | null, [Validators.required]],
     });
   }
 
@@ -50,56 +56,99 @@ export class ArticleEditComponent {
     this.loading = true;
     this.error = null;
 
-    this.articles.getCategories().subscribe({
-      next: (cats) => (this.categories = cats ?? []),
-      error: () => (this.categories = []),
-    });
+    forkJoin({
+      cats: this.articles.getCategories(),
+      art: this.articles.getWriterArticleById(this.id),
+    }).subscribe({
+      next: ({ cats, art }) => {
+        const categories = cats ?? [];
+        this.categories = categories;
 
-    this.articles.getWriterArticleById(this.id).subscribe({
-      next: (a: any) => {
+        const catId =
+          art?.categoryName
+            ? (categories.find(c => c.name === art.categoryName)?.id ?? null)
+            : null;
+
         this.form.patchValue({
-          title: a?.title ?? '',
-          content: a?.content ?? a?.body ?? '',
-          categoryId: a?.category?.id ?? '',
+          title: art?.title ?? '',
+          subtitle: art?.subtitle ?? '',
+          content: art?.body ?? '',
+          categoryId: catId,
         });
+
+        this.form.markAsPristine();
+        this.initialValueJson = JSON.stringify(this.form.getRawValue());
+        this.imagesDirty = false;
 
         this.refreshImages();
         this.loading = false;
       },
-      error: () => {
-        this.error = 'Non puoi modificare questo articolo (o non esiste).';
-        this.loading = false;
+    });
+  }
+
+  // -----------------------------
+  // IMMAGINI
+  // -----------------------------
+  refreshImages(): void {
+    this.articles.getImages(this.id).subscribe({
+      next: (imgs) => (this.images = (imgs ?? []).filter(Boolean)),
+      error: (err) => {
+        // se endpoint protetto o non autorizzato, non rompere la pagina
+        if (err?.status === 401 || err?.status === 403) {
+          this.images = [];
+          return;
+        }
+        this.images = [];
+        this.error = 'Errore nel caricamento immagini.';
       },
     });
   }
 
-  refreshImages(): void {
-    this.articles.getImages(this.id).subscribe({
-      next: (imgs) => (this.images = (imgs ?? []).filter(Boolean)),
-      error: () => (this.images = []),
-    });
-  }
-
-  // input file: aggiungi immagine
-  onNewFileChange(ev: Event): void {
+  // ✅ selezione MULTIPLA (input multiple)
+  onNewFilesChange(ev: Event): void {
     const input = ev.target as HTMLInputElement;
-    this.newFile = input.files && input.files.length ? input.files[0] : null;
+
+    if (!input.files) {
+      this.newFiles = [];
+      this.imagesDirty = false; // ✅
+      return;
+    }
+
+    const files = Array.from(input.files);
+
+    const MAX_MB = 5;
+    const MAX_BYTES = MAX_MB * 1024 * 1024;
+
+    this.newFiles = files.filter(f => f.size <= MAX_BYTES);
+
+    if (this.newFiles.length !== files.length) {
+      this.error = `Alcuni file superano ${MAX_MB}MB e sono stati scartati.`;
+    } else {
+      this.error = null;
+    }
+
+    // ✅ se ho almeno 1 file valido, abilito il "Salva"
+    this.imagesDirty = this.newFiles.length > 0;
+
+    // (opzionale ma consigliato) permette di riselezionare gli stessi file
+    input.value = '';
   }
 
-  uploadNewImage(): void {
-    if (!this.newFile) return;
+  // ✅ upload di TUTTE le immagini selezionate
+  uploadNewImages(): void {
+    if (!this.newFiles.length) return;
 
     this.uploading = true;
     this.error = null;
 
-    this.articles.uploadImage(this.id, this.newFile).subscribe({
+    this.articles.uploadImages(this.id, this.newFiles).subscribe({
       next: () => {
-        this.newFile = null;
+        this.newFiles = [];
         this.uploading = false;
         this.refreshImages();
       },
       error: () => {
-        this.error = 'Errore durante il caricamento immagine.';
+        this.error = 'Errore durante il caricamento immagini.';
         this.uploading = false;
       },
     });
@@ -113,16 +162,26 @@ export class ArticleEditComponent {
 
     this.articles.deleteImage(img.id).subscribe({
       next: () => {
-        this.images = this.images.filter((x) => x.id !== img.id);
+        // rimuove dalla lista locale
+        this.images = this.images.filter(x => x.id !== img.id);
+
+        // sblocca il pulsante delete
         this.deleting.delete(img.id);
+
+        // ✅ abilita il pulsante "Salva modifiche"
+        this.imagesDirty = true;
       },
+
       error: () => {
         this.error = 'Errore durante la rimozione immagine.';
         this.deleting.delete(img.id);
-      },
+      }
     });
   }
 
+  // -----------------------------
+  // SALVATAGGIO ARTICOLO
+  // -----------------------------
   save(): void {
     if (this.form.invalid) return;
 
@@ -135,13 +194,17 @@ export class ArticleEditComponent {
 
     const payload = {
       title: raw.title,
-      content: raw.content,
+      subtitle: raw.subtitle,
+      body: raw.content ?? '',
       categoryId,
     };
 
-    // qui NON passi file: le immagini si gestiscono con uploadImage()
-    this.articles.updateWriter(this.id, payload, null).subscribe({
-      next: () => this.router.navigateByUrl('/writer/articles'),
+    // qui NON passi file: le immagini sono gestite da uploadNewImages()
+    this.articles.updateWriter(this.id, payload).subscribe({
+      next: () => {
+        this.saving = false;
+        this.router.navigateByUrl('/writer/articles')
+      },
       error: () => {
         this.error = 'Errore durante il salvataggio.';
         this.saving = false;
@@ -151,5 +214,22 @@ export class ArticleEditComponent {
 
   cancel(): void {
     this.router.navigateByUrl('/writer/articles');
+  }
+
+  canSave(): boolean {
+    const now = JSON.stringify(this.form.getRawValue());
+    const formDirty = now !== this.initialValueJson;
+
+    console.log('invalid?', this.form.invalid, this.form.errors, this.form.get('categoryId')?.errors, {
+      now,
+      initial: this.initialValueJson,
+      imagesDirty: this.imagesDirty,
+      formDirty
+    });
+
+    if (this.saving) return false;
+    if (this.form.invalid) return false;
+
+    return formDirty || this.imagesDirty;
   }
 }

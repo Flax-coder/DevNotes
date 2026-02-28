@@ -52,7 +52,7 @@ export class WriterArticlesComponent implements OnInit {
 
     this.articlesService.delete(id).subscribe({
       next: () => this.load(),
-      error: (err) => {
+      error: (err: any) => {
         console.error(err);
         this.error = 'Errore durante la cancellazione';
       },
@@ -61,5 +61,16 @@ export class WriterArticlesComponent implements OnInit {
 
   trackById(_: number, a: ArticleApiDto) {
     return (a as any).id;
+  }
+
+  getCoverUrl(a: any): string | null {
+    const images = a?.images ?? [];
+    const path = images.find((img: any) => (img?.path ?? '').trim().length > 0)?.path?.trim();
+    return path && path.length ? path : null;
+  }
+
+  onCoverError(ev: Event) {
+    const img = ev.target as HTMLImageElement;
+    img.style.display = 'none';
   }
 }
