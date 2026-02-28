@@ -59,7 +59,7 @@ public interface ArticleRepository extends ListCrudRepository<Article, Long> {
     from Article a
     left join a.user u
     left join a.category c
-    left join a.image i
+    left join a.images i
     order by a.id desc
   """)
   List<ArticleAdminRow> findAllForAdmin();
@@ -78,7 +78,7 @@ public interface ArticleRepository extends ListCrudRepository<Article, Long> {
     from Article a
     left join a.user u
     left join a.category c
-    left join a.image i
+    left join a.images i
     where a.id = :id
   """)
   Optional<ArticleAdminRow> findAdminRowById(@Param("id") Long id);

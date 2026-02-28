@@ -1,9 +1,12 @@
 package it.aulab.chronicles.models;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -11,7 +14,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -61,9 +64,19 @@ public class Article {
     @JsonIgnoreProperties({"articles"})
     private Category category;
 
-    @OneToOne(mappedBy = "article")
-    @JsonIgnoreProperties({"article"})
-    private Image image;
+    @OneToMany(mappedBy = "article", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnoreProperties("article")
+    private List<Image> images = new ArrayList<>();
+
+    public void addImage(Image img) {
+    images.add(img);
+    img.setArticle(this);
+    }
+
+    public void removeImage(Image img) {
+    images.remove(img);
+    img.setArticle(null);
+    }
 
     @Override
     public boolean equals(Object o) {

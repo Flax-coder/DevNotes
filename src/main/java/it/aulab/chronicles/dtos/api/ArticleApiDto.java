@@ -1,6 +1,7 @@
 package it.aulab.chronicles.dtos.api;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -20,5 +21,6 @@ public class ArticleApiDto {
     private String authorName;
     private String categoryName;
     private String imageUrl;
+    private List<ImageApiDto> images;
 }
 

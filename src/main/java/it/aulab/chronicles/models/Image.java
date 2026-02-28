@@ -1,6 +1,9 @@
 package it.aulab.chronicles.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -24,7 +27,8 @@ public class Image {
     private Long id;
     private String path;
 
-    @ManyToOne
-    @JoinColumn(name = "article_id")
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "article_id", nullable = false)
+    @JsonIgnoreProperties("images")
     private Article article;
 }

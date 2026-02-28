@@ -11,6 +11,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import it.aulab.chronicles.dtos.api.ArticleApiDto;
+import it.aulab.chronicles.dtos.api.ImageApiDto;
 import it.aulab.chronicles.models.Article;
 import it.aulab.chronicles.models.User;
 import it.aulab.chronicles.repositories.ArticleRepository;
@@ -40,7 +41,15 @@ public class ArticleService {
 
         dto.setAuthorName(a.getUser() != null ? a.getUser().getUsername() : null);
         dto.setCategoryName(a.getCategory() != null ? a.getCategory().getName() : null);
-        dto.setImageUrl(a.getImage() != null ? a.getImage().getPath() : null);
+        dto.setImages(
+            a.getImages() == null ? List.of()
+            : a.getImages().stream()
+                .map(img -> ImageApiDto.builder()
+                    .id(img.getId())
+                    .path(img.getPath())
+                    .build())
+                .toList()
+        );
 
         return dto;
     }

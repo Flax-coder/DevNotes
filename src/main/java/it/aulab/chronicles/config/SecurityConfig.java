@@ -37,20 +37,52 @@ public class SecurityConfig {
                 )
             )
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/auth/**").permitAll()
-                .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.GET, "/api/articles/mine").hasAnyRole("WRITER", "ADMIN")
-                .requestMatchers(HttpMethod.GET, "/api/articles").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/articles/{id:\\d+}").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/categories/**").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/articles/**").hasAnyRole("WRITER","ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/api/articles/**").hasAnyRole("WRITER","ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/api/articles/**").hasAnyRole("WRITER","ADMIN")
-                .requestMatchers(HttpMethod.GET, "/api/review/**").hasAnyRole("REVISOR","ADMIN")
-                .requestMatchers(HttpMethod.PATCH, "/api/review/**").hasAnyRole("REVISOR","ADMIN")
-                .requestMatchers("/api/**").authenticated()
-                .anyRequest().permitAll()
-            );
+            // AUTH
+            .requestMatchers("/api/auth/**").permitAll()
+
+            // ADMIN
+            .requestMatchers("/api/admin/**").hasRole("ADMIN")
+
+            // CATEGORIE (pubbliche)
+            .requestMatchers(HttpMethod.GET, "/api/categories/**").permitAll()
+
+            // ARTICOLI (pubblici)
+            .requestMatchers(HttpMethod.GET, "/api/articles").permitAll()
+            .requestMatchers(HttpMethod.GET, "/api/articles/{id:\\d+}").permitAll()
+
+            // ARTICOLI (writer)
+            .requestMatchers(HttpMethod.GET, "/api/articles/mine/**")
+                .hasAnyRole("WRITER", "ADMIN")
+
+            .requestMatchers(HttpMethod.POST, "/api/articles")
+                .hasAnyRole("WRITER", "ADMIN")
+
+            .requestMatchers(HttpMethod.PUT, "/api/articles/mine/**")
+                .hasAnyRole("WRITER", "ADMIN")
+
+            .requestMatchers(HttpMethod.DELETE, "/api/articles/**")
+                .hasAnyRole("WRITER", "ADMIN")
+
+            // REVIEW
+            .requestMatchers(HttpMethod.GET, "/api/review/**").hasAnyRole("REVISOR", "ADMIN")
+            .requestMatchers(HttpMethod.PATCH, "/api/review/**").hasAnyRole("REVISOR", "ADMIN")
+
+            // IMMAGINI: tutti possono vedere
+            .requestMatchers(HttpMethod.GET, "/api/images/**").permitAll()
+            .requestMatchers(HttpMethod.GET, "/api/articles/*/images").permitAll()
+            // (opzionale) se hai anche sottopath tipo /api/articles/1/images/qualcosa
+            .requestMatchers(HttpMethod.GET, "/api/articles/*/images/**").permitAll()
+
+            // IMMAGINI: solo writer/admin possono modificare
+            .requestMatchers(HttpMethod.POST, "/api/articles/*/images").hasAnyRole("WRITER", "ADMIN")
+            .requestMatchers(HttpMethod.DELETE, "/api/images/**").hasAnyRole("WRITER", "ADMIN")
+
+            // tutto il resto sotto /api richiede login
+            .requestMatchers("/api/**").authenticated()
+
+            // risorse non-api libere
+            .anyRequest().permitAll()
+        );
 
         http.addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 

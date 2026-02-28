@@ -1,0 +1,24 @@
+services:
+  minio:
+    image: minio/minio:latest
+    container_name: aulab-minio
+    command: server /data --console-address ":9001"
+    restart: unless-stopped
+
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin123
+
+      MINIO_BROWSER_REDIRECT_URL: "http://localhost:9001"
+      MINIO_SERVER_URL: "http://localhost:9000"
+
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+
+    volumes:
+      - chronicles_minio_data:/data
+
+volumes:
+  chronicles_minio_data:
+    name: chronicles_minio_data

@@ -140,20 +140,27 @@ public class MinioImageServiceImpl implements ImageService {
               .toList();
   }
 
+  @Transactional
   @Override
   public void delete(Long imageId, Principal principal) {
-      Image img = imageRepository.findById(imageId)
-          .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
-try {
-    deleteImage(img.getPath()); // metodo che throws IOException
-    } catch (IOException e) {
-        throw new ResponseStatusException(
-            HttpStatus.INTERNAL_SERVER_ERROR,
-            "Errore durante la cancellazione dell'immagine su MinIO",
-            e
-        );
-    }
+      Image img = imageRepository.findById(imageId)
+              .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Immagine non trovata"));
+
+      String path = img.getPath();
+
+      Article a = img.getArticle();
+      if (a != null) {
+          if (a.getImages() != null) {
+              a.getImages().remove(img);
+          }
+          img.setArticle(null);
+      }
       imageRepository.delete(img);
+
+      try {
+          deleteImage(path);
+      } catch (Exception e) {
+      }
   }
 }
