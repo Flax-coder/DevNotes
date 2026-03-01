@@ -11,6 +11,8 @@ export type AdminArticleDto = {
   imageUrl?: string | null;
 
   categoryId?: number | null;
+
+  imagesCount?: number;
 };
 
 export type UpdateAdminArticleRequest = {

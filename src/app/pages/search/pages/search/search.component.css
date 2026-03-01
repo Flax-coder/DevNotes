@@ -18,3 +18,33 @@
   border-radius:999px;
   background:#f2f2f2;
 }
+
+.result-card{
+  display:flex;
+  gap:16px;
+  padding:16px;
+  border:1px solid #e9ecef;
+  border-radius:12px;
+  background:white;
+  margin-bottom:16px;
+}
+
+.result-cover{
+  width:150px;
+  height:100px;
+  object-fit:cover;
+  border-radius:10px;
+  border:1px solid #eee;
+}
+
+.result-body{
+  flex:1;
+}
+
+.result-title{
+  margin-bottom:6px;
+}
+
+.meta{
+  margin-bottom:6px;
+}

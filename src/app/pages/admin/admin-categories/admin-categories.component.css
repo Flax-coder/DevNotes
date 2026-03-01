@@ -54,7 +54,7 @@
   z-index: 999;
 }
 
-.modal {
+.cat-modal {
   width: min(520px, 100%);
   background: #fff;
   border-radius: .75rem;

@@ -16,11 +16,23 @@
       [routerLink]="['/articles', a.id]"
     >
       <div class="title">{{ a.title }}</div>
+
+      <!-- ✅ COVER: appare solo se esiste -->
+      <ng-container *ngIf="coverSrc(a) as cover">
+        <img
+          class="result-cover"
+          [src]="cover"
+          [alt]="a.title"
+          loading="lazy"
+        />
+      </ng-container>
+
       <div class="meta">
         <span *ngIf="a.categoryName" class="chip">{{ a.categoryName }}</span>
         <span *ngIf="a.authorName" class="chip">{{ a.authorName }}</span>
         <span *ngIf="a.publishDate" class="chip">{{ a.publishDate | date }}</span>
       </div>
+
       <div class="subtitle" *ngIf="a.subtitle">{{ a.subtitle }}</div>
     </a>
   </div>

@@ -68,7 +68,7 @@ export class ArticlesService {
   // REVIEW
   // --------------------
   getPending(): Observable<ArticleApiDto[]> {
-    return this.http.get<ArticleApiDto[]>(`${this.reviewUrl}/pending`);
+    return this.http.get<ArticleApiDto[]>(`${this.reviewUrl}/articles/pending`);
   }
 
   accept(id: number): Observable<void> {

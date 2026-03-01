@@ -22,6 +22,24 @@
               <span *ngIf="a.categoryName">Categoria: <b>{{ a.categoryName }}</b></span>
               <span *ngIf="a.publishDate">Data: <b>{{ a.publishDate }}</b></span>
             </div>
+
+            <!-- PREVIEW IMMAGINI -->
+            <ng-container *ngIf="a.images?.length as len">
+              <ng-container *ngIf="a.images?.[0]?.path as cover">
+                <div class="review-media">
+                  <img class="review-cover" [src]="cover" alt="Cover articolo" />
+
+                  <div class="review-thumbs" *ngIf="len > 1">
+                    <img
+                      *ngFor="let img of a.images?.slice(1, 5) ?? []"
+                      class="review-thumb"
+                      [src]="img.path"
+                      alt="Immagine articolo"
+                    />
+                  </div>
+                </div>
+              </ng-container>
+            </ng-container>
           </div>
 
           <div class="card-actions">

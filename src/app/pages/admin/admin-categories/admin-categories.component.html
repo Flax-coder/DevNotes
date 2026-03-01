@@ -42,7 +42,7 @@
     (keydown)="onModalKeydown($event)"
     tabindex="0"
   >
-    <div class="modal" (click)="$event.stopPropagation()">
+    <div class="cat-modal" (click)="$event.stopPropagation()">
       <div class="modal__header">
         <h2 class="modal__title">Aggiungi categoria</h2>
         <button class="icon-btn" type="button" (click)="closeCreateCategory()" [disabled]="saving">

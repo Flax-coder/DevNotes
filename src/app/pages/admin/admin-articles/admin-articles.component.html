@@ -13,6 +13,7 @@
         <th>Status</th>
         <th>Autore</th>
         <th>Categoria</th>
+        <th class="col-images">Immagini</th>
         <th class="actions">Azioni</th>
       </tr>
     </thead>
@@ -24,11 +25,26 @@
         <td>
           <span class="badge approved" *ngIf="a.isAccepted === true">APPROVATO</span>
           <span class="badge pending" *ngIf="a.isAccepted === false">IN REVIEW</span>
-          <span class="badge draft" *ngIf="a.isAccepted == null">-</span>
+          <span class="badge draft" *ngIf="a.isAccepted === null">--</span>
         </td>
 
         <td>{{ a.authorName ?? '-' }}</td>
         <td>{{ a.categoryName ?? '-' }}</td>
+
+        <!-- IMMAGINI -->
+        <td class="col-images">
+          <button
+            class="btn-images"
+            data-bs-toggle="modal"
+            data-bs-target="#imagesModal"
+            (click)="openImagesModal(a.id, a.title)"
+          >
+            <span class="btn-images__label">Imgs</span>
+            <span class="btn-images__badge" [class.is-zero]="(a.imagesCount ?? 0) === 0">
+              {{ a.imagesCount ?? 0 }}
+            </span>
+          </button>
+        </td>
 
         <td class="actions">
           <button class="btn-edit" (click)="editArticle(a.id)">Modifica</button>
@@ -37,6 +53,65 @@
       </tr>
     </tbody>
   </table>
+
+  <div
+    class="modal fade"
+    id="imagesModal"
+    tabindex="-1"
+    aria-labelledby="imagesModalLabel"
+    aria-hidden="true"
+  >
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="imagesModalLabel">
+            Immagini articolo
+            <span class="small text-muted" *ngIf="selectedArticle">
+              — {{ selectedArticle.title }}
+            </span>
+          </h5>
+
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+            aria-label="Close"
+            (click)="closeImagesModal()"
+          ></button>
+        </div>
+
+        <div class="modal-body">
+          <p class="error" *ngIf="imagesError">{{ imagesError }}</p>
+          <p *ngIf="imagesLoading">Caricamento...</p>
+
+          <div *ngIf="!imagesLoading && !imagesError">
+            <p *ngIf="!images.length" class="muted">Nessuna immagine.</p>
+
+            <div class="img-grid" *ngIf="images.length">
+              <div class="img-card" *ngFor="let img of images">
+                <img class="img-thumb" [src]="imageSrc(img)" alt="Immagine articolo" />
+
+                <div class="img-actions">
+                  <button class="danger" (click)="deleteImage(img)">Elimina</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn-edit"
+            data-bs-dismiss="modal"
+            (click)="closeImagesModal()"
+          >
+            Chiudi
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <p *ngIf="!loading && !articles.length">Nessun articolo.</p>
 </section>

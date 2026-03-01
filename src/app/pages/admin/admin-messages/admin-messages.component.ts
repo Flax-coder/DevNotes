@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { NavbarService } from '../../../services/navbar.service';
 
 import {
   AdminMessagesService,
@@ -16,6 +17,7 @@ import {
 })
 export class AdminMessagesComponent implements OnInit {
   private messagesService = inject(AdminMessagesService);
+  private navbarService = inject(NavbarService);
 
   loading = false;
   error: string | null = null;
@@ -64,15 +66,27 @@ export class AdminMessagesComponent implements OnInit {
 
   accept(id: number) {
     this.messagesService.accept(id).subscribe({
-      next: () => this.load(),
-      error: () => (this.error = 'Errore durante l\'accettazione della richiesta.'),
+      next: () => {
+        this.load();
+        this.messagesService.pendingCount().subscribe(count =>
+          this.navbarService.setPendingCount(count)
+        );
+      },
+      error: () =>
+        this.error = "Errore durante l'accettazione della richiesta."
     });
   }
 
   reject(id: number) {
     this.messagesService.reject(id).subscribe({
-      next: () => this.load(),
-      error: () => (this.error = 'Errore durante il rifiuto della richiesta.'),
+      next: () => {
+        this.load();
+        this.messagesService.pendingCount().subscribe(count =>
+          this.navbarService.setPendingCount(count)
+        );
+      },
+      error: () =>
+        this.error = "Errore durante il rifiuto della richiesta."
     });
   }
 }
