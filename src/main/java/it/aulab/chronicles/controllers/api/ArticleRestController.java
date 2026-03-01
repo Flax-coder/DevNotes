@@ -67,6 +67,11 @@ public class ArticleRestController {
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Long id) {
         articleService.delete(id);
-    }  
+    }
+    
+    @GetMapping("/search")
+    public List<ArticleApiDto> searchApi(@RequestParam("q") String q) {
+        return articleService.searchApi(q);
+    }
 }
 

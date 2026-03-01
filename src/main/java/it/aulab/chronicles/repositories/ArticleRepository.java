@@ -43,43 +43,40 @@ public interface ArticleRepository extends ListCrudRepository<Article, Long> {
     String getAuthorName();
     String getCategoryName();
     String getImageUrl();
+    Long getImagesCount();
   }
 
   @Query("""
-    select
-      a.id as id,
-      a.title as title,
-      a.subtitle as subtitle,
-      a.body as body,
-      a.publishDate as publishDate,
-      a.isAccepted as isAccepted,
-      u.username as authorName,
-      c.name as categoryName,
-      i.path as imageUrl
-    from Article a
-    left join a.user u
-    left join a.category c
-    left join a.images i
-    order by a.id desc
+  select
+    a.id as id,
+    a.title as title,
+    a.isAccepted as isAccepted,
+    u.username as authorName,
+    c.name as categoryName,
+    count(i) as imagesCount
+  from Article a
+  left join a.user u
+  left join a.category c
+  left join a.images i
+  group by a.id, a.title, a.isAccepted, u.username, c.name
+  order by a.id desc
   """)
   List<ArticleAdminRow> findAllForAdmin();
 
   @Query("""
-    select
-      a.id as id,
-      a.title as title,
-      a.subtitle as subtitle,
-      a.body as body,
-      a.publishDate as publishDate,
-      a.isAccepted as isAccepted,
-      u.username as authorName,
-      c.name as categoryName,
-      i.path as imageUrl
-    from Article a
-    left join a.user u
-    left join a.category c
-    left join a.images i
-    where a.id = :id
+  select
+    a.id as id,
+    a.title as title,
+    a.subtitle as subtitle,
+    a.body as body,
+    a.publishDate as publishDate,
+    a.isAccepted as isAccepted,
+    u.username as authorName,
+    c.name as categoryName
+  from Article a
+  left join a.user u
+  left join a.category c
+  where a.id = :id
   """)
   Optional<ArticleAdminRow> findAdminRowById(@Param("id") Long id);
-}
+  }

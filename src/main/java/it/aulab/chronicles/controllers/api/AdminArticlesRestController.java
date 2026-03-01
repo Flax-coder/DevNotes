@@ -95,6 +95,7 @@ public class AdminArticlesRestController {
         dto.setAuthorName(row.getAuthorName());
         dto.setCategoryName(row.getCategoryName());
         dto.setImageUrl(row.getImageUrl());
+        dto.setImagesCount(row.getImagesCount());
 
         return dto;
     }

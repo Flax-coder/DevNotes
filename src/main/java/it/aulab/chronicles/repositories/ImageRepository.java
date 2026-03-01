@@ -14,4 +14,11 @@ public interface ImageRepository extends JpaRepository<Image, Long> {
     @Query(value = "DELETE FROM images WHERE path = :path", nativeQuery = true)
     void deleteByPath(@Param("path") String path);
     List<Image> findByArticleId(Long articleId);
+    @Query("""
+    select i.path
+    from Image i
+    where i.article.id = :articleId
+    order by i.id desc
+    """)
+    List<String> findPathsByArticleId(@Param("articleId") Long articleId);
 }

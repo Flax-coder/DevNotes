@@ -22,5 +22,9 @@ public class ArticleApiDto {
     private String categoryName;
     private String imageUrl;
     private List<ImageApiDto> images;
+    private Long imagesCount;
+
+    public Long getImagesCount() { return imagesCount; }
+    public void setImagesCount(Long imagesCount) { this.imagesCount = imagesCount; }
 }
 
