@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import it.aulab.chronicles.dtos.CategoryDto;
+import it.aulab.chronicles.dtos.api.CategoryDto;
 import it.aulab.chronicles.services.CategoryService;
 
 @RestController

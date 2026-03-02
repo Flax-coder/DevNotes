@@ -13,74 +13,55 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfigurationSource;
 
 @Configuration
 public class SecurityConfig {
 
     private final JwtAuthFilter jwtAuthFilter;
+    private final CorsConfigurationSource corsConfigurationSource;
 
-    public SecurityConfig(JwtAuthFilter jwtAuthFilter) {
+    public SecurityConfig(JwtAuthFilter jwtAuthFilter, CorsConfigurationSource corsConfigurationSource) {
         this.jwtAuthFilter = jwtAuthFilter;
+        this.corsConfigurationSource = corsConfigurationSource;
     }
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
         http
-            .cors(cors -> {})
+            .cors(cors -> cors.configurationSource(corsConfigurationSource))
             .csrf(csrf -> csrf.disable())
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .exceptionHandling(e -> e
                 .defaultAuthenticationEntryPointFor(
                     new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
-                    req -> req.getRequestURI().startsWith("/api/")
+                    req -> req.getRequestURI().startsWith("/api")
                 )
             )
             .authorizeHttpRequests(auth -> auth
-            // AUTH
+            .requestMatchers(HttpMethod.OPTIONS, "/api/**").permitAll()
             .requestMatchers("/api/auth/**").permitAll()
-
-            // ADMIN
             .requestMatchers("/api/admin/**").hasRole("ADMIN")
-
-            // CATEGORIE (pubbliche)
             .requestMatchers(HttpMethod.GET, "/api/categories/**").permitAll()
-
-            // ARTICOLI (pubblici)
             .requestMatchers(HttpMethod.GET, "/api/articles").permitAll()
             .requestMatchers(HttpMethod.GET, "/api/articles/{id:\\d+}").permitAll()
-
-            // ARTICOLI (writer)
             .requestMatchers(HttpMethod.GET, "/api/articles/mine/**")
                 .hasAnyRole("WRITER", "ADMIN")
-
             .requestMatchers(HttpMethod.POST, "/api/articles")
                 .hasAnyRole("WRITER", "ADMIN")
-
             .requestMatchers(HttpMethod.PUT, "/api/articles/mine/**")
                 .hasAnyRole("WRITER", "ADMIN")
-
             .requestMatchers(HttpMethod.DELETE, "/api/articles/**")
                 .hasAnyRole("WRITER", "ADMIN")
-
-            // REVIEW
             .requestMatchers(HttpMethod.GET, "/api/review/**").hasAnyRole("REVISOR", "ADMIN")
             .requestMatchers(HttpMethod.PATCH, "/api/review/**").hasAnyRole("REVISOR", "ADMIN")
-
-            // IMMAGINI: tutti possono vedere
             .requestMatchers(HttpMethod.GET, "/api/images/**").permitAll()
             .requestMatchers(HttpMethod.GET, "/api/articles/*/images").permitAll()
-            // (opzionale) se hai anche sottopath tipo /api/articles/1/images/qualcosa
             .requestMatchers(HttpMethod.GET, "/api/articles/*/images/**").permitAll()
-
-            // IMMAGINI: solo writer/admin possono modificare
             .requestMatchers(HttpMethod.POST, "/api/articles/*/images").hasAnyRole("WRITER", "ADMIN")
             .requestMatchers(HttpMethod.DELETE, "/api/images/**").hasAnyRole("WRITER", "ADMIN")
-
-            // tutto il resto sotto /api richiede login
             .requestMatchers("/api/**").authenticated()
-
-            // risorse non-api libere
             .anyRequest().permitAll()
         );
 

@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
-import it.aulab.chronicles.dtos.CategoryDto;
+import it.aulab.chronicles.dtos.api.CategoryDto;
 import it.aulab.chronicles.models.Article;
 import it.aulab.chronicles.models.Category;
 import it.aulab.chronicles.repositories.CategoryRepository;

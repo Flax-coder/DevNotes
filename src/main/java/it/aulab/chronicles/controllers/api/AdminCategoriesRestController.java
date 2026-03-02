@@ -6,7 +6,7 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-import it.aulab.chronicles.dtos.CategoryDto;
+import it.aulab.chronicles.dtos.api.CategoryDto;
 import it.aulab.chronicles.models.Category;
 import it.aulab.chronicles.services.CategoryService;
 

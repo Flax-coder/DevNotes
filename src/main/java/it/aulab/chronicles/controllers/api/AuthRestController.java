@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import it.aulab.chronicles.config.JwtService;
-import it.aulab.chronicles.dtos.RegisterRequest;
+import it.aulab.chronicles.dtos.api.RegisterRequest;
 import it.aulab.chronicles.models.User;
 import it.aulab.chronicles.repositories.UserRepository;
 import it.aulab.chronicles.services.CustomUserDetails;

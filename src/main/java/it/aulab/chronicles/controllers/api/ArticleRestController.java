@@ -28,11 +28,11 @@ public class ArticleRestController {
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-        public ArticleApiDto store(
-        @ModelAttribute Article article,
-        Principal principal,
-        @RequestParam(name="file", required=false) MultipartFile file
-        ) {
+    public ArticleApiDto store(
+            @ModelAttribute Article article,
+            Principal principal,
+            @RequestParam(name = "file", required = false) MultipartFile[] file
+    ) {
         return articleService.create(article, principal, file);
     }
 

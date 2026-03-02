@@ -1,4 +1,4 @@
-package it.aulab.chronicles.dtos;
+package it.aulab.chronicles.dtos.api;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotEmpty;

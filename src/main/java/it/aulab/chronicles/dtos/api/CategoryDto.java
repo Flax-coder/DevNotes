@@ -1,4 +1,4 @@
-package it.aulab.chronicles.dtos;
+package it.aulab.chronicles.dtos.api;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;

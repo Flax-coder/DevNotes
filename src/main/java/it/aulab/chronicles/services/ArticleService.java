@@ -13,6 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 import it.aulab.chronicles.dtos.api.ArticleApiDto;
 import it.aulab.chronicles.dtos.api.ImageApiDto;
 import it.aulab.chronicles.models.Article;
+import it.aulab.chronicles.models.Image;
 import it.aulab.chronicles.models.User;
 import it.aulab.chronicles.repositories.ArticleRepository;
 import it.aulab.chronicles.repositories.UserRepository;
@@ -104,7 +105,7 @@ public class ArticleService {
         return toApiDto(a);
     }
 
-    public ArticleApiDto create(Article article, Principal principal, MultipartFile file) {
+    public ArticleApiDto create(Article article, Principal principal, MultipartFile[] file) {
         User user = getUser(principal);
 
         article.setUser(user);
@@ -112,10 +113,26 @@ public class ArticleService {
 
         Article saved = articleRepository.save(article);
 
-        if (file != null && !file.isEmpty()) {
-            imageService.uploadToArticle(saved.getId(), principal, file);
-        }
+        if (file != null && file.length > 0) {
+            for (MultipartFile f : file) {
+                if (f == null || f.isEmpty()) continue;
 
+                String url;
+                try {
+                    url = ((MinioImageServiceImpl) imageService).saveImageOnCloud(f).join();
+                } catch (Exception e) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Upload MinIO fallito", e);
+                }
+
+                Image img = new Image();
+                img.setPath(url);
+
+                saved.addImage(img);
+            }
+
+            saved = articleRepository.save(saved);
+        }
+        
         return toApiDto(saved);
     }
 
