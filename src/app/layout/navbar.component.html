@@ -1,5 +1,11 @@
 <header class="nav">
-  <a class="brand" routerLink="/">AulabChronicles</a>
+
+  <div>
+    <a class="brand" routerLink="/">[ 📓 ] DevNotes by Flavio Trettenero</a>
+    <p class="text-muted mb-0">
+      A fullstack publishing platform built with Spring Boot and Angular
+    </p>
+  </div>
 
   <nav class="links">
     <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
@@ -93,6 +99,28 @@
     <a *ngIf="!auth.isLoggedIn()" routerLink="/login" routerLinkActive="active">Login</a>
     <a *ngIf="!auth.isLoggedIn()" routerLink="/register" routerLinkActive="active">Registrati</a>
 
-    <button *ngIf="auth.isLoggedIn()" class="btn" (click)="logout()">Logout</button>
+    <li class="nav-item dropdown" *ngIf="auth.isLoggedIn()">
+      <a
+        class="nav-link dropdown-toggle"
+        href="#"
+        role="button"
+        data-bs-toggle="dropdown"
+        aria-expanded="false"
+      >
+        👤 {{ auth.getDisplayName() }}
+      </a>
+
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li>
+          <a class="dropdown-item" routerLink="/profile">Info profilo</a>
+        </li>
+        <li><hr class="dropdown-divider" /></li>
+        <li>
+          <button class="dropdown-item text-danger" (click)="logout()">
+            Logout
+          </button>
+        </li>
+      </ul>
+    </li>
   </nav>
 </header>

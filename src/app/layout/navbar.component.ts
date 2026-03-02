@@ -19,10 +19,10 @@ export class NavbarComponent implements OnInit {
   private router = inject(Router);
   private messagesService = inject(AdminMessagesService);
   private navbarService = inject(NavbarService);
+  private authService = inject(AuthService);
 
   pendingCount = 0;
 
-  // search
   q = '';
 
   ngOnInit() {
@@ -51,17 +51,16 @@ export class NavbarComponent implements OnInit {
   goSearch() {
     const query = this.q.trim();
     if (!query) {
-      // se vuoi: naviga a search senza query o non fare nulla
       this.router.navigateByUrl('/search');
       return;
     }
     this.router.navigate(['/search'], { queryParams: { q: query } });
   }
 
-  logout() {
-    this.auth.logout();
-    this.router.navigateByUrl('/');
-  }
+logout() {
+  this.authService.logout();
+  this.router.navigate(['/login']);
+}
 
   isWriterOrAdmin(): boolean {
     return this.auth.hasAnyRole('WRITER', 'ADMIN');

@@ -25,6 +25,12 @@ export const routes: Routes = [
   },
 
   {
+    path: 'profile',
+    loadComponent: () => import('./pages/profile/profile.component').then(m => m.ProfileComponent),
+    canActivate: [authGuard],
+  },
+
+  {
     path: 'review',
     component: ReviewComponent,
     canActivate: [roleGuard('REVISOR', 'ADMIN')],

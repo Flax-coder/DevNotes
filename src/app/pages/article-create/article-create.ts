@@ -80,11 +80,10 @@ export class ArticleCreateComponent implements OnInit {
       title: this.form.controls.title.value.trim(),
       subtitle: this.form.controls.subtitle.value.trim(),
       body: this.form.controls.body.value.trim(),
-      publishDate: this.form.controls.publishDate.value,
+      publishDate: this.toIsoDate(this.form.controls.publishDate.value),
       categoryId: Number(this.form.controls.categoryId.value),
     };
 
-    // CREA + UPLOAD N IMMAGINI
     this.articlesService.createWithImages(payload, this.selectedFiles).subscribe({
       next: () => {
         this.loading = false;
@@ -110,5 +109,13 @@ export class ArticleCreateComponent implements OnInit {
   showError(name: keyof typeof this.form.controls, errorKey: string): boolean {
     const c = this.form.controls[name];
     return c.hasError(errorKey) && (c.touched || this.submitted);
+  }
+
+  private toIsoDate(v: string): string {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+    const m = v.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    if (!m) return v;
+    const [, dd, mm, yyyy] = m;
+    return `${yyyy}-${mm}-${dd}`;
   }
 }

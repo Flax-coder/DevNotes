@@ -50,56 +50,64 @@ export class AuthService {
       );
   }
 
-    logout() {
-        this.state$.next({ token: null, roles: [] });
-        sessionStorage.removeItem(LS_KEY);
+  logout() {
+      this.state$.next({ token: null, roles: [] });
+      sessionStorage.removeItem(LS_KEY);
+  }
+
+  getToken(): string | null {
+      return this.state$.value.token;
+  }
+
+  hasRole(role: string): boolean {
+      const r = role.startsWith('ROLE_') ? role : `ROLE_${role}`;
+      return this.state$.value.roles.includes(r);
+  }
+
+  getRoles(): string[] {
+    return this.state$.value.roles ?? [];
+  }
+
+  hasAnyRole(...roles: string[]): boolean {
+    return roles.some((r) => this.hasRole(r));
+  }
+
+  isLoggedIn(): boolean {
+    return !!this.state$.value.token;
+  }
+
+  getState() {
+      return this.state$.asObservable();
+  }
+
+  getUserEmail(): string | undefined {
+      return this.state$.value.email;
+  }
+
+  private loadFromStorage(): AuthState {
+    try {
+      const raw = sessionStorage.getItem(LS_KEY);
+      if (!raw) return { token: null, roles: [] };
+
+      const parsed = JSON.parse(raw);
+
+      return {
+        token: parsed.token ?? null,
+        roles: Array.isArray(parsed.roles) ? parsed.roles : [],
+        email: parsed.email ?? undefined,
+        fullname: parsed.fullname ?? undefined,
+        id: parsed.id ?? undefined,
+      };
+    } catch {
+      return { token: null, roles: [] };
     }
+  }
 
-    getToken(): string | null {
-        return this.state$.value.token;
-    }
+  getFullname(): string | undefined {
+    return this.state$.value.fullname;
+  }
 
-    hasRole(role: string): boolean {
-        const r = role.startsWith('ROLE_') ? role : `ROLE_${role}`;
-        return this.state$.value.roles.includes(r);
-    }
-
-    getRoles(): string[] {
-      return this.state$.value.roles ?? [];
-    }
-
-    hasAnyRole(...roles: string[]): boolean {
-      return roles.some((r) => this.hasRole(r));
-    }
-
-    isLoggedIn(): boolean {
-      return !!this.state$.value.token;
-    }
-
-    getState() {
-        return this.state$.asObservable();
-    }
-
-    getUserEmail(): string | undefined {
-        return this.state$.value.email;
-    }
-
-    private loadFromStorage(): AuthState {
-      try {
-        const raw = sessionStorage.getItem(LS_KEY);
-        if (!raw) return { token: null, roles: [] };
-
-        const parsed = JSON.parse(raw);
-
-        return {
-          token: parsed.token ?? null,
-          roles: Array.isArray(parsed.roles) ? parsed.roles : [],
-          email: parsed.email ?? undefined,
-          fullname: parsed.fullname ?? undefined,
-          id: parsed.id ?? undefined,
-        };
-      } catch {
-        return { token: null, roles: [] };
-      }
-    }
+  getDisplayName(): string {
+    return this.getFullname() || this.getUserEmail() || 'Account';
+  }
 }

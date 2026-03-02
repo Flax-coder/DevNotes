@@ -55,13 +55,24 @@ export class ArticlesService {
     return this.http.post<ArticleApiDto>(this.articlesUrl, fd);
   }
 
-  createWithImages(payload: CreateArticlePayload, files: File[]): Observable<ArticleApiDto> {
-    return this.create(payload).pipe(
-      switchMap((created) => {
-        if (!files?.length) return of(created);
-        return this.uploadImages(created.id, files).pipe(map(() => created));
-      })
-    );
+  createWithImages(payload: CreateArticlePayload, files: File[]) {
+    const fd = new FormData();
+
+    fd.append('title', payload.title);
+    fd.append('subtitle', payload.subtitle);
+    fd.append('body', payload.body);
+
+    fd.append('publishDate', payload.publishDate);
+
+    fd.append('category.id', String(payload.categoryId));
+
+    if (files?.length) {
+      for (const f of files) {
+        fd.append('file', f);
+      }
+    }
+
+    return this.http.post<ArticleApiDto>(this.articlesUrl, fd);
   }
 
   // --------------------
@@ -134,6 +145,16 @@ export class ArticlesService {
 
   deleteImage(imageId: number): Observable<void> {
     return this.http.delete<void>(`${this.imagesUrl}/${imageId}`);
+  }
+
+  private toIsoDate(v: string): string {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+
+    const m = v.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    if (!m) return v;
+
+    const [, dd, mm, yyyy] = m;
+    return `${yyyy}-${mm}-${dd}`;
   }
 
   // --------------------
