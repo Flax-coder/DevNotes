@@ -13,7 +13,7 @@ export type MeDto = {
 export type UpdateMeRequest = {
   username: string;
   email: string;
-  password?: string; // opzionale
+  password?: string;
 };
 
 @Injectable({ providedIn: 'root' })

@@ -29,7 +29,6 @@ export class ArticleEditComponent {
 
   images: ImageApiDto[] = [];
 
-  // ✅ multi-upload
   newFiles: File[] = [];
 
   form: FormGroup;
@@ -86,14 +85,10 @@ export class ArticleEditComponent {
     });
   }
 
-  // -----------------------------
-  // IMMAGINI
-  // -----------------------------
   refreshImages(): void {
     this.articles.getImages(this.id).subscribe({
       next: (imgs) => (this.images = (imgs ?? []).filter(Boolean)),
       error: (err) => {
-        // se endpoint protetto o non autorizzato, non rompere la pagina
         if (err?.status === 401 || err?.status === 403) {
           this.images = [];
           return;
@@ -104,7 +99,6 @@ export class ArticleEditComponent {
     });
   }
 
-  // ✅ selezione MULTIPLA (input multiple)
   onNewFilesChange(ev: Event): void {
     const input = ev.target as HTMLInputElement;
 
@@ -127,14 +121,11 @@ export class ArticleEditComponent {
       this.error = null;
     }
 
-    // ✅ se ho almeno 1 file valido, abilito il "Salva"
     this.imagesDirty = this.newFiles.length > 0;
 
-    // (opzionale ma consigliato) permette di riselezionare gli stessi file
     input.value = '';
   }
 
-  // ✅ upload di TUTTE le immagini selezionate
   uploadNewImages(): void {
     if (!this.newFiles.length) return;
 
@@ -162,13 +153,8 @@ export class ArticleEditComponent {
 
     this.articles.deleteImage(img.id).subscribe({
       next: () => {
-        // rimuove dalla lista locale
         this.images = this.images.filter(x => x.id !== img.id);
-
-        // sblocca il pulsante delete
         this.deleting.delete(img.id);
-
-        // ✅ abilita il pulsante "Salva modifiche"
         this.imagesDirty = true;
       },
 
@@ -179,9 +165,6 @@ export class ArticleEditComponent {
     });
   }
 
-  // -----------------------------
-  // SALVATAGGIO ARTICOLO
-  // -----------------------------
   save(): void {
     if (this.form.invalid) return;
 
@@ -199,7 +182,6 @@ export class ArticleEditComponent {
       categoryId,
     };
 
-    // qui NON passi file: le immagini sono gestite da uploadNewImages()
     this.articles.updateWriter(this.id, payload).subscribe({
       next: () => {
         this.saving = false;

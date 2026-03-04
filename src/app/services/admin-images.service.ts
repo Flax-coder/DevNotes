@@ -12,7 +12,6 @@ export class AdminImagesService {
 
   getByArticle(articleId: number): Observable<ImageApiDto[]> {
     return this.http.get<ImageApiDto[]>(`${this.base}/articles/${articleId}/images`);
-    // se il tuo endpoint è diverso: cambia qui (es: `${this.base}/images/article/${articleId}`)
   }
 
   deleteImage(imageId: number) {

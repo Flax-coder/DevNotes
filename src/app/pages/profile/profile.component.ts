@@ -33,11 +33,10 @@ export class ProfileComponent implements OnInit {
     private auth: AuthService,
     private router: Router
   ) {
-    // ✅ qui fb esiste già
     this.form = this.fb.group({
       username: ['', [Validators.required, Validators.maxLength(100)]],
       email: ['', [Validators.required, Validators.email, Validators.maxLength(100)]],
-      password: [''], // opzionale
+      password: [''],
     });
   }
 

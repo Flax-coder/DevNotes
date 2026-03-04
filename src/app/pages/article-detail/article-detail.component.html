@@ -12,11 +12,9 @@
     <span *ngIf="article.publishDate">📅 {{ article.publishDate }}</span>
   </div>
 
-  <!-- CAROUSEL -->
   <div class="carousel-wrap" *ngIf="validImages(article).length > 0">
     <div id="articleCarousel" class="carousel slide" data-bs-ride="carousel">
 
-      <!-- indicators -->
       <div class="carousel-indicators" *ngIf="validImages(article).length > 1">
         <button
           *ngFor="let _ of validImages(article); let i = index"
@@ -29,7 +27,6 @@
         </button>
       </div>
 
-      <!-- slides -->
       <div class="carousel-inner">
         <div
           *ngFor="let img of validImages(article); let i = index; trackBy: trackImageById"
@@ -45,7 +42,6 @@
         </div>
       </div>
 
-      <!-- controls -->
       <button
         *ngIf="validImages(article).length > 1"
         class="carousel-control-prev"
@@ -71,7 +67,6 @@
     </div>
   </div>
 
-  <!-- GALLERY: thumbnails che controllano il carousel -->
   <div class="gallery" *ngIf="validImages(article).length > 0">
     <button
       type="button"

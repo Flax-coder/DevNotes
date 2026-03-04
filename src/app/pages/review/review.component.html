@@ -23,7 +23,6 @@
               <span *ngIf="a.publishDate">Data: <b>{{ a.publishDate }}</b></span>
             </div>
 
-            <!-- PREVIEW IMMAGINI -->
             <ng-container *ngIf="a.images?.length as len">
               <ng-container *ngIf="a.images?.[0]?.path as cover">
                 <div class="review-media">

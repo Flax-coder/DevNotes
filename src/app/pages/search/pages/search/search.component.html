@@ -17,7 +17,6 @@
     >
       <div class="title">{{ a.title }}</div>
 
-      <!-- ✅ COVER: appare solo se esiste -->
       <ng-container *ngIf="coverSrc(a) as cover">
         <img
           class="result-cover"

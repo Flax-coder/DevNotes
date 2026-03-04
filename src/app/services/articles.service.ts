@@ -11,7 +11,7 @@ export type CreateArticlePayload = {
   title: string;
   subtitle: string;
   body: string;
-  publishDate: string; // yyyy-MM-dd
+  publishDate: string;
   categoryId: number;
 };
 
@@ -20,20 +20,14 @@ export class ArticlesService {
   private articlesUrl = `${environment.apiBaseUrl}/api/articles`;
   private categoriesUrl = `${environment.apiBaseUrl}/api/categories`;
   private reviewUrl = `${environment.apiBaseUrl}/api/review`;
-  private imagesUrl = `${environment.apiBaseUrl}/api/images`; // DELETE /api/images/{id}
+  private imagesUrl = `${environment.apiBaseUrl}/api/images`;
 
   constructor(private http: HttpClient) {}
 
-  // --------------------
-  // CATEGORIE
-  // --------------------
   getCategories(): Observable<CategoryDto[]> {
     return this.http.get<CategoryDto[]>(this.categoriesUrl);
   }
 
-  // --------------------
-  // ARTICOLI (pubblico)
-  // --------------------
   getAll(): Observable<ArticleApiDto[]> {
     return this.http.get<ArticleApiDto[]>(this.articlesUrl);
   }
@@ -47,9 +41,6 @@ export class ArticlesService {
     return this.http.get<ArticleApiDto[]>(`${this.articlesUrl}/search`, { params });
   }
 
-  // --------------------
-  // ARTICOLI (create)
-  // --------------------
   create(payload: CreateArticlePayload): Observable<ArticleApiDto> {
     const fd = this.toFormData(payload, null);
     return this.http.post<ArticleApiDto>(this.articlesUrl, fd);
@@ -75,9 +66,6 @@ export class ArticlesService {
     return this.http.post<ArticleApiDto>(this.articlesUrl, fd);
   }
 
-  // --------------------
-  // REVIEW
-  // --------------------
   getPending(): Observable<ArticleApiDto[]> {
     return this.http.get<ArticleApiDto[]>(`${this.reviewUrl}/articles/pending`);
   }
@@ -90,9 +78,6 @@ export class ArticlesService {
     return this.http.patch<void>(`${this.reviewUrl}/articles/${id}/reject`, {});
   }
 
-  // --------------------
-  // WRITER
-  // --------------------
   getMine(): Observable<ArticleApiDto[]> {
     return this.http.get<ArticleApiDto[]>(`${this.articlesUrl}/mine`);
   }
@@ -110,24 +95,15 @@ export class ArticlesService {
     if (payload.title != null) fd.append('title', String(payload.title));
     if (payload.subtitle != null) fd.append('subtitle', String(payload.subtitle));
     if (payload.body != null) fd.append('body', String(payload.body));
-
-    // categoria: deve diventare category.id
     if (payload.categoryId != null) fd.append('category.id', String(payload.categoryId));
 
     return this.http.put<ArticleApiDto>(`${this.articlesUrl}/mine/${id}`, fd);
   }
 
-  // --------------------
-  // DELETE articolo
-  // --------------------
-  // compatibilità: i component chiamano "delete(id)"
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.articlesUrl}/${id}`);
   }
 
-  // --------------------
-  // IMMAGINI articolo
-  // --------------------
   getImages(articleId: number): Observable<ImageApiDto[]> {
     return this.http.get<ImageApiDto[]>(`${this.articlesUrl}/${articleId}/images`);
   }
@@ -157,9 +133,6 @@ export class ArticlesService {
     return `${yyyy}-${mm}-${dd}`;
   }
 
-  // --------------------
-  // helper: FormData articolo
-  // --------------------
   private toFormData(payload: any, file: File | null): FormData {
     const fd = new FormData();
 

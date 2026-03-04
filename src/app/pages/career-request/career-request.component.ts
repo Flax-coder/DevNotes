@@ -42,7 +42,6 @@ export class CareerRequestComponent {
       next: () => {
         this.saving = false;
         this.success = 'Richiesta inviata! Un admin la valuterà a breve.';
-        // opzionale: redirect dopo 1s
         setTimeout(() => this.router.navigateByUrl('/'), 800);
       },
       error: () => {

@@ -22,7 +22,6 @@
       <div class="list" *ngIf="!loading && !error && items.length > 0">
         <div class="card" *ngFor="let a of items; trackBy: trackById">
 
-          <!-- SINISTRA -->
           <div class="card-left">
             <div class="card-title">
               {{ $any(a).title }}
@@ -55,8 +54,6 @@
             </div>
           </div>
 
-
-          <!-- CENTRO -->
           <div class="card-center" *ngIf="getCoverUrl(a) as cover">
             <img
               [src]="cover"
@@ -65,8 +62,6 @@
             />
           </div>
 
-
-          <!-- DESTRA -->
           <div class="card-right">
 
             <button

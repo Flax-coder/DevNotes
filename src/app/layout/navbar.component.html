@@ -44,43 +44,57 @@
       Review
     </a>
 
-    <a
+    <div
       *ngIf="auth.isLoggedIn() && auth.hasRole('ADMIN')"
-      routerLink="/admin/users"
+      class="dropdown"
       routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: false }"
     >
-      Admin Utenti
-    </a>
-
-    <a
-      *ngIf="auth.isLoggedIn() && auth.hasRole('ADMIN')"
-      routerLink="/admin/categories"
-      routerLinkActive="active"
-    >
-      Admin Categorie
-    </a>
-
-    <a
-      *ngIf="auth.isLoggedIn() && auth.hasRole('ADMIN')"
-      routerLink="/admin/articles"
-      routerLinkActive="active"
-    >
-      Admin Articoli
-    </a>
-
-    <a
-      *ngIf="auth.isLoggedIn() && auth.hasRole('ADMIN')"
-      routerLink="/admin/messages"
-      routerLinkActive="active"
-    >
-      Messaggi
-      <span
-        *ngIf="pendingCount > 0"
-        class="badge ms-1"
+      <a
+        class="dropdown-toggle"
+        href="#"
+        role="button"
+        data-bs-toggle="dropdown"
+        aria-expanded="false"
+        (click)="$event.preventDefault()"
       >
-        {{ pendingCount }}
-      </span>
-    </a>
+        Admin
+      </a>
+
+      <ul class="dropdown-menu">
+        <li>
+          <a class="dropdown-item" routerLink="/admin/users" routerLinkActive="active">
+            Utenti
+          </a>
+        </li>
+
+        <li>
+          <a class="dropdown-item" routerLink="/admin/categories" routerLinkActive="active">
+            Categorie
+          </a>
+        </li>
+
+        <li>
+          <a class="dropdown-item" routerLink="/admin/articles" routerLinkActive="active">
+            Articoli
+          </a>
+        </li>
+
+        <li><hr class="dropdown-divider" /></li>
+
+        <li>
+          <a class="dropdown-item d-flex align-items-center justify-content-between"
+            routerLink="/admin/messages"
+            routerLinkActive="active">
+            <span>Messaggi</span>
+
+            <span *ngIf="pendingCount > 0" class="badge rounded-pill ms-2">
+              {{ pendingCount }}
+            </span>
+          </a>
+        </li>
+      </ul>
+    </div>
 
     <span class="spacer"></span>
 
