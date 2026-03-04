@@ -50,7 +50,6 @@ public class AdminArticlesRestController {
         Article a = articleRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Articolo non trovato"));
 
-        // update parziale (solo i campi presenti)
         if (req.getTitle() != null) a.setTitle(req.getTitle());
         if (req.getSubtitle() != null) a.setSubtitle(req.getSubtitle());
         if (req.getBody() != null) a.setBody(req.getBody());
@@ -64,7 +63,6 @@ public class AdminArticlesRestController {
 
         articleRepository.save(a);
 
-        // ritorno DTO "ricco" (con authorName/categoryName/imageUrl) dalla projection
         var row = articleRepository.findAdminRowById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Articolo non trovato"));
 

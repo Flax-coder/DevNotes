@@ -29,7 +29,7 @@ public class S3Config {
             StaticCredentialsProvider.create(AwsBasicCredentials.create(accessKey, secretKey))
         )
         .serviceConfiguration(S3Configuration.builder()
-            .pathStyleAccessEnabled(true) // fondamentale per MinIO
+            .pathStyleAccessEnabled(true)
             .build()
         )
         .build();

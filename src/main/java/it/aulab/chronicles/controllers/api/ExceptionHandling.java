@@ -36,7 +36,6 @@ public class ExceptionHandling {
     ) {
         Throwable root = rootCause(ex);
 
-        // 1) Bean Validation (la più probabile nel tuo caso)
         if (root instanceof ConstraintViolationException cve) {
             Map<String, Object> body = base(req, "Validation failed");
             body.put("error", root.getMessage());
@@ -51,11 +50,9 @@ public class ExceptionHandling {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
         }
 
-        // 2) altro (fallback)
         Map<String, Object> body = base(req, "Errore database");
         body.put("error", root != null ? root.getMessage() : ex.getMessage());
 
-        // stampa in console l’errore vero
         ex.printStackTrace();
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
@@ -71,8 +68,6 @@ public class ExceptionHandling {
         body.put("error", ex.getMessage());
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(body);
     }
-
-    // ---------------- helpers ----------------
 
     private Map<String, Object> base(HttpServletRequest req, String message) {
         Map<String, Object> body = new LinkedHashMap<>();

@@ -49,8 +49,6 @@ public class UserMeRestController {
 
         User u = userRepository.findByEmail(principal.getName());
         if (u == null) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-
-        // se l'email cambia, verifica che non sia già presa
         if (!u.getEmail().equalsIgnoreCase(dto.email) && userRepository.existsByEmail(dto.email)) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(Map.of("error", "Email già registrata"));
@@ -59,7 +57,6 @@ public class UserMeRestController {
         u.setUsername(dto.username);
         u.setEmail(dto.email);
 
-        // password opzionale
         if (dto.password != null && !dto.password.isBlank()) {
             u.setPassword(passwordEncoder.encode(dto.password));
         }
