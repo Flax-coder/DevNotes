@@ -1,37 +1,61 @@
-.detail{
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 16px;
+:host {
+  display: block;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
 }
 
-.title{
+.detail {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px 16px 40px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.title {
   margin: 0 0 10px 0;
+  color: var(--text);
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  line-height: 1.1;
 }
 
 .meta{
-  display:flex;
+  display: flex;
   gap: 12px;
-  opacity: .7;
+  color: var(--muted);
   margin-bottom: 16px;
   flex-wrap: wrap;
 }
 
-.hero{
+.hero {
   width: 100%;
-  height: 320px;
+  height: 260px;
   object-fit: cover;
   border-radius: 12px;
   margin: 10px 0 18px 0;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border);
+  display: block;
 }
 
 .subtitle{
   margin: 0 0 12px 0;
+  color: var(--muted);
 }
 
 .body{
-  line-height: 1.6;
+  line-height: 1.7;
   white-space: pre-line;
+  color: var(--text);
+}
+
+.body p,
+.body span,
+.body div,
+.body li,
+.body strong,
+.body em{
+  color: inherit;
 }
 
 .gallery{
@@ -46,8 +70,9 @@
   height: 110px;
   object-fit: cover;
   border-radius: 10px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border);
   display: block;
+  background: var(--card);
 }
 
 .carousel-wrap{
@@ -63,6 +88,29 @@
 }
 
 .thumb-btn:focus{
-  outline: 2px solid rgba(0,0,0,.15);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
+}
+
+.thumb-btn:hover .thumb{
+  border-color: var(--primary);
+}
+
+body.dark-theme .hero,
+body.dark-theme .thumb{
+  filter: brightness(0.94);
+}
+
+@media (max-width: 768px){
+  .hero{
+    height: 240px;
+  }
+
+  .gallery{
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  }
+
+  .thumb{
+    height: 96px;
+  }
 }

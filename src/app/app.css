@@ -2,6 +2,7 @@
   max-width: 1100px;
   margin: 0 auto;
   padding: 18px;
+  background: transparent;
 }
 
 .page {
@@ -28,4 +29,12 @@
   display: flex;
   gap: 10px;
   margin-top: 18px;
+}
+
+app-root,
+router-outlet + *,
+main,
+section {
+  background: var(--bg);
+  color: var(--text);
 }

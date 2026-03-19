@@ -45,17 +45,26 @@
           <input id="publishDate" type="date" formControlName="publishDate" />
         </div>
 
-        <label class="form-label">Immagini (opzionale)</label>
-        <input
-          type="file"
-          class="form-control"
-          multiple
-          accept="image/*"
-          (change)="onFilesSelected($event)"
-        />
+        <label class="form-label" for="articleImages">Immagini (opzionale)</label>
+        <div class="file-upload">
+          <label for="articleImages" class="file-upload__button">Scegli file</label>
+
+          <span class="file-upload__name">
+            {{ selectedFilesLabel }}
+          </span>
+
+          <input
+            id="articleImages"
+            type="file"
+            multiple
+            accept="image/*"
+            (change)="onFilesSelected($event)"
+            hidden
+          />
+        </div>
 
         <div class="form-text" *ngIf="selectedFiles.length">
-          Selezionate: {{ selectedFiles.length }} immagini
+          {{ selectedFiles.length }} file selezionat{{ selectedFiles.length === 1 ? 'o' : 'i' }}
         </div>
 
         <div class="form-actions">

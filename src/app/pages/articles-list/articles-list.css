@@ -14,16 +14,17 @@
 
 .card{
   background: var(--card);
+  color: var(--text);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   overflow: hidden;
-  transition: transform .12s ease, box-shadow .12s ease;
+  transition: transform .12s ease, box-shadow .12s ease, background-color .25s ease, color .25s ease, border-color .25s ease;
 }
 
 .card:hover{
   transform: translateY(-2px);
-  box-shadow: 0 14px 35px rgba(0,0,0,.08);
+  box-shadow: 0 14px 35px rgba(0,0,0,.12);
 }
 
 .card img{
@@ -33,6 +34,10 @@
   display: block;
 }
 
+body.dark-theme .card img{
+  filter: brightness(0.94);
+}
+
 .card-body{
   padding: 14px 14px 16px;
 }
@@ -40,6 +45,7 @@
 .card-body h3{
   margin: 0 0 8px;
   font-size: 18px;
+  color: var(--text);
 }
 
 .meta{
@@ -51,16 +57,20 @@
 }
 
 .subtitle{
-  color: #374151;
+  color: var(--muted);
   margin: 0 0 10px;
 }
 
 .card-body a{
-  color: #2563eb;
+  color: var(--primary);
   text-decoration: none;
   font-weight: 600;
 }
-.card-body a:hover{ text-decoration: underline; }
+
+.card-body a:hover{
+  text-decoration: underline;
+  color: var(--primary-hover);
+}
 
 .piuarticle{
   display: inline-flex;
@@ -68,14 +78,19 @@
   gap: 8px;
   padding: 10px 14px;
   border-radius: 12px;
-  background: #111827;
+  background: var(--primary);
   color: white;
   text-decoration: none;
   font-weight: 700;
   margin: 8px 0 16px;
   box-shadow: var(--shadow);
+  border: 1px solid var(--primary);
+  transition: background-color .25s ease, border-color .25s ease, transform .12s ease;
 }
+
 .piuarticle:hover{
-  background: #0b1220;
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+  transform: translateY(-1px);
 }
 

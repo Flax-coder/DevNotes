@@ -22,6 +22,7 @@ export class ArticleCreateComponent implements OnInit {
   submitted = false;
 
   selectedFiles: File[] = [];
+  selectedFilesLabel = 'Nessun file selezionato';
 
   categories: CategoryDto[] = [];
   categoriesLoading = false;
@@ -46,8 +47,9 @@ export class ArticleCreateComponent implements OnInit {
   onFilesSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
 
-    if (!input.files) {
+    if (!input.files || input.files.length === 0) {
       this.selectedFiles = [];
+      this.selectedFilesLabel = 'Nessun file selezionato';
       return;
     }
 
@@ -61,9 +63,16 @@ export class ArticleCreateComponent implements OnInit {
 
     this.selectedFiles = ok;
 
+    if (ok.length === 0) {
+      this.selectedFilesLabel = 'Nessun file selezionato';
+    } else if (ok.length === 1) {
+      this.selectedFilesLabel = ok[0].name;
+    } else {
+      this.selectedFilesLabel = `${ok.length} file selezionati`;
+    }
+
     if (discarded > 0) {
       this.serverError = `${discarded} file superano ${MAX_MB}MB e sono stati scartati.`;
-      input.value = '';
     } else {
       this.serverError = '';
     }

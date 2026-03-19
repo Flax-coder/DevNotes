@@ -25,7 +25,12 @@ export class NavbarComponent implements OnInit {
 
   q = '';
 
+  isDarkMode = false;
+
   ngOnInit() {
+    const savedTheme = localStorage.getItem('devnotes-theme');
+    this.isDarkMode = savedTheme === 'dark';
+    document.body.classList.toggle('dark-theme', this.isDarkMode);
 
     this.navbarService.pendingCount$
       .subscribe(c => this.pendingCount = c);
@@ -57,10 +62,10 @@ export class NavbarComponent implements OnInit {
     this.router.navigate(['/search'], { queryParams: { q: query } });
   }
 
-logout() {
-  this.authService.logout();
-  this.router.navigate(['/login']);
-}
+  logout() {
+    this.authService.logout();
+    this.router.navigate(['/login']);
+  }
 
   isWriterOrAdmin(): boolean {
     return this.auth.hasAnyRole('WRITER', 'ADMIN');
@@ -68,5 +73,11 @@ logout() {
 
   isRevisorOrAdmin(): boolean {
     return this.auth.hasAnyRole('REVISOR', 'ADMIN');
+  }
+
+  toggleTheme(): void {
+    this.isDarkMode = !this.isDarkMode;
+    document.body.classList.toggle('dark-theme', this.isDarkMode);
+    localStorage.setItem('devnotes-theme', this.isDarkMode ? 'dark' : 'light');
   }
 }

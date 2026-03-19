@@ -1,18 +1,43 @@
-
-:root{
+:root {
   --bg: #f6f7fb;
   --card: #ffffff;
+  --card-2: #f1f5f9;
+
   --text: #111827;
   --muted: #6b7280;
+
   --border: #e5e7eb;
+
+  --primary: #1f3b73;
+  --primary-hover: #162c57;
+  --accent: #16a34a;
+
   --shadow: 0 10px 25px rgba(0,0,0,.06);
   --radius: 14px;
 }
 
-*{ box-sizing: border-box; }
-html,body{ height:100%; }
+/* 🌙 DARK MODE */
+body.dark-theme {
+  --bg: #0f172a;
+  --card: #162033;
+  --card-2: #1e293b;
+  --text: #e5e7eb;
+  --muted: #94a3b8;
+  --border: #334155;
+  --primary: #60a5fa;
+  --primary-hover: #3b82f6;
+  --accent: #22c55e;
+  --shadow: 0 10px 25px rgba(0,0,0,.35);
+  background: var(--bg);
+}
 
-body{
+*{ 
+  box-sizing: border-box;
+  transition: background-color .25s, color .25s, border-color .25s;
+ }
+
+html, body{
+  min-height:100%;
   margin:0;
   background: var(--bg);
   color: var(--text);
@@ -21,4 +46,11 @@ body{
 }
 
 a{ color: inherit; }
+
+app-root {
+  display: block;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+}
 

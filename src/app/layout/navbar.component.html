@@ -110,6 +110,16 @@
       <button class="nav-search__btn" type="submit">Cerca</button>
     </form>
 
+    <button
+      type="button"
+      class="theme-toggle"
+      (click)="toggleTheme()"
+      [attr.aria-label]="isDarkMode ? 'Attiva tema chiaro' : 'Attiva tema scuro'"
+      [title]="isDarkMode ? 'Tema chiaro' : 'Tema scuro'"
+    >
+      {{ isDarkMode ? '☀️' : '🌙' }}
+    </button>
+
     <a *ngIf="!auth.isLoggedIn()" routerLink="/login" routerLinkActive="active">Login</a>
     <a *ngIf="!auth.isLoggedIn()" routerLink="/register" routerLinkActive="active">Registrati</a>
 
