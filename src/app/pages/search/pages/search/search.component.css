@@ -1,50 +1,103 @@
-.list { display: grid; gap: 12px; margin-top: 12px; }
-.cardx{
-  display:block;
-  padding:14px 16px;
-  border:1px solid #eee;
-  border-radius:12px;
-  text-decoration:none;
-  color:inherit;
-  background:#fff;
-}
-.cardx:hover{ border-color:#ddd; box-shadow:0 6px 18px rgba(0,0,0,.06); }
-.title{ font-weight:700; font-size:18px; }
-.subtitle{ margin-top:6px; color:#555; }
-.meta{ display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
-.chip{
-  font-size:12px;
-  padding:3px 8px;
-  border-radius:999px;
-  background:#f2f2f2;
+.list {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
 }
 
-.result-card{
-  display:flex;
-  gap:16px;
-  padding:16px;
-  border:1px solid #e9ecef;
-  border-radius:12px;
-  background:white;
-  margin-bottom:16px;
+.cardx {
+  display: block;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  text-decoration: none;
+  color: inherit;
+  background: var(--card);
+  transition:
+    transform .12s ease,
+    border-color .2s ease,
+    box-shadow .2s ease,
+    background-color .25s ease,
+    color .25s ease;
 }
 
-.result-cover{
-  width:150px;
-  height:100px;
-  object-fit:cover;
-  border-radius:10px;
-  border:1px solid #eee;
+.cardx:hover {
+  transform: translateY(-2px);
+  border-color: rgba(127, 127, 127, 0.22);
+  box-shadow: var(--shadow);
 }
 
-.result-body{
-  flex:1;
+.title {
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--text);
 }
 
-.result-title{
-  margin-bottom:6px;
+.subtitle {
+  margin-top: 6px;
+  color: var(--muted);
 }
 
-.meta{
-  margin-bottom:6px;
+.meta {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(127, 127, 127, 0.08);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+.result-card {
+  display: flex;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  margin-bottom: 16px;
+  transition:
+    transform .12s ease,
+    border-color .2s ease,
+    box-shadow .2s ease,
+    background-color .25s ease;
+}
+
+.result-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+.result-cover {
+  width: 150px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(127, 127, 127, 0.06);
+  display: block;
+}
+
+.result-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.result-title {
+  margin-bottom: 6px;
+  color: var(--text);
+}
+
+.meta {
+  margin-bottom: 6px;
+}
+
+.result-text,
+.result-excerpt {
+  color: var(--muted);
 }

@@ -1,14 +1,180 @@
-.admin-page { padding: 1rem; max-width: 980px; margin: 0 auto; }
-.header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.admin-page {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 24px 16px 40px;
+}
 
-.form { display: grid; gap: 1rem; }
-label { display: grid; gap: .35rem; }
-input, textarea, select { padding: .6rem; border: 1px solid #ddd; border-radius: .35rem; }
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
 
-.row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-.actions { display: flex; gap: .5rem; margin-top: .25rem; }
+.header h1 {
+  margin: 0;
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
 
-.btn { border: 1px solid #2b6cb0; padding: .35rem .8rem; background: transparent; border-radius: .35rem; cursor: pointer; }
+.form {
+  display: grid;
+  gap: 1rem;
+}
 
-.danger { border-color: #c33; color: #c33; }
-.error { color: #c33; }
+label {
+  display: grid;
+  gap: 0.45rem;
+  color: var(--text);
+  font-weight: 600;
+}
+
+input,
+textarea,
+select {
+  width: 100%;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  outline: none;
+  transition:
+    border-color .2s ease,
+    box-shadow .2s ease,
+    background-color .25s ease,
+    color .25s ease;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+textarea {
+  min-height: 220px;
+  resize: vertical;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.35rem;
+  flex-wrap: wrap;
+}
+
+/* bottone neutro / ritorno */
+.btn-edit {
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--primary);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--primary);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color .2s ease,
+    border-color .2s ease,
+    color .2s ease,
+    transform .12s ease,
+    box-shadow .2s ease;
+}
+
+.btn-edit:hover:not(:disabled) {
+  background: rgba(37, 99, 235, 0.10);
+  transform: translateY(-1px);
+}
+
+.btn-edit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* bottone salva */
+.actions .btn-edit:first-child,
+button[type="submit"] {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+  box-shadow: 0 6px 16px rgba(59, 130, 246, 0.22);
+}
+
+.actions .btn-edit:first-child:hover:not(:disabled),
+button[type="submit"]:hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+  box-shadow: 0 10px 24px rgba(59, 130, 246, 0.30);
+}
+
+/* bottone annulla / danger outline */
+.danger {
+  border-color: rgba(239, 68, 68, 0.28) !important;
+  color: #ef4444 !important;
+  background: rgba(239, 68, 68, 0.08) !important;
+}
+
+.danger:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.14) !important;
+  border-color: rgba(239, 68, 68, 0.36) !important;
+}
+
+.error {
+  color: #ef4444;
+  font-size: 0.95rem;
+  margin-top: 0.25rem;
+}
+
+/* eventuali messaggi stato */
+.ok {
+  color: #16a34a;
+}
+
+/* select freccia leggibile anche in dark */
+select {
+  appearance: auto;
+}
+
+/* responsive */
+@media (max-width: 768px) {
+  .header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .header h1 {
+    font-size: 1.8rem;
+  }
+
+  .row {
+    grid-template-columns: 1fr;
+  }
+
+  .actions {
+    flex-direction: column;
+  }
+
+  .actions .btn-edit,
+  .actions button,
+  .header .btn-edit,
+  .header button {
+    width: 100%;
+  }
+}

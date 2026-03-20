@@ -5,6 +5,33 @@
   color: var(--text);
 }
 
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  padding: 6px 12px;
+  border-radius: 999px;
+
+  font-size: 0.9rem;
+  font-weight: 500;
+
+  color: var(--muted);
+  text-decoration: none;
+
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.02);
+
+  transition: all 0.2s ease;
+}
+
+.back:hover {
+  color: var(--text);
+  border-color: rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.05);
+  transform: translateX(-2px);
+}
+
 .detail {
   max-width: 900px;
   margin: 0 auto;
