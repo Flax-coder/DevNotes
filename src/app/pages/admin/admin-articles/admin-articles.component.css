@@ -339,3 +339,7 @@ body.dark-theme .img-thumb {
 .error {
   color: #ef4444;
 }
+
+.actions button:not(:last-child) {
+  margin-right: 10px;
+}
