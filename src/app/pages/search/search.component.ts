@@ -4,9 +4,9 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 
-import { ArticlesService } from '../../../../services/articles.service';
-import { ArticleApiDto } from '../../../../models/article-api';
-import { ImageApiDto } from '../../../../models/image-api';
+import { ArticlesService } from '../../services/articles.service';
+import { ArticleApiDto } from '../../models/article-api';
+import { ImageApiDto } from '../../models/image-api';
 
 @Component({
   selector: 'app-search',

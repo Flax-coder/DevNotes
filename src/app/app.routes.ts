@@ -10,7 +10,7 @@ import { WriterArticlesComponent } from './pages/writer/writer-articles.componen
 import { roleGuard } from './auth/role.guard';
 import { ArticleEditComponent } from './pages/writer/article-edit/article-edit.component';
 import { authGuard } from './auth/auth.guard';
-import { SearchComponent } from './pages/search/pages/search/search.component';
+import { SearchComponent } from './pages/search/search.component';
 
 export const routes: Routes = [
 
