@@ -178,10 +178,6 @@ button.ghost:hover {
     padding: 22px 18px;
   }
 
-  .password-row {
-    flex-direction: column;
-  }
-
   button.ghost {
     height: 42px;
   }
