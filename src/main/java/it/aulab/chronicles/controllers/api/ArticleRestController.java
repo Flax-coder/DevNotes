@@ -65,8 +65,8 @@ public class ArticleRestController {
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
-        articleService.delete(id);
+    public void delete(@PathVariable Long id, Principal principal) {
+        articleService.deleteMine(id, principal);
     }
     
     @GetMapping("/search")

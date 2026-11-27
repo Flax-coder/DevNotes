@@ -159,13 +159,17 @@ public class ArticleService {
         return toApiDto(saved);
     }
 
-    public void delete(Long id) {
+    public void deleteMine(Long id, Principal principal) {
 
-        if (!articleRepository.existsById(id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        }
+        User user = getUser(principal);
 
-        articleRepository.deleteById(id);
+        // Solo l'autore può cancellare il proprio articolo da qui;
+        // l'admin usa DELETE /api/admin/articles/{id}.
+        Article a = articleRepository.findByIdAndUser(id, user)
+                .orElseThrow(() ->
+                        new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        articleRepository.delete(a);
     }
 
 
