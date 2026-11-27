@@ -14,6 +14,9 @@ export type ArticleApiDto = {
   categoryName?: string | null;
 
   imageUrl?: string | null;
-
   images?: ImageApiDto[];
+
+  likesCount?: number;
+  commentsCount?: number;
+  likedByCurrentUser?: boolean;
 };

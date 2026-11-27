@@ -11,12 +11,18 @@ import { roleGuard } from './auth/role.guard';
 import { ArticleEditComponent } from './pages/writer/article-edit/article-edit.component';
 import { authGuard } from './auth/auth.guard';
 import { SearchComponent } from './pages/search/search.component';
+import { FeedComponent } from './pages/feed/feed.component';
 
 export const routes: Routes = [
 
   { path: '', component: ArticlesListComponent, pathMatch: 'full' },
   
   { path: 'search', component: SearchComponent },
+
+  {
+    path: 'feed',
+    component: FeedComponent
+  },
 
   {
     path: 'articles/create',

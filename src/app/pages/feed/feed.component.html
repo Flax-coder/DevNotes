@@ -1,0 +1,34 @@
+<section class="feed-page">
+  <h1>Feed</h1>
+
+  <p *ngIf="loading">Caricamento...</p>
+  <p *ngIf="errorMessage">{{ errorMessage }}</p>
+
+  <div *ngFor="let article of articles" class="feed-card">
+
+    <div class="card-header">
+      <strong>{{ article.authorName }}</strong>
+      <span>{{ article.publishDate | date:'dd/MM/yyyy' }}</span>
+    </div>
+
+    <div class="card-body">
+      <h2>{{ article.title }}</h2>
+      <p>{{ article.subtitle }}</p>
+    </div>
+
+    <div class="card-stats">
+      <span>{{ article.likesCount || 0 }} 👍</span>
+      <span>{{ article.commentsCount || 0 }} 💬</span>
+    </div>
+
+    <div class="card-actions">
+      <button
+        (click)="toggleLike(article)"
+        [class.active]="article.likedByCurrentUser"
+      >
+        {{ article.likedByCurrentUser ? 'Liked' : 'Like' }}
+      </button>
+    </div>
+
+  </div>
+</section>

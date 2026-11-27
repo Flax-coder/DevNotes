@@ -1,43 +1,63 @@
+import { CommonModule } from '@angular/common';
 import { Component, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { CommonModule } from '@angular/common';
+import { EMPTY, switchMap, finalize } from 'rxjs';
+
 import { ArticlesService } from '../../services/articles.service';
+import { CommentsService } from '../../services/comments.service';
+import { PostLikesService } from '../../services/post-likes.service';
+
 import { ArticleApiDto } from '../../models/article-api';
-import { switchMap, finalize } from 'rxjs/operators';
-import { EMPTY } from 'rxjs';
 import { ImageApiDto } from '../../models/image-api';
+import { CommentApiDto } from '../../models/comment-api';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-article-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, FormsModule],
   templateUrl: './article-detail.component.html',
-  styleUrls: ['./article-detail.component.css']
+  styleUrls: ['./article-detail.component.css'],
 })
 export class ArticleDetailComponent {
   article?: ArticleApiDto;
+
+  comments: CommentApiDto[] = [];
+  commentBody = '';
+
+  likesCount = 0;
+  liked = false;
+
   loading = true;
+  commentsLoading = false;
+  liking = false;
+  submittingComment = false;
+
   error = '';
+  commentsError = '';
 
   constructor(
     private route: ActivatedRoute,
     private articlesService: ArticlesService,
+    private commentsService: CommentsService,
+    private postLikesService: PostLikesService,
     private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit() {
     this.route.paramMap
       .pipe(
-        switchMap(params => {
+        switchMap((params) => {
           this.loading = true;
           this.error = '';
           this.article = undefined;
+          this.comments = [];
+          this.likesCount = 0;
+          this.liked = false;
           this.cdr.detectChanges();
 
           const idParam = params.get('id');
           const id = Number(idParam);
-
-          console.log('DETAIL ID:', idParam, '=>', id);
 
           if (!idParam || Number.isNaN(id)) {
             this.error = 'ID articolo non valido';
@@ -48,31 +68,105 @@ export class ArticleDetailComponent {
           return this.articlesService.getById(id).pipe(
             finalize(() => {
               this.loading = false;
-              console.log('DETAIL loading=false');
+              this.cdr.detectChanges();
             })
           );
         })
       )
       .subscribe({
         next: (data) => {
-          console.log('DETAIL DATA:', data);
           this.article = data;
+          this.loadLikes(data.id);
+          this.loadComments(data.id);
         },
         error: (err) => {
           console.error('DETAIL ERROR:', err);
           this.error = 'Errore nel caricare l’articolo';
           this.loading = false;
-        }
+        },
       });
+  }
+
+  loadLikes(articleId: number) {
+    this.postLikesService.getCount(articleId).subscribe({
+      next: (count) => {
+        this.likesCount = count ?? 0;
+      },
+      error: (err) => {
+        console.error('LIKES COUNT ERROR:', err);
+      },
+    });
+  }
+
+  toggleLike() {
+    if (!this.article || this.liking) return;
+
+    this.liking = true;
+
+    this.postLikesService.toggle(this.article.id).subscribe({
+      next: (res) => {
+        this.liked = res.liked;
+        this.likesCount = res.likesCount;
+        this.liking = false;
+      },
+      error: (err) => {
+        console.error('LIKE ERROR:', err);
+        this.liking = false;
+      },
+    });
+  }
+
+  loadComments(articleId: number) {
+    this.commentsLoading = true;
+    this.commentsError = '';
+
+    this.commentsService.getByArticle(articleId).subscribe({
+      next: (comments) => {
+        this.comments = comments ?? [];
+        this.commentsLoading = false;
+      },
+      error: (err) => {
+        console.error('COMMENTS ERROR:', err);
+        this.commentsError = 'Errore nel caricare i commenti';
+        this.commentsLoading = false;
+      },
+    });
+  }
+
+  submitComment() {
+    if (!this.article || this.submittingComment) return;
+
+    const body = this.commentBody.trim();
+
+    if (!body) return;
+
+    this.submittingComment = true;
+
+    this.commentsService.create(this.article.id, body).subscribe({
+      next: (createdComment) => {
+        this.comments = [createdComment, ...this.comments];
+        this.commentBody = '';
+        this.submittingComment = false;
+      },
+      error: (err) => {
+        console.error('CREATE COMMENT ERROR:', err);
+        this.commentsError = 'Errore nel pubblicare il commento';
+        this.submittingComment = false;
+      },
+    });
   }
 
   validImages(a: ArticleApiDto | undefined): ImageApiDto[] {
     const imgs = a?.images ?? [];
-    return imgs.filter(i => (i?.path ?? '').trim().length > 0);
+    return imgs.filter((i) => (i?.path ?? '').trim().length > 0);
   }
 
   trackImageById(_: number, img: ImageApiDto) {
     return img.id;
+  }
+
+  trackCommentById(_: number, comment: CommentApiDto) {
+    return comment.id;
   }
 
   onImgError(ev: Event) {
@@ -80,4 +174,3 @@ export class ArticleDetailComponent {
     el.style.display = 'none';
   }
 }
-

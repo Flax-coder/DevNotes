@@ -9,6 +9,15 @@ import { AuthService } from '../../auth/auth.service';
 type MeDto = {
   username: string;
   email: string;
+  bio?: string;
+  avatarUrl?: string;
+  roleTitle?: string;
+  githubUrl?: string;
+  linkedinUrl?: string;
+  portfolioUrl?: string;
+  articlesCount?: number;
+  likesReceivedCount?: number;
+  commentsReceivedCount?: number;
 };
 
 @Component({
@@ -22,6 +31,9 @@ export class ProfileComponent implements OnInit {
   loading = false;
   saving = false;
   deleting = false;
+  articlesCount = 0;
+  likesReceivedCount = 0;
+  commentsReceivedCount = 0;
 
   error: string | null = null;
   success: string | null = null;
@@ -38,6 +50,13 @@ export class ProfileComponent implements OnInit {
       username: ['', [Validators.required, Validators.maxLength(100)]],
       email: ['', [Validators.required, Validators.email, Validators.maxLength(100)]],
       password: [''],
+
+      bio: ['', [Validators.maxLength(500)]],
+      avatarUrl: [''],
+      roleTitle: ['', [Validators.maxLength(100)]],
+      githubUrl: [''],
+      linkedinUrl: [''],
+      portfolioUrl: [''],
     });
   }
 
@@ -56,7 +75,17 @@ export class ProfileComponent implements OnInit {
           username: me.username ?? '',
           email: me.email ?? '',
           password: '',
+
+          bio: me.bio ?? '',
+          avatarUrl: me.avatarUrl ?? '',
+          roleTitle: me.roleTitle ?? '',
+          githubUrl: me.githubUrl ?? '',
+          linkedinUrl: me.linkedinUrl ?? '',
+          portfolioUrl: me.portfolioUrl ?? '',
         });
+        this.articlesCount = me.articlesCount ?? 0;
+        this.likesReceivedCount = me.likesReceivedCount ?? 0;
+        this.commentsReceivedCount = me.commentsReceivedCount ?? 0;
         this.loading = false;
       },
       error: () => {
@@ -82,6 +111,12 @@ export class ProfileComponent implements OnInit {
       username: string;
       email: string;
       password?: string;
+      bio?: string;
+      avatarUrl?: string;
+      roleTitle?: string;
+      githubUrl?: string;
+      linkedinUrl?: string;
+      portfolioUrl?: string;
     };
 
     const password = raw.password?.trim();
@@ -89,6 +124,12 @@ export class ProfileComponent implements OnInit {
     const payload: any = {
       username: raw.username?.trim(),
       email: raw.email?.trim(),
+      bio: raw.bio?.trim(),
+      avatarUrl: raw.avatarUrl?.trim(),
+      roleTitle: raw.roleTitle?.trim(),
+      githubUrl: raw.githubUrl?.trim(),
+      linkedinUrl: raw.linkedinUrl?.trim(),
+      portfolioUrl: raw.portfolioUrl?.trim(),
       ...(password ? { password } : {}),
     };
 

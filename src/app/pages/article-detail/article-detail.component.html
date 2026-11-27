@@ -8,13 +8,12 @@
 
   <div class="meta">
     <span *ngIf="article.authorName">👤 {{ article.authorName }}</span>
-    <span *ngIf="article.categoryName">🏷 {{ article.categoryName }}</span>
-    <span *ngIf="article.publishDate">📅 {{ article.publishDate }}</span>
+    <span *ngIf="article.categoryName">🏷️ {{ article.categoryName }}</span>
+    <span *ngIf="article.publishDate">🗓️ {{ article.publishDate }}</span>
   </div>
 
   <div class="carousel-wrap" *ngIf="validImages(article).length > 0">
     <div id="articleCarousel" class="carousel slide" data-bs-ride="carousel">
-
       <div class="carousel-indicators" *ngIf="validImages(article).length > 1">
         <button
           *ngFor="let _ of validImages(article); let i = index"
@@ -23,8 +22,8 @@
           [attr.data-bs-slide-to]="i"
           [class.active]="i === 0"
           [attr.aria-current]="i === 0 ? 'true' : null"
-          [attr.aria-label]="'Slide ' + (i + 1)">
-        </button>
+          [attr.aria-label]="'Slide ' + (i + 1)"
+        ></button>
       </div>
 
       <div class="carousel-inner">
@@ -63,7 +62,6 @@
         <span class="carousel-control-next-icon" aria-hidden="true"></span>
         <span class="visually-hidden">Successivo</span>
       </button>
-
     </div>
   </div>
 
@@ -86,5 +84,67 @@
   </div>
 
   <h3 class="subtitle" *ngIf="article.subtitle">{{ article.subtitle }}</h3>
+
   <p class="body">{{ article.body }}</p>
+
+  <section class="article-actions">
+    <button
+      type="button"
+      class="like-btn"
+      [disabled]="liking"
+      (click)="toggleLike()"
+    >
+      {{ liked ? '👍 Ti piace' : '👍 Like' }}
+    </button>
+
+    <span class="action-count">{{ likesCount }} like</span>
+    <span class="action-count">💬 {{ comments.length }} commenti</span>
+  </section>
+
+  <section class="comments-section">
+    <h2>Commenti</h2>
+
+    <div class="comment-form">
+      <textarea
+        [(ngModel)]="commentBody"
+        placeholder="Scrivi un commento..."
+        rows="3"
+      ></textarea>
+
+      <button
+        type="button"
+        class="comment-submit"
+        [disabled]="submittingComment || !commentBody.trim()"
+        (click)="submitComment()"
+      >
+        {{ submittingComment ? 'Pubblicazione...' : 'Pubblica commento' }}
+      </button>
+    </div>
+
+    <p *ngIf="commentsLoading" class="comments-muted">
+      Caricamento commenti...
+    </p>
+
+    <p *ngIf="commentsError" class="comments-error">
+      {{ commentsError }}
+    </p>
+
+    <div *ngIf="!commentsLoading && comments.length === 0" class="comments-empty">
+      Nessun commento ancora. Sii il primo a commentare.
+    </div>
+
+    <div class="comments-list" *ngIf="comments.length > 0">
+      <article
+        class="comment-card"
+        *ngFor="let comment of comments; trackBy: trackCommentById"
+      >
+        <div class="comment-header">
+          <strong>{{ comment.authorName || 'Utente' }}</strong>
+          <span *ngIf="comment.createdAt">{{ comment.createdAt }}</span>
+        </div>
+
+        <p>{{ comment.body }}</p>
+      </article>
+    </div>
+  </section>
 </div>

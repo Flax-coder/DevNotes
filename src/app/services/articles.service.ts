@@ -104,6 +104,17 @@ export class ArticlesService {
     return this.http.delete<void>(`${this.articlesUrl}/${id}`);
   }
 
+  getFeed() {
+    return this.http.get<ArticleApiDto[]>(`${this.articlesUrl}/feed`);
+  }
+
+  toggleLike(articleId: number) {
+    return this.http.post<{ liked: boolean; likesCount: number }>(
+      `${this.articlesUrl}/${articleId}/like`,
+      {}
+    );
+  }
+
   getImages(articleId: number): Observable<ImageApiDto[]> {
     return this.http.get<ImageApiDto[]>(`${this.articlesUrl}/${articleId}/images`);
   }
