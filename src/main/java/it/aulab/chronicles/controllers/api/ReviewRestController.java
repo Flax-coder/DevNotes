@@ -9,7 +9,7 @@ import it.aulab.chronicles.dtos.api.ArticleApiDto;
 import it.aulab.chronicles.services.ArticleService;
 
 @RestController
-@RequestMapping("/api/review")
+@RequestMapping("/api/review/articles")
 public class ReviewRestController {
 
     private final ArticleService articleService;
@@ -18,18 +18,18 @@ public class ReviewRestController {
         this.articleService = articleService;
     }
 
-    @GetMapping("/articles/pending")
+    @GetMapping("/pending")
     public List<ArticleApiDto> pending() {
         return articleService.readPendingApi();
     }
 
-    @PatchMapping("/articles/{id}/accept")
+    @PatchMapping("/{id}/accept")
     public ResponseEntity<Void> accept(@PathVariable Long id) {
         articleService.setIsAccepted(true, id);
         return ResponseEntity.noContent().build();
     }
 
-    @PatchMapping("/articles/{id}/reject")
+    @PatchMapping("/{id}/reject")
     public ResponseEntity<Void> reject(@PathVariable Long id) {
         articleService.setIsAccepted(false, id);
         return ResponseEntity.noContent().build();

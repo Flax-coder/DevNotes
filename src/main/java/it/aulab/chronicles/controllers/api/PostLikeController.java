@@ -11,7 +11,7 @@ import it.aulab.chronicles.repositories.UserRepository;
 import it.aulab.chronicles.services.PostLikeService;
 
 @RestController
-@RequestMapping("/api/articles")
+@RequestMapping("/api/articles/{articleId}")
 public class PostLikeController {
 
     private final PostLikeService postLikeService;
@@ -22,7 +22,7 @@ public class PostLikeController {
         this.userRepository = userRepository;
     }
 
-    @PostMapping("/{articleId}/like")
+    @PostMapping("/like")
     public ResponseEntity<?> toggleLike(@PathVariable Long articleId, Principal principal) {
 
         User user = userRepository.findByEmail(principal.getName());
@@ -39,7 +39,7 @@ public class PostLikeController {
         ));
     }
 
-    @GetMapping("/{articleId}/likes/count")
+    @GetMapping("/likes/count")
     public ResponseEntity<?> getLikesCount(@PathVariable Long articleId) {
 
         int likesCount = postLikeService.getLikesCount(articleId);

@@ -1,0 +1,45 @@
+{
+  "properties": [
+    {
+      "name": "storage.s3.endpoint",
+      "type": "java.lang.String",
+      "description": "URL dell'endpoint S3 compatibile (MinIO in locale)."
+    },
+    {
+      "name": "storage.s3.region",
+      "type": "java.lang.String",
+      "description": "Regione S3 usata dal client."
+    },
+    {
+      "name": "storage.s3.access-key",
+      "type": "java.lang.String",
+      "description": "Access key S3/MinIO."
+    },
+    {
+      "name": "storage.s3.secret-key",
+      "type": "java.lang.String",
+      "description": "Secret key S3/MinIO."
+    },
+    {
+      "name": "storage.s3.bucket",
+      "type": "java.lang.String",
+      "description": "Bucket in cui vengono salvate le immagini degli articoli."
+    },
+    {
+      "name": "storage.s3.public-base-url",
+      "type": "java.lang.String",
+      "description": "URL pubblico di base con cui vengono costruiti i link alle immagini."
+    },
+    {
+      "name": "jwt.secret",
+      "type": "java.lang.String",
+      "description": "Chiave HMAC per firmare i token JWT (almeno 32 caratteri). Da secrets.properties o variabile JWT_SECRET."
+    },
+    {
+      "name": "jwt.expirationMinutes",
+      "type": "java.lang.Long",
+      "description": "Durata di validità dei token JWT, in minuti.",
+      "defaultValue": 60
+    }
+  ]
+}

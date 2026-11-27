@@ -7,7 +7,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.scheduling.annotation.Async;
@@ -31,12 +30,8 @@ import jakarta.transaction.Transactional;
 @Service
 public class MinioImageServiceImpl implements ImageService {
 
-  @Autowired
-  private ImageRepository imageRepository;
-
-  @Autowired
-  private ArticleRepository articleRepository;
-
+  private final ImageRepository imageRepository;
+  private final ArticleRepository articleRepository;
   private final S3Client s3;
 
   @Value("${storage.s3.bucket}")
@@ -47,7 +42,11 @@ public class MinioImageServiceImpl implements ImageService {
 
   private static final Set<String> ALLOWED = Set.of("image/jpeg", "image/png", "image/webp");
 
-  public MinioImageServiceImpl(S3Client s3) {
+  public MinioImageServiceImpl(ImageRepository imageRepository,
+                               ArticleRepository articleRepository,
+                               S3Client s3) {
+    this.imageRepository = imageRepository;
+    this.articleRepository = articleRepository;
     this.s3 = s3;
   }
 

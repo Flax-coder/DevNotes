@@ -14,6 +14,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import it.aulab.chronicles.config.JwtService;
@@ -24,6 +25,7 @@ import it.aulab.chronicles.services.CustomUserDetails;
 import jakarta.validation.Valid;
 
 @RestController
+@RequestMapping("/api/auth")
 public class AuthRestController {
 
     private final AuthenticationManager authenticationManager;
@@ -41,7 +43,7 @@ public class AuthRestController {
         this.passwordEncoder = passwordEncoder;
     }
 
-    @GetMapping("/api/auth/me")
+    @GetMapping("/me")
     public Map<String, Object> me(Authentication authentication, Principal principal) {
 
         if (authentication == null || !authentication.isAuthenticated() || principal == null) {
@@ -65,7 +67,7 @@ public class AuthRestController {
         public String password;
     }
 
-    @PostMapping("/api/auth/login")
+    @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest body) {
 
         if (body == null || body.email == null || body.password == null) {
@@ -106,7 +108,7 @@ public class AuthRestController {
         ));
     }
 
-    @PostMapping("/api/auth/register")
+    @PostMapping("/register")
         public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest dto) {
 
         if (userRepository.existsByEmail(dto.getEmail())) {
@@ -124,7 +126,7 @@ public class AuthRestController {
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("ok", true));
     }
 
-    @PostMapping("/api/auth/logout")
+    @PostMapping("/logout")
     public Map<String, Object> logout() {
         return Map.of("ok", true);
     }
