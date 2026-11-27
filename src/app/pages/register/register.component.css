@@ -227,16 +227,6 @@ button.ghost:active {
     padding: 22px 18px;
   }
 
-  .password-row {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  button.ghost,
-  .toggle-password-btn {
-    width: 100%;
-  }
-
   .links {
     flex-direction: column;
     align-items: flex-start;

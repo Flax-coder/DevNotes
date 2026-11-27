@@ -2,7 +2,8 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
-  align-items: start;
+  /* stretch (default): le card di una stessa riga hanno la stessa altezza */
+  align-items: stretch;
 }
 
 @media (max-width: 980px){
@@ -21,8 +22,6 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-
-  height: 100%;
   transition: transform .12s ease, box-shadow .12s ease, background-color .25s ease, color .25s ease, border-color .25s ease;
 }
 
@@ -42,45 +41,53 @@ body.dark-theme .card img{
   filter: brightness(0.94);
 }
 
-.card-body {
+.card-body{
   padding: 14px 14px 16px;
-
+  /* il corpo riempie lo spazio rimasto, così "Leggi" può andare in fondo */
+  flex: 1;
   display: flex;
   flex-direction: column;
-  flex: 1;
 }
 
+/* Titolo e sottotitolo: massimo 2 righe, e occupano sempre 2 righe
+   così autore/sottotitolo/"Leggi" sono allineati tra le card della riga */
 .card-body h3{
   margin: 0 0 8px;
   font-size: 18px;
+  line-height: 1.3;
+  min-height: calc(2 * 1.3em);
   color: var(--text);
   display: -webkit-box;
+  -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
-  -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
 .meta{
   display:flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 4px 10px;
   color: var(--muted);
   font-size: 13px;
   margin-bottom: 10px;
 }
 
 .subtitle{
+  color: var(--muted);
+  margin: 0 0 12px;
+  line-height: 1.45;
+  min-height: calc(2 * 1.45em);
   display: -webkit-box;
+  -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
-  -webkit-box-orient: vertical;
   overflow: hidden;
-  color: var(--muted);
-  margin: 0 0 10px;
 }
 
-.card-body a {
+.card-body a{
   margin-top: auto;
+  align-self: flex-start;
   color: var(--primary);
   text-decoration: none;
   font-weight: 600;
@@ -111,5 +118,12 @@ body.dark-theme .card img{
   background: var(--primary-hover);
   border-color: var(--primary-hover);
   transform: translateY(-1px);
+}
+
+/* Una card per riga: niente da allineare, niente spazio riservato.
+   (Sta in fondo al file perché deve vincere sulle regole sopra.) */
+@media (max-width: 640px){
+  .card-body h3,
+  .subtitle{ min-height: 0; }
 }
 

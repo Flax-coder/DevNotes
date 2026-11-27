@@ -17,8 +17,38 @@
   color: var(--text);
 }
 
+.nav-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.menu-toggle {
+  display: none; /* visibile solo su mobile, vedi media query in fondo */
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.menu-toggle:hover {
+  background: var(--card-2);
+}
+
 .links {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 14px;
   width: 100%;
@@ -145,4 +175,55 @@ a.active {
 
 .dropdown-divider {
   border-color: var(--border);
+}
+
+/* 📱 Mobile: brand + pulsante ☰, voci del menu in colonna */
+@media (max-width: 767.98px) {
+  .nav {
+    padding: 10px 14px;
+    gap: 10px;
+  }
+
+  .brand {
+    font-size: 1.05rem;
+  }
+
+  .tagline {
+    display: none;
+  }
+
+  .menu-toggle {
+    display: flex;
+  }
+
+  .links {
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .links.open {
+    display: flex;
+  }
+
+  .spacer {
+    display: none;
+  }
+
+  .nav-search {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .nav-search__input {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+    max-width: none;
+  }
+
+  .theme-toggle {
+    align-self: flex-start;
+  }
 }

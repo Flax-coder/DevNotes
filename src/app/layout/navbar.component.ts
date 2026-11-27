@@ -1,7 +1,9 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
 
 import { NavbarService } from '../services/navbar.service';
 import { AuthService } from '../auth/auth.service';
@@ -26,6 +28,19 @@ export class NavbarComponent implements OnInit {
   q = '';
 
   isDarkMode = false;
+
+  /** Menu a tendina su mobile (sotto i 768px). */
+  menuOpen = false;
+
+  constructor() {
+    // Chiude il menu mobile a ogni cambio pagina (link, ricerca, logout).
+    this.router.events
+      .pipe(
+        filter((e) => e instanceof NavigationEnd),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => (this.menuOpen = false));
+  }
 
   ngOnInit() {
     const savedTheme = localStorage.getItem('devnotes-theme');
