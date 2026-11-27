@@ -24,6 +24,10 @@ public class ArticleApiDto {
     private List<ImageApiDto> images;
     private Long imagesCount;
 
+    private int likesCount;
+    private int commentsCount;
+    private boolean likedByCurrentUser;
+
     public Long getImagesCount() { return imagesCount; }
     public void setImagesCount(Long imagesCount) { this.imagesCount = imagesCount; }
 }

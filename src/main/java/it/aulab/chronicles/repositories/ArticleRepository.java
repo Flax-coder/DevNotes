@@ -13,6 +13,8 @@ import it.aulab.chronicles.models.Category;
 import it.aulab.chronicles.models.User;
 
 public interface ArticleRepository extends ListCrudRepository<Article, Long> {
+  
+  long countByUserId(Long userId);
 
   List<Article> findByCategory(Category category);
   List<Article> findByUser(User user);
@@ -79,4 +81,14 @@ public interface ArticleRepository extends ListCrudRepository<Article, Long> {
   where a.id = :id
   """)
   Optional<ArticleAdminRow> findAdminRowById(@Param("id") Long id);
+
+  @Query("""
+      SELECT a FROM Article a
+      WHERE a.isAccepted = true
+      ORDER BY a.publishDate DESC
+  """)
+  List<Article> findAllForFeed();
   }
+
+
+  

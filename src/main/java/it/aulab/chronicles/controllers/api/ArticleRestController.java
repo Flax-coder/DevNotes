@@ -4,11 +4,14 @@ import java.security.Principal;
 import java.util.List;
 
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import it.aulab.chronicles.dtos.api.ArticleApiDto;
 import it.aulab.chronicles.models.Article;
+import it.aulab.chronicles.models.User;
+import it.aulab.chronicles.repositories.UserRepository;
 import it.aulab.chronicles.services.ArticleService;
 
 @CrossOrigin(origins = "http://localhost:4200")
@@ -17,9 +20,11 @@ import it.aulab.chronicles.services.ArticleService;
 public class ArticleRestController {
 
     private final ArticleService articleService;
+    private final UserRepository userRepository;
 
-    public ArticleRestController(ArticleService articleService) {
+    public ArticleRestController(ArticleService articleService, UserRepository userRepository) {
         this.articleService = articleService;
+        this.userRepository = userRepository;
     }
 
     @GetMapping("/{id:\\d+}")
@@ -72,6 +77,17 @@ public class ArticleRestController {
     @GetMapping("/search")
     public List<ArticleApiDto> searchApi(@RequestParam("q") String q) {
         return articleService.searchApi(q);
+    }
+
+    @GetMapping("/feed")
+    public ResponseEntity<List<ArticleApiDto>> getFeed(Principal principal) {
+        User user = userRepository.findByEmail(principal.getName());
+
+        if (user == null) {
+            throw new RuntimeException("User not found");
+        }
+
+        return ResponseEntity.ok(articleService.getFeed(user));
     }
 }
 

@@ -42,12 +42,25 @@ public class UserServiceImpl implements UserService {
         .map(Role::getName)
         .map(rn -> rn.startsWith("ROLE_") ? rn.substring(5) : rn)
         .collect(Collectors.toList());
+    
+    long articlesCount = 0L;
+    long likesReceivedCount = 0L;
+    long commentsReceivedCount = 0L;
 
     return new UserApiDto(
         user.getId(),
         user.getUsername() != null ? user.getUsername() : user.getEmail(),
         user.getEmail(),
-        roles
+        roles,
+        user.getBio(),
+        user.getAvatarUrl(),
+        user.getRoleTitle(),
+        user.getGithubUrl(),
+        user.getLinkedinUrl(),
+        user.getPortfolioUrl(),
+        articlesCount,
+        likesReceivedCount,
+        commentsReceivedCount
     );
   }
 

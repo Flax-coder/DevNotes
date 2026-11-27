@@ -68,6 +68,14 @@ public class Article {
     @JsonIgnoreProperties("article")
     private List<Image> images = new ArrayList<>();
 
+    @OneToMany(mappedBy = "article", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnoreProperties({"article"})
+    private List<Comment> comments = new ArrayList<>();
+
+    @OneToMany(mappedBy = "article", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnoreProperties({"article"})
+    private List<PostLike> likes = new ArrayList<>();
+
     public void addImage(Image img) {
     images.add(img);
     img.setArticle(this);

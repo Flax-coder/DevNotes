@@ -21,4 +21,21 @@ public class UserApiDto {
 
     private List<String> roles;
 
+    private String bio;
+
+    private String avatarUrl;
+
+    private String roleTitle;
+
+    private String githubUrl;
+
+    private String linkedinUrl;
+
+    private String portfolioUrl;
+
+    private long articlesCount;
+
+    private long likesReceivedCount;
+    
+    private long commentsReceivedCount;
 }

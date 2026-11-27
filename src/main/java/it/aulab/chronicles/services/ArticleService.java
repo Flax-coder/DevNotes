@@ -1,6 +1,7 @@
 package it.aulab.chronicles.services;
 
 import java.security.Principal;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -197,5 +198,45 @@ public class ArticleService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Article not found"));
         article.setIsAccepted(result);
         articleRepository.save(article);
+    }
+
+    public List<ArticleApiDto> getFeed(User currentUser) {
+        List<Article> articles = articleRepository.findAllForFeed();
+
+        List<ArticleApiDto> out = new ArrayList<>();
+
+        for (Article article : articles) {
+            ArticleApiDto dto = new ArticleApiDto();
+
+            dto.setId(article.getId());
+            dto.setTitle(article.getTitle());
+            dto.setSubtitle(article.getSubtitle());
+            dto.setBody(article.getBody());
+            dto.setPublishDate(article.getPublishDate());
+            dto.setIsAccepted(article.getIsAccepted());
+
+            dto.setAuthorName(
+                article.getUser() != null ? article.getUser().getUsername() : "Utente"
+            );
+
+            dto.setCategoryName(
+                article.getCategory() != null ? article.getCategory().getName() : null
+            );
+
+            dto.setLikesCount(article.getLikes() != null ? article.getLikes().size() : 0);
+            dto.setCommentsCount(article.getComments() != null ? article.getComments().size() : 0);
+
+            boolean liked = article.getLikes() != null && article.getLikes().stream()
+                .anyMatch(like ->
+                    like.getUser() != null &&
+                    like.getUser().getId().equals(currentUser.getId())
+                );
+
+            dto.setLikedByCurrentUser(liked);
+
+            out.add(dto);
+        }
+
+        return out;
     }
 }

@@ -29,6 +29,13 @@ public class User {
     private String email;
     @JsonIgnore
     private String password;
+    @Column(length = 500)
+    private String bio;
+    private String avatarUrl;
+    private String roleTitle;
+    private String githubUrl;
+    private String linkedinUrl;
+    private String portfolioUrl;
 
     @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinTable(
