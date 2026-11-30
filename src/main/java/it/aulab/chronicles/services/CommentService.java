@@ -1,14 +1,19 @@
 package it.aulab.chronicles.services;
 
+import java.security.Principal;
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
+import it.aulab.chronicles.dtos.api.CommentApiDto;
 import it.aulab.chronicles.models.Article;
 import it.aulab.chronicles.models.Comment;
 import it.aulab.chronicles.models.User;
 import it.aulab.chronicles.repositories.ArticleRepository;
 import it.aulab.chronicles.repositories.CommentRepository;
+import it.aulab.chronicles.utils.SecurityUtils;
 
 @Service
 public class CommentService {
@@ -22,32 +27,60 @@ public class CommentService {
         this.articleRepository = articleRepository;
     }
 
-    public Comment createComment(Long articleId, String body, User user) {
+    public CommentApiDto createComment(Long articleId, String body, User user) {
 
+        // Si commentano solo articoli pubblicati.
         Article article = articleRepository.findById(articleId)
-                .orElseThrow(() -> new RuntimeException("Article not found"));
+                .filter(a -> Boolean.TRUE.equals(a.getIsAccepted()))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
         Comment comment = new Comment();
-        comment.setBody(body);
+        comment.setBody(body.trim());
         comment.setUser(user);
         comment.setArticle(article);
 
-        return commentRepository.save(comment);
+        return toDto(commentRepository.save(comment));
     }
 
-    public List<Comment> getCommentsByArticle(Long articleId) {
-        return commentRepository.findByArticleIdOrderByCreatedAtDesc(articleId);
+    public List<CommentApiDto> getCommentsByArticle(Long articleId, Principal principal) {
+
+        // Stessa regola del dettaglio articolo: se non puoi vedere l'articolo,
+        // non puoi vederne nemmeno i commenti.
+        Article article = articleRepository.findById(articleId)
+                .filter(a -> SecurityUtils.canViewArticle(a, principal))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        return commentRepository.findByArticleIdOrderByCreatedAtDescIdDesc(article.getId())
+                .stream()
+                .map(this::toDto)
+                .toList();
     }
 
-    public void deleteComment(Long commentId, User user) {
+    public void deleteComment(Long commentId, Principal principal) {
 
         Comment comment = commentRepository.findById(commentId)
-                .orElseThrow(() -> new RuntimeException("Comment not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
-        if (!comment.getUser().getId().equals(user.getId())) {
-            throw new RuntimeException("Not authorized");
+        // L'autore del commento può cancellarlo; un admin può moderarlo.
+        boolean allowed = SecurityUtils.isSameUser(comment.getUser(), principal)
+                || SecurityUtils.hasAnyRole(principal, "ROLE_ADMIN");
+
+        if (!allowed) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Non puoi cancellare questo commento");
         }
 
         commentRepository.delete(comment);
+    }
+
+    private CommentApiDto toDto(Comment c) {
+        User author = c.getUser();
+        return new CommentApiDto(
+                c.getId(),
+                c.getBody(),
+                c.getCreatedAt(),
+                author != null ? author.getUsername() : null,
+                author != null ? author.getAvatarUrl() : null
+        );
     }
 }

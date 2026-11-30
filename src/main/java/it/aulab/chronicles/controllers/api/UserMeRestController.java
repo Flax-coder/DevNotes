@@ -7,15 +7,16 @@ import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
+import it.aulab.chronicles.dtos.api.DeleteMeRequest;
 import it.aulab.chronicles.dtos.api.UpdateMeRequest;
 import it.aulab.chronicles.models.User;
 import it.aulab.chronicles.repositories.ArticleRepository;
 import it.aulab.chronicles.repositories.CommentRepository;
 import it.aulab.chronicles.repositories.PostLikeRepository;
 import it.aulab.chronicles.repositories.UserRepository;
+import it.aulab.chronicles.services.AccountService;
 import jakarta.validation.Valid;
 
 @RestController
@@ -23,17 +24,21 @@ import jakarta.validation.Valid;
 public class UserMeRestController {
 
     private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
     private final ArticleRepository articleRepository;
     private final PostLikeRepository postLikeRepository;
     private final CommentRepository commentRepository;
+    private final AccountService accountService;
 
-    public UserMeRestController(UserRepository userRepository, PasswordEncoder passwordEncoder, ArticleRepository articleRepository, PostLikeRepository postLikeRepository, CommentRepository commentRepository) {
+    public UserMeRestController(UserRepository userRepository,
+                                ArticleRepository articleRepository,
+                                PostLikeRepository postLikeRepository,
+                                CommentRepository commentRepository,
+                                AccountService accountService) {
         this.userRepository = userRepository;
-        this.passwordEncoder = passwordEncoder;
         this.articleRepository = articleRepository;
         this.postLikeRepository = postLikeRepository;
         this.commentRepository = commentRepository;
+        this.accountService = accountService;
     }
 
     @GetMapping
@@ -64,43 +69,20 @@ public class UserMeRestController {
         return ResponseEntity.ok(res);
     }
 
+    /**
+     * Aggiorna il profilo. Per cambiare email o password serve {@code currentPassword}.
+     * Se l'email cambia risponde {@code reloginRequired: true}: il frontend deve rifare il login.
+     */
     @PutMapping
-    public ResponseEntity<?> update(@Valid @RequestBody UpdateMeRequest dto, Principal principal) {
-        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-
-        User u = userRepository.findByEmail(principal.getName());
-        if (u == null) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        if (!u.getEmail().equalsIgnoreCase(dto.email) && userRepository.existsByEmail(dto.email)) {
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(Map.of("error", "Email già registrata"));
-        }
-
-        u.setUsername(dto.username);
-        u.setEmail(dto.email);
-        u.setBio(dto.bio);
-        u.setAvatarUrl(dto.avatarUrl);
-        u.setRoleTitle(dto.roleTitle);
-        u.setGithubUrl(dto.githubUrl);
-        u.setLinkedinUrl(dto.linkedinUrl);
-        u.setPortfolioUrl(dto.portfolioUrl);
-
-        if (dto.password != null && !dto.password.isBlank()) {
-            u.setPassword(passwordEncoder.encode(dto.password));
-        }
-
-        userRepository.save(u);
-
-        return ResponseEntity.ok(Map.of("ok", true));
+    public Map<String, Object> update(@Valid @RequestBody UpdateMeRequest dto, Principal principal) {
+        AccountService.UpdateResult result = accountService.updateMe(principal.getName(), dto);
+        return Map.of("ok", true, "reloginRequired", result.reloginRequired());
     }
 
+    /** Elimina il proprio account e i contenuti collegati; richiede la password attuale. */
     @DeleteMapping
-    public ResponseEntity<?> delete(Principal principal) {
-        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-
-        User u = userRepository.findByEmail(principal.getName());
-        if (u == null) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-
-        userRepository.delete(u);
+    public ResponseEntity<Void> delete(@Valid @RequestBody DeleteMeRequest dto, Principal principal) {
+        accountService.deleteMe(principal.getName(), dto.currentPassword());
         return ResponseEntity.noContent().build();
     }
 }

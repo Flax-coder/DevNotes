@@ -21,4 +21,9 @@ public interface ImageRepository extends JpaRepository<Image, Long> {
     order by i.id desc
     """)
     List<String> findPathsByArticleId(@Param("articleId") Long articleId);
+
+    /** Cancellazione account: immagini (righe DB) degli articoli dell'utente. */
+    @Modifying
+    @Query("delete from Image i where i.article.id in (select a.id from Article a where a.user.id = :userId)")
+    int deleteAllOnArticlesOf(@Param("userId") Long userId);
 }

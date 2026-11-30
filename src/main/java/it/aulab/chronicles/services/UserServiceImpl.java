@@ -20,10 +20,14 @@ public class UserServiceImpl implements UserService {
 
   private final UserRepository userRepository;
   private final RoleRepository roleRepository;
+  private final AccountService accountService;
 
-  public UserServiceImpl(UserRepository userRepository, RoleRepository roleRepository) {
+  public UserServiceImpl(UserRepository userRepository,
+                         RoleRepository roleRepository,
+                         AccountService accountService) {
     this.userRepository = userRepository;
     this.roleRepository = roleRepository;
+    this.accountService = accountService;
   }
 
   private String currentUserEmail() {
@@ -132,6 +136,7 @@ public class UserServiceImpl implements UserService {
       }
     }
 
-    userRepository.delete(user);
+    // Articoli, commenti, like e richieste dell'utente bloccherebbero la delete (chiavi esterne).
+    accountService.deleteUserAndContent(user);
   }
 }

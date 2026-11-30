@@ -2,6 +2,7 @@ package it.aulab.chronicles.repositories;
 
 import java.util.List;
 
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
@@ -33,4 +34,9 @@ public interface CareerRequestRepository extends CrudRepository<CareerRequest, L
         order by cr.createdAt desc
     """)
     List<CareerRequest> findPendingWithUserAndRole();
+
+    /** Cancellazione account: richieste di ruolo dell'utente. */
+    @Modifying
+    @Query("delete from CareerRequest cr where cr.user.id = :userId")
+    int deleteAllByUserId(@Param("userId") Long userId);
 }

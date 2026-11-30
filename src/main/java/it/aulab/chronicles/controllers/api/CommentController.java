@@ -3,13 +3,17 @@ package it.aulab.chronicles.controllers.api;
 import java.security.Principal;
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
-import it.aulab.chronicles.models.Comment;
+import it.aulab.chronicles.dtos.api.CommentApiDto;
+import it.aulab.chronicles.dtos.api.CreateCommentRequest;
 import it.aulab.chronicles.models.User;
 import it.aulab.chronicles.repositories.UserRepository;
 import it.aulab.chronicles.services.CommentService;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api")
@@ -23,39 +27,30 @@ public class CommentController {
         this.userRepository = userRepository;
     }
 
+    /** Pubblico: i visitatori possono leggere i commenti degli articoli pubblicati. */
     @GetMapping("/articles/{articleId}/comments")
-    public ResponseEntity<List<Comment>> getComments(@PathVariable Long articleId) {
-        return ResponseEntity.ok(commentService.getCommentsByArticle(articleId));
+    public List<CommentApiDto> getComments(@PathVariable Long articleId, Principal principal) {
+        return commentService.getCommentsByArticle(articleId, principal);
     }
 
     @PostMapping("/articles/{articleId}/comments")
-    public ResponseEntity<Comment> createComment(
+    public ResponseEntity<CommentApiDto> createComment(
             @PathVariable Long articleId,
-            @RequestBody Comment request,
+            @Valid @RequestBody CreateCommentRequest request,
             Principal principal
     ) {
         User user = userRepository.findByEmail(principal.getName());
         if (user == null) {
-            throw new RuntimeException("User not found");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
 
-        Comment comment = commentService.createComment(articleId, request.getBody(), user);
-
-        return ResponseEntity.ok(comment);
+        CommentApiDto created = commentService.createComment(articleId, request.body(), user);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     @DeleteMapping("/comments/{commentId}")
-    public ResponseEntity<?> deleteComment(
-            @PathVariable Long commentId,
-            Principal principal
-    ) {
-        User user = userRepository.findByEmail(principal.getName());
-        if (user == null) {
-            throw new RuntimeException("User not found");
-        }
-
-        commentService.deleteComment(commentId, user);
-
-        return ResponseEntity.ok().build();
+    public ResponseEntity<Void> deleteComment(@PathVariable Long commentId, Principal principal) {
+        commentService.deleteComment(commentId, principal);
+        return ResponseEntity.noContent().build();
     }
 }

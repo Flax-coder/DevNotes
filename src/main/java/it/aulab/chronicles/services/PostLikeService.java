@@ -1,14 +1,19 @@
 package it.aulab.chronicles.services;
 
-import org.springframework.stereotype.Service;
+import java.security.Principal;
+import java.util.Optional;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+import it.aulab.chronicles.dtos.api.LikeStateDto;
 import it.aulab.chronicles.models.Article;
 import it.aulab.chronicles.models.PostLike;
 import it.aulab.chronicles.models.User;
 import it.aulab.chronicles.repositories.ArticleRepository;
 import it.aulab.chronicles.repositories.PostLikeRepository;
-
-import java.util.Optional;
+import it.aulab.chronicles.utils.SecurityUtils;
 
 @Service
 public class PostLikeService {
@@ -22,29 +27,42 @@ public class PostLikeService {
         this.articleRepository = articleRepository;
     }
 
-    public boolean toggleLike(Long articleId, User user) {
+    /** Mette o toglie il like dell'utente; si può mettere like solo ad articoli pubblicati. */
+    public LikeStateDto toggleLike(Long articleId, User user) {
+
+        Article article = articleRepository.findById(articleId)
+                .filter(a -> Boolean.TRUE.equals(a.getIsAccepted()))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
         Optional<PostLike> existing = postLikeRepository
                 .findByUserIdAndArticleId(user.getId(), articleId);
 
+        boolean liked;
         if (existing.isPresent()) {
             postLikeRepository.delete(existing.get());
-            return false; // unliked
+            liked = false;
+        } else {
+            PostLike like = new PostLike();
+            like.setUser(user);
+            like.setArticle(article);
+            postLikeRepository.save(like);
+            liked = true;
         }
 
-        Article article = articleRepository.findById(articleId)
-                .orElseThrow(() -> new RuntimeException("Article not found"));
-
-        PostLike like = new PostLike();
-        like.setUser(user);
-        like.setArticle(article);
-
-        postLikeRepository.save(like);
-
-        return true;
+        return new LikeStateDto(postLikeRepository.countByArticleId(articleId), liked);
     }
 
-    public int getLikesCount(Long articleId) {
-        return postLikeRepository.countByArticleId(articleId);
+    /** Contatore + "ti piace?" per l'utente loggato (false per i visitatori). */
+    public LikeStateDto getLikeState(Long articleId, Principal principal) {
+
+        articleRepository.findById(articleId)
+                .filter(a -> SecurityUtils.canViewArticle(a, principal))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        long count = postLikeRepository.countByArticleId(articleId);
+        boolean liked = principal != null
+                && postLikeRepository.existsByUserEmailIgnoreCaseAndArticleId(principal.getName(), articleId);
+
+        return new LikeStateDto(count, liked);
     }
 }

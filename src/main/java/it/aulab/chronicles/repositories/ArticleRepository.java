@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.ListCrudRepository;
 import org.springframework.data.repository.query.Param;
@@ -88,7 +89,12 @@ public interface ArticleRepository extends ListCrudRepository<Article, Long> {
       ORDER BY a.publishDate DESC
   """)
   List<Article> findAllForFeed();
-  }
+
+  /** Cancellazione account: elimina tutti gli articoli dell'utente (immagini, like e commenti vanno tolti prima). */
+  @Modifying
+  @Query("delete from Article a where a.user.id = :userId")
+  int deleteAllByAuthor(@Param("userId") Long userId);
+}
 
 
   

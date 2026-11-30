@@ -1,11 +1,12 @@
 package it.aulab.chronicles.controllers.api;
 
 import java.security.Principal;
-import java.util.Map;
 
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
+import it.aulab.chronicles.dtos.api.LikeStateDto;
 import it.aulab.chronicles.models.User;
 import it.aulab.chronicles.repositories.UserRepository;
 import it.aulab.chronicles.services.PostLikeService;
@@ -23,29 +24,19 @@ public class PostLikeController {
     }
 
     @PostMapping("/like")
-    public ResponseEntity<?> toggleLike(@PathVariable Long articleId, Principal principal) {
+    public LikeStateDto toggleLike(@PathVariable Long articleId, Principal principal) {
 
         User user = userRepository.findByEmail(principal.getName());
-            if (user == null) {
-                throw new RuntimeException("User not found");
-            }
+        if (user == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        }
 
-        boolean liked = postLikeService.toggleLike(articleId, user);
-        int likesCount = postLikeService.getLikesCount(articleId);
-
-        return ResponseEntity.ok(Map.of(
-                "liked", liked,
-                "likesCount", likesCount
-        ));
+        return postLikeService.toggleLike(articleId, user);
     }
 
-    @GetMapping("/likes/count")
-    public ResponseEntity<?> getLikesCount(@PathVariable Long articleId) {
-
-        int likesCount = postLikeService.getLikesCount(articleId);
-
-        return ResponseEntity.ok(Map.of(
-                "likesCount", likesCount
-        ));
+    /** Pubblico: contatore dei like e, se loggato, se l'articolo ti piace già. */
+    @GetMapping("/likes")
+    public LikeStateDto getLikeState(@PathVariable Long articleId, Principal principal) {
+        return postLikeService.getLikeState(articleId, principal);
     }
 }
