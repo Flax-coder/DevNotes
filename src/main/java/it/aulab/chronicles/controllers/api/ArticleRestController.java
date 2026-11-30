@@ -23,8 +23,8 @@ public class ArticleRestController {
     }
 
     @GetMapping("/{id:\\d+}")
-    public ArticleApiDto show(@PathVariable Long id) {
-        return articleService.readApi(id);
+    public ArticleApiDto show(@PathVariable Long id, Principal principal) {
+        return articleService.readApi(id, principal);
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)

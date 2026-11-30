@@ -17,6 +17,7 @@ import it.aulab.chronicles.models.Image;
 import it.aulab.chronicles.models.User;
 import it.aulab.chronicles.repositories.ArticleRepository;
 import it.aulab.chronicles.repositories.UserRepository;
+import it.aulab.chronicles.utils.SecurityUtils;
 
 @Service
 public class ArticleService {
@@ -62,10 +63,16 @@ public class ArticleService {
                 .toList();
     }
 
-    public ArticleApiDto readApi(Long id) {
+    public ArticleApiDto readApi(Long id, Principal principal) {
 
         Article a = articleRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Article not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        // Articolo in attesa o rifiutato e utente non autorizzato: 404,
+        // così non riveliamo nemmeno che l'articolo esiste.
+        if (!SecurityUtils.canViewArticle(a, principal)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
 
         return toApiDto(a);
     }

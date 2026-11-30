@@ -20,6 +20,7 @@ import it.aulab.chronicles.models.Article;
 import it.aulab.chronicles.models.Image;
 import it.aulab.chronicles.repositories.ArticleRepository;
 import it.aulab.chronicles.repositories.ImageRepository;
+import it.aulab.chronicles.utils.SecurityUtils;
 
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
@@ -116,6 +117,8 @@ public class MinioImageServiceImpl implements ImageService {
       Article article = articleRepository.findById(articleId)
           .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
+      requireCanEditImages(article, principal);
+
       String url;
       try {
           url = saveImageOnCloud(file).join();
@@ -147,6 +150,8 @@ public class MinioImageServiceImpl implements ImageService {
       Image img = imageRepository.findById(imageId)
               .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Immagine non trovata"));
 
+      requireCanEditImages(img.getArticle(), principal);
+
       String path = img.getPath();
 
       Article a = img.getArticle();
@@ -161,6 +166,14 @@ public class MinioImageServiceImpl implements ImageService {
       try {
           deleteImage(path);
       } catch (Exception e) {
+      }
+  }
+
+  /** Solo l'autore dell'articolo o un ADMIN possono aggiungere/rimuovere immagini. */
+  private void requireCanEditImages(Article article, Principal principal) {
+      if (!SecurityUtils.canEditArticleImages(article, principal)) {
+          throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                  "Non puoi modificare le immagini di questo articolo");
       }
   }
 }
