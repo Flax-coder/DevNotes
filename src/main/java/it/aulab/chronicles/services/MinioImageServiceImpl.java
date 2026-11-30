@@ -7,6 +7,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.scheduling.annotation.Async;
@@ -30,6 +32,8 @@ import jakarta.transaction.Transactional;
 
 @Service
 public class MinioImageServiceImpl implements ImageService {
+
+  private static final Logger log = LoggerFactory.getLogger(MinioImageServiceImpl.class);
 
   private final ImageRepository imageRepository;
   private final ArticleRepository articleRepository;
@@ -88,7 +92,7 @@ public class MinioImageServiceImpl implements ImageService {
       return CompletableFuture.completedFuture(url);
 
     } catch (Exception e) {
-      e.printStackTrace();
+      log.error("Upload su MinIO fallito (bucket {}, key {})", bucket, key, e);
       return CompletableFuture.failedFuture(e);
     }
   }

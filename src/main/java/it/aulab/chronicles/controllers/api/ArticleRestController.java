@@ -3,10 +3,12 @@ package it.aulab.chronicles.controllers.api;
 import java.security.Principal;
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import it.aulab.chronicles.dtos.api.ArticleApiDto;
 import it.aulab.chronicles.models.Article;
@@ -84,7 +86,7 @@ public class ArticleRestController {
         User user = userRepository.findByEmail(principal.getName());
 
         if (user == null) {
-            throw new RuntimeException("User not found");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
 
         return ResponseEntity.ok(articleService.getFeed(user));

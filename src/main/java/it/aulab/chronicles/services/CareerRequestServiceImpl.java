@@ -3,8 +3,10 @@ package it.aulab.chronicles.services;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import it.aulab.chronicles.models.CareerRequest;
 import it.aulab.chronicles.models.Role;
@@ -43,17 +45,18 @@ public class CareerRequestServiceImpl implements CareerRequestService {
   @Override
   @Transactional
   public void accept(Long requestId) {
-    CareerRequest request = careerRequestRepository.findById(requestId).orElseThrow();
+    CareerRequest request = careerRequestRepository.findById(requestId)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Richiesta non trovata"));
     User user = request.getUser();
     Role role = request.getRole();
 
     if (user == null || role == null) {
-      throw new IllegalStateException("Richiesta non valida (user/role mancanti).");
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "Richiesta non valida (utente o ruolo mancanti).");
     }
 
     Role persistedRole = roleRepository.findByName(role.getName());
     if (persistedRole == null) {
-      throw new IllegalStateException("Ruolo non trovato: " + role.getName());
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "Ruolo non trovato: " + role.getName());
     }
 
     if (user.getRoles() == null) user.setRoles(new ArrayList<>());
@@ -73,14 +76,16 @@ public class CareerRequestServiceImpl implements CareerRequestService {
   @Override
   @Transactional
   public void reject(Long requestId) {
-    CareerRequest request = careerRequestRepository.findById(requestId).orElseThrow();
+    CareerRequest request = careerRequestRepository.findById(requestId)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Richiesta non trovata"));
     request.setIsChecked(true);
     careerRequestRepository.save(request);
   }
 
   @Override
   public CareerRequest find(Long id) {
-    return careerRequestRepository.findById(id).orElseThrow();
+    return careerRequestRepository.findById(id)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Richiesta non trovata"));
   }
 
     @Override

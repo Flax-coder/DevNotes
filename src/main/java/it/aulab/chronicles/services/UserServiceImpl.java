@@ -6,8 +6,10 @@ import java.util.stream.Collectors;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import it.aulab.chronicles.dtos.api.UserApiDto;
 import it.aulab.chronicles.models.Role;
@@ -80,7 +82,7 @@ public class UserServiceImpl implements UserService {
   public UserApiDto updateUserRoles(Long userId, List<String> roles) {
 
     User user = userRepository.findById(userId)
-        .orElseThrow(() -> new RuntimeException("User not found"));
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Utente non trovato"));
 
     List<String> normalized = (roles == null ? List.<String>of() : roles).stream()
         .map(String::trim)
@@ -93,21 +95,24 @@ public class UserServiceImpl implements UserService {
         .anyMatch(r -> "ROLE_ADMIN".equalsIgnoreCase(r.getName()));
 
     if (isSelfUser(user) && currentlyAdmin && !wantsAdmin) {
-      throw new RuntimeException("Non puoi rimuovere il ruolo ADMIN a te stesso.");
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "Non puoi rimuovere il ruolo ADMIN a te stesso.");
     }
 
     if (currentlyAdmin && !wantsAdmin) {
       long admins = userRepository.countByRoles_Name("ROLE_ADMIN");
       if (admins <= 1) {
-        throw new RuntimeException("Impossibile: questo è l'ultimo ADMIN.");
+        throw new ResponseStatusException(HttpStatus.CONFLICT, "Impossibile: questo è l'ultimo ADMIN.");
       }
     }
 
-    List<Role> roleEntities = new ArrayList<>(
-        normalized.stream()
-            .map(roleRepository::findByName) // deve ritornare Role
-            .toList()
-    );
+    List<Role> roleEntities = new ArrayList<>();
+    for (String roleName : normalized) {
+      Role role = roleRepository.findByName(roleName);
+      if (role == null) {
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ruolo inesistente: " + roleName);
+      }
+      roleEntities.add(role);
+    }
 
     user.setRoles(roleEntities);
     userRepository.save(user);
@@ -120,10 +125,10 @@ public class UserServiceImpl implements UserService {
   public void deleteUser(Long userId) {
 
     User user = userRepository.findById(userId)
-        .orElseThrow(() -> new RuntimeException("User not found"));
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Utente non trovato"));
 
     if (isSelfUser(user)) {
-      throw new RuntimeException("Non puoi eliminare il tuo utente.");
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "Non puoi eliminare il tuo utente.");
     }
 
     boolean isAdmin = user.getRoles().stream()
@@ -132,7 +137,7 @@ public class UserServiceImpl implements UserService {
     if (isAdmin) {
       long admins = userRepository.countByRoles_Name("ROLE_ADMIN");
       if (admins <= 1) {
-        throw new RuntimeException("Impossibile: questo è l'ultimo ADMIN.");
+        throw new ResponseStatusException(HttpStatus.CONFLICT, "Impossibile: questo è l'ultimo ADMIN.");
       }
     }
 

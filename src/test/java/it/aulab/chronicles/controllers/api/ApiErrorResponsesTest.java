@@ -1,0 +1,91 @@
+package it.aulab.chronicles.controllers.api;
+
+import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.containsString;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+
+/**
+ * Verifica, attraverso sicurezza + controller + ExceptionHandling, che gli errori
+ * abbiano il codice HTTP giusto e un corpo JSON uniforme senza dettagli interni.
+ * Solo richieste che NON modificano dati.
+ */
+@SpringBootTest
+@AutoConfigureMockMvc
+class ApiErrorResponsesTest {
+
+    @Autowired
+    MockMvc mvc;
+
+    @Test
+    void articoloInesistente404() throws Exception {
+        mvc.perform(get("/api/articles/999999"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.path").value("/api/articles/999999"));
+    }
+
+    @Test
+    void commentiDiArticoloInesistente404() throws Exception {
+        mvc.perform(get("/api/articles/999999/comments"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void loginConCredenzialiSbagliate401SenzaDettagli() throws Exception {
+        mvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"nessuno@devnotes.test\",\"password\":\"sbagliata123\"}"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.message").value("Credenziali non valide"));
+    }
+
+    @Test
+    void jsonMalformato400NonErroreInterno() throws Exception {
+        mvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{questo non è json"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("Richiesta non valida"));
+    }
+
+    @Test
+    void azioneRiservataSenzaLogin401() throws Exception {
+        mvc.perform(post("/api/articles/1/like"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void tokenNonValidoTrattatoComeAnonimoNon500() throws Exception {
+        // Su una rotta pubblica un token falso non deve rompere nulla...
+        mvc.perform(get("/api/articles/1/likes")
+                        .header("Authorization", "Bearer token.falso.davvero"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.liked").value(false));
+
+        // ...e su una rotta privata deve dare 401, non 500.
+        mvc.perform(get("/api/users/me")
+                        .header("Authorization", "Bearer token.falso.davvero"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void commentiPubbliciNonEspongonoEmail() throws Exception {
+        mvc.perform(get("/api/articles/1/comments"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("email"))))
+                .andExpect(content().string(not(containsString("password"))));
+    }
+}
