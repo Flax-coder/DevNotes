@@ -16,11 +16,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import it.aulab.chronicles.config.JwtService;
 import it.aulab.chronicles.dtos.api.RegisterRequest;
 import it.aulab.chronicles.models.User;
 import it.aulab.chronicles.repositories.UserRepository;
+import it.aulab.chronicles.services.AccountService;
 import it.aulab.chronicles.services.CustomUserDetails;
 import jakarta.validation.Valid;
 
@@ -32,15 +34,18 @@ public class AuthRestController {
     private final JwtService jwtService;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AccountService accountService;
 
-    public AuthRestController(AuthenticationManager authenticationManager, 
+    public AuthRestController(AuthenticationManager authenticationManager,
                                 JwtService jwtService,
                                 UserRepository userRepository,
-                                PasswordEncoder passwordEncoder) {
+                                PasswordEncoder passwordEncoder,
+                                AccountService accountService) {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.accountService = accountService;
     }
 
     @GetMapping("/me")
@@ -99,12 +104,16 @@ public class AuthRestController {
                 .map(GrantedAuthority::getAuthority)
                 .toList();
 
+        // L'handle serve al frontend per il link "Il mio profilo pubblico".
+        User loggedUser = userRepository.findByEmail(userDetails.getUsername());
+
         return ResponseEntity.ok(Map.of(
                 "token", token,
                 "roles", roles,
                 "email", userDetails.getUsername(),
                 "fullname", userDetails.getFullname(),
-                "id", userDetails.getId()
+                "id", userDetails.getId(),
+                "handle", loggedUser != null ? loggedUser.getHandle() : ""
         ));
     }
 
@@ -112,12 +121,13 @@ public class AuthRestController {
         public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest dto) {
 
         if (userRepository.existsByEmail(dto.getEmail())) {
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(Map.of("error", "Email già registrata"));
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email già registrata");
         }
 
         User u = new User();
-        u.setUsername(dto.getUsername());
+        u.setUsername(dto.getUsername().trim());
+        // Handle scelto (400/409 se non valido o già preso) oppure generato dal nome.
+        u.setHandle(accountService.handleForNewUser(dto.getHandle(), dto.getUsername()));
         u.setEmail(dto.getEmail());
         u.setPassword(passwordEncoder.encode(dto.getPassword()));
 

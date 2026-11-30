@@ -1,5 +1,6 @@
 package it.aulab.chronicles.models;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -23,10 +24,17 @@ public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    /** Nome visualizzato, libero (es. "Flavio Trettenero"). */
     @Column(nullable = false)
     private String username;
+    /** Identificativo pubblico univoco per gli URL (es. "flavio_trettenero"), vedi Handles. */
+    @Column(nullable = false, unique = true, length = 30)
+    private String handle;
     @Column(nullable = false, unique = true)
     private String email;
+    /** Data di iscrizione: la valorizza il database (DEFAULT CURRENT_TIMESTAMP). */
+    @Column(name = "created_at", insertable = false, updatable = false)
+    private LocalDateTime createdAt;
     @JsonIgnore
     private String password;
     @Column(length = 500)

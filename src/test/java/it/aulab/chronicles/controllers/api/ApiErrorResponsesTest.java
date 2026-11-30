@@ -82,6 +82,20 @@ class ApiErrorResponsesTest {
     }
 
     @Test
+    void profiloPubblicoInesistente404() throws Exception {
+        mvc.perform(get("/api/users/handle_che_non_esiste_davvero"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Utente non trovato"));
+    }
+
+    @Test
+    void profiloPrivatoMeRestaRiservatoAncheConLaRottaPubblica() throws Exception {
+        // /api/users/{handle} è pubblico, ma /api/users/me deve continuare a richiedere il login
+        mvc.perform(get("/api/users/me"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void commentiPubbliciNonEspongonoEmail() throws Exception {
         mvc.perform(get("/api/articles/1/comments"))
                 .andExpect(status().isOk())

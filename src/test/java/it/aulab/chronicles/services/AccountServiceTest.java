@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -61,11 +62,13 @@ class AccountServiceTest {
         user = new User();
         user.setId(7L);
         user.setUsername("Mario");
+        user.setHandle("mario");
         user.setEmail(EMAIL);
         user.setPassword(encoder.encode(PASSWORD));
         user.setRoles(new ArrayList<>());
 
-        when(userRepository.findByEmail(EMAIL)).thenReturn(user);
+        // lenient: i test sull'handle dei nuovi utenti non cercano l'utente loggato
+        lenient().when(userRepository.findByEmail(EMAIL)).thenReturn(user);
     }
 
     private UpdateMeRequest request(String email, String newPassword, String currentPassword) {
@@ -150,6 +153,68 @@ class AccountServiceTest {
 
             assertFalse(result.reloginRequired());
             assertTrue(encoder.matches("nuova-password", user.getPassword()));
+        }
+    }
+
+    @Nested
+    class Handle {
+
+        private UpdateMeRequest withHandle(String handle) {
+            UpdateMeRequest r = request(EMAIL, null, null);
+            r.handle = handle;
+            return r;
+        }
+
+        @Test
+        void cambioVersoHandleLiberoSalvatoInMinuscolo() {
+            service.updateMe(EMAIL, withHandle("Mario_Dev"));
+            assertEquals("mario_dev", user.getHandle());
+        }
+
+        @Test
+        void handleGiaPresoRifiutato() {
+            when(userRepository.existsByHandle("preso")).thenReturn(true);
+
+            var ex = assertThrows(ResponseStatusException.class,
+                    () -> service.updateMe(EMAIL, withHandle("preso")));
+
+            assertEquals(HttpStatus.CONFLICT, statusOf(ex));
+            assertEquals("mario", user.getHandle());
+        }
+
+        @Test
+        void handleNonValidoRifiutato() {
+            var ex = assertThrows(ResponseStatusException.class,
+                    () -> service.updateMe(EMAIL, withHandle("1 non va")));
+            assertEquals(HttpStatus.BAD_REQUEST, statusOf(ex));
+        }
+
+        @Test
+        void handleRiservatoRifiutato() {
+            var ex = assertThrows(ResponseStatusException.class,
+                    () -> service.updateMe(EMAIL, withHandle("admin")));
+            assertEquals(HttpStatus.CONFLICT, statusOf(ex));
+        }
+
+        @Test
+        void stessoHandleConMaiuscoleNonEUnCambio() {
+            service.updateMe(EMAIL, withHandle("MARIO"));
+
+            assertEquals("mario", user.getHandle());
+            verify(userRepository, never()).existsByHandle(any());
+        }
+
+        @Test
+        void nuovoUtenteSenzaHandleLoRiceveDalNomeConSuffissoSeOccupato() {
+            when(userRepository.existsByHandle("mario_rossi")).thenReturn(true);
+            when(userRepository.existsByHandle("mario_rossi2")).thenReturn(false);
+
+            assertEquals("mario_rossi2", service.handleForNewUser(null, "Mario Rossi"));
+        }
+
+        @Test
+        void nuovoUtenteConHandleSceltoValidoELibero() {
+            assertEquals("super_dev", service.handleForNewUser("Super_Dev", "Mario Rossi"));
         }
     }
 

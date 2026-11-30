@@ -24,6 +24,11 @@ public interface ArticleRepository extends ListCrudRepository<Article, Long> {
   /** Articoli in un certo stato, dal più recente (a parità di istante, id più alto prima). */
   List<Article> findByStatusOrderByCreatedAtDescIdDesc(ArticleStatus status);
 
+  /** Profilo pubblico: articoli di un autore in un certo stato, dal più recente. */
+  List<Article> findByUserIdAndStatusOrderByCreatedAtDescIdDesc(Long userId, ArticleStatus status);
+
+  long countByUserIdAndStatus(Long userId, ArticleStatus status);
+
   Optional<Article> findByIdAndUser(Long id, User user);
 
   @Query("""

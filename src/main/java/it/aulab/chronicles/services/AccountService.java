@@ -14,6 +14,7 @@ import it.aulab.chronicles.repositories.CommentRepository;
 import it.aulab.chronicles.repositories.ImageRepository;
 import it.aulab.chronicles.repositories.PostLikeRepository;
 import it.aulab.chronicles.repositories.UserRepository;
+import it.aulab.chronicles.utils.Handles;
 
 /** Operazioni dell'utente sul proprio account: modifica profilo e cancellazione. */
 @Service
@@ -62,6 +63,14 @@ public class AccountService {
 
         if (emailChanged && userRepository.existsByEmail(newEmail)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Email già registrata");
+        }
+
+        // Handle: null = non modificarlo. I vecchi link /u/vecchio_handle smettono di funzionare.
+        if (dto.handle != null) {
+            String newHandle = Handles.normalize(dto.handle);
+            if (!newHandle.equals(u.getHandle())) {
+                u.setHandle(requireAvailableHandle(newHandle));
+            }
         }
 
         u.setUsername(dto.username.trim());
@@ -119,6 +128,35 @@ public class AccountService {
         careerRequestRepository.deleteAllByUserId(id);
 
         userRepository.delete(u);
+    }
+
+    /**
+     * Handle per un nuovo utente: quello richiesto (se valido e libero) oppure,
+     * se non indicato, uno generato dal nome ("Mario Rossi" -> mario_rossi, mario_rossi2, ...).
+     */
+    public String handleForNewUser(String requestedHandle, String displayName) {
+        if (requestedHandle != null && !requestedHandle.isBlank()) {
+            return requireAvailableHandle(Handles.normalize(requestedHandle));
+        }
+
+        String base = Handles.suggestFrom(displayName);
+        String candidate = base;
+        for (int n = 2; userRepository.existsByHandle(candidate); n++) {
+            String suffix = String.valueOf(n);
+            candidate = base.substring(0, Math.min(base.length(), 30 - suffix.length())) + suffix;
+        }
+        return candidate;
+    }
+
+    /** Controlla formato, parole riservate e unicità; restituisce l'handle normalizzato. */
+    private String requireAvailableHandle(String handle) {
+        if (!Handles.isValid(handle)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, Handles.RULES_MESSAGE);
+        }
+        if (Handles.isReserved(handle) || userRepository.existsByHandle(handle)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Handle già in uso, scegline un altro");
+        }
+        return handle;
     }
 
     private User findUser(String email) {

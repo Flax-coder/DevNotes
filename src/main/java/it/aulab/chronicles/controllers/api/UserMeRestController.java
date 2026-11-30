@@ -54,6 +54,7 @@ public class UserMeRestController {
 
         res.put("id", u.getId());
         res.put("username", u.getUsername());
+        res.put("handle", u.getHandle());
         res.put("email", u.getEmail());
         res.put("roles", roles);
         res.put("bio", u.getBio());

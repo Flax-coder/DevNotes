@@ -10,6 +10,10 @@ public class UpdateMeRequest {
     @Size(max = 100)
     public String username;
 
+    /** Handle pubblico (facoltativo: null = non modificarlo). Le regole complete sono in Handles. */
+    @Size(max = 30)
+    public String handle;
+
     @NotBlank
     @Email
     @Size(max = 100)

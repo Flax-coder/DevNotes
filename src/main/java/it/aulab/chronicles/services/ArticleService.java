@@ -46,6 +46,7 @@ public class ArticleService {
         dto.setStatus(a.getStatus() != null ? a.getStatus().name() : null);
 
         dto.setAuthorName(a.getUser() != null ? a.getUser().getUsername() : null);
+        dto.setAuthorHandle(a.getUser() != null ? a.getUser().getHandle() : null);
         dto.setCategoryName(a.getCategory() != null ? a.getCategory().getName() : null);
         dto.setImages(
             a.getImages() == null ? List.of()
@@ -203,6 +204,15 @@ public class ArticleService {
         return user;
     }
 
+    /** Profilo pubblico: articoli pubblicati di un autore, dal più recente. */
+    public List<ArticleApiDto> readPublishedByAuthor(Long userId) {
+        return articleRepository
+                .findByUserIdAndStatusOrderByCreatedAtDescIdDesc(userId, ArticleStatus.PUBLISHED)
+                .stream()
+                .map(this::toApiDto)
+                .toList();
+    }
+
     /** Moderazione: articoli in un certo stato, dal più recente. */
     public List<ArticleApiDto> readByStatusApi(ArticleStatus status) {
         return articleRepository.findByStatusOrderByCreatedAtDescIdDesc(status)
@@ -238,6 +248,7 @@ public class ArticleService {
             dto.setAuthorName(
                 article.getUser() != null ? article.getUser().getUsername() : "Utente"
             );
+            dto.setAuthorHandle(article.getUser() != null ? article.getUser().getHandle() : null);
 
             dto.setCategoryName(
                 article.getCategory() != null ? article.getCategory().getName() : null

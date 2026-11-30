@@ -80,6 +80,7 @@ public class CommentService {
                 c.getBody(),
                 c.getCreatedAt(),
                 author != null ? author.getUsername() : null,
+                author != null ? author.getHandle() : null,
                 author != null ? author.getAvatarUrl() : null
         );
     }

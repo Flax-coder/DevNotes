@@ -11,5 +11,6 @@ public record CommentApiDto(
         String body,
         LocalDate createdAt,
         String authorName,
+        String authorHandle,
         String authorAvatarUrl
 ) {}

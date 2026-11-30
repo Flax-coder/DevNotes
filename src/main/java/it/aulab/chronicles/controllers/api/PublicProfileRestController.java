@@ -1,0 +1,30 @@
+package it.aulab.chronicles.controllers.api;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import it.aulab.chronicles.dtos.api.PublicProfileDto;
+import it.aulab.chronicles.services.PublicProfileService;
+
+/**
+ * Profili pubblici, leggibili anche senza login.
+ * "/api/users/me" (profilo privato) è un'altra rotta: Spring preferisce sempre
+ * il percorso letterale "me" al segnaposto {handle}, e "me" è comunque un handle riservato.
+ */
+@RestController
+@RequestMapping("/api/users")
+public class PublicProfileRestController {
+
+    private final PublicProfileService publicProfileService;
+
+    public PublicProfileRestController(PublicProfileService publicProfileService) {
+        this.publicProfileService = publicProfileService;
+    }
+
+    @GetMapping("/{handle}")
+    public PublicProfileDto profile(@PathVariable String handle) {
+        return publicProfileService.getByHandle(handle);
+    }
+}

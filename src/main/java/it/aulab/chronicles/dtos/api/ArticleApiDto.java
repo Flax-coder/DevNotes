@@ -20,6 +20,8 @@ public class ArticleApiDto {
     private String status;
 
     private String authorName;
+    /** Handle dell'autore, per il link al profilo pubblico (/u/{handle}). */
+    private String authorHandle;
     private String categoryName;
     private String imageUrl;
     private List<ImageApiDto> images;
