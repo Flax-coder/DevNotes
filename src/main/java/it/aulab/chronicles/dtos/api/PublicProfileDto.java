@@ -19,5 +19,9 @@ public record PublicProfileDto(
         LocalDate joinedAt,
         long articlesCount,
         long likesReceivedCount,
+        long followersCount,
+        long followingCount,
+        /** Lo segui già? null per i visitatori e quando guardi il tuo profilo. */
+        Boolean followedByMe,
         List<ArticleApiDto> articles
 ) {}

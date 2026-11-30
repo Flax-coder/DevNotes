@@ -1,5 +1,7 @@
 package it.aulab.chronicles.controllers.api;
 
+import java.security.Principal;
+
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -24,7 +26,7 @@ public class PublicProfileRestController {
     }
 
     @GetMapping("/{handle}")
-    public PublicProfileDto profile(@PathVariable String handle) {
-        return publicProfileService.getByHandle(handle);
+    public PublicProfileDto profile(@PathVariable String handle, Principal principal) {
+        return publicProfileService.getByHandle(handle, principal);
     }
 }

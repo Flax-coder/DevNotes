@@ -5,12 +5,12 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import it.aulab.chronicles.dtos.api.ArticleApiDto;
+import it.aulab.chronicles.dtos.api.PageDto;
 import it.aulab.chronicles.models.Article;
 import it.aulab.chronicles.models.User;
 import it.aulab.chronicles.repositories.UserRepository;
@@ -43,12 +43,14 @@ public class ArticleRestController {
         return articleService.create(article, principal, file);
     }
 
+    /** Home: articoli pubblicati, paginati (?page=0&size=10). La ricerca è su /search. */
     @GetMapping
-    public List<ArticleApiDto> list(@RequestParam(name = "search", required = false) String search) {
-        if (search != null && !search.trim().isEmpty()) {
-            return articleService.searchApi(search);
-        }
-        return articleService.readAllApi();
+    public PageDto<ArticleApiDto> list(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            Principal principal
+    ) {
+        return articleService.readPublishedPage(page, size, principal);
     }
 
     @GetMapping("/mine")
@@ -81,15 +83,20 @@ public class ArticleRestController {
         return articleService.searchApi(q);
     }
 
+    /** Feed personale: i tuoi articoli e quelli di chi segui, paginati. */
     @GetMapping("/feed")
-    public ResponseEntity<List<ArticleApiDto>> getFeed(Principal principal) {
+    public PageDto<ArticleApiDto> getFeed(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            Principal principal
+    ) {
         User user = userRepository.findByEmail(principal.getName());
 
         if (user == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
 
-        return ResponseEntity.ok(articleService.getFeed(user));
+        return articleService.readFeedPage(user, page, size);
     }
 }
 

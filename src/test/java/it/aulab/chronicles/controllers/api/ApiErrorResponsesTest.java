@@ -96,6 +96,37 @@ class ApiErrorResponsesTest {
     }
 
     @Test
+    void seguireRichiedeIlLogin() throws Exception {
+        mvc.perform(post("/api/users/qualcuno/follow"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void followerDiUnUtenteInesistente404() throws Exception {
+        mvc.perform(get("/api/users/handle_che_non_esiste_davvero/followers"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void homePaginataConFormatoStabile() throws Exception {
+        mvc.perform(get("/api/articles").param("page", "0").param("size", "2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items").isArray())
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(2))
+                .andExpect(jsonPath("$.totalElements").isNumber())
+                .andExpect(jsonPath("$.hasNext").isBoolean());
+    }
+
+    @Test
+    void suggerimentiPubbliciNonSonoScambiatiPerUnHandle() throws Exception {
+        // "/api/users/suggestions" deve arrivare ai suggerimenti, non al profilo di un utente "suggestions"
+        mvc.perform(get("/api/users/suggestions"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray());
+    }
+
+    @Test
     void commentiPubbliciNonEspongonoEmail() throws Exception {
         mvc.perform(get("/api/articles/1/comments"))
                 .andExpect(status().isOk())

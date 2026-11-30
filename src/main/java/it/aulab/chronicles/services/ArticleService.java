@@ -1,9 +1,15 @@
 package it.aulab.chronicles.services;
 
 import java.security.Principal;
-import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,11 +18,14 @@ import org.springframework.web.server.ResponseStatusException;
 
 import it.aulab.chronicles.dtos.api.ArticleApiDto;
 import it.aulab.chronicles.dtos.api.ImageApiDto;
+import it.aulab.chronicles.dtos.api.PageDto;
 import it.aulab.chronicles.models.Article;
 import it.aulab.chronicles.models.ArticleStatus;
 import it.aulab.chronicles.models.Image;
 import it.aulab.chronicles.models.User;
 import it.aulab.chronicles.repositories.ArticleRepository;
+import it.aulab.chronicles.repositories.CommentRepository;
+import it.aulab.chronicles.repositories.PostLikeRepository;
 import it.aulab.chronicles.repositories.UserRepository;
 import it.aulab.chronicles.utils.SecurityUtils;
 
@@ -26,13 +35,19 @@ public class ArticleService {
     private final UserRepository userRepository;
     private final ArticleRepository articleRepository;
     private final ImageService imageService;
+    private final PostLikeRepository postLikeRepository;
+    private final CommentRepository commentRepository;
 
     public ArticleService(UserRepository userRepository,
                           ArticleRepository articleRepository,
-                          ImageService imageService) {
+                          ImageService imageService,
+                          PostLikeRepository postLikeRepository,
+                          CommentRepository commentRepository) {
         this.userRepository = userRepository;
         this.articleRepository = articleRepository;
         this.imageService = imageService;
+        this.postLikeRepository = postLikeRepository;
+        this.commentRepository = commentRepository;
     }
 
     private ArticleApiDto toApiDto(Article a) {
@@ -230,44 +245,61 @@ public class ArticleService {
         return toApiDto(articleRepository.save(article));
     }
 
-    public List<ArticleApiDto> getFeed(User currentUser) {
-        List<Article> articles = articleRepository.findAllForFeed();
+    /** Massimo numero di articoli per pagina, qualunque cosa chieda il client. */
+    public static final int MAX_PAGE_SIZE = 50;
 
-        List<ArticleApiDto> out = new ArrayList<>();
+    /** Home: articoli pubblicati di tutti, una pagina alla volta (con like e commenti). */
+    public PageDto<ArticleApiDto> readPublishedPage(int page, int size, Principal principal) {
+        Page<Article> result = articleRepository
+                .findByStatusOrderByCreatedAtDescIdDesc(ArticleStatus.PUBLISHED, pageRequest(page, size));
+        return PageDto.of(result, withCounts(result.getContent(), currentUserIdOrNull(principal)));
+    }
 
-        for (Article article : articles) {
-            ArticleApiDto dto = new ArticleApiDto();
+    /** Feed: articoli dell'utente e di chi segue, una pagina alla volta (con like e commenti). */
+    public PageDto<ArticleApiDto> readFeedPage(User user, int page, int size) {
+        Page<Article> result = articleRepository.findFeed(user.getId(), pageRequest(page, size));
+        return PageDto.of(result, withCounts(result.getContent(), user.getId()));
+    }
 
-            dto.setId(article.getId());
-            dto.setTitle(article.getTitle());
-            dto.setSubtitle(article.getSubtitle());
-            dto.setBody(article.getBody());
-            dto.setPublishDate(article.getPublishDate());
-            dto.setStatus(article.getStatus().name());
+    private static Pageable pageRequest(int page, int size) {
+        return PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), MAX_PAGE_SIZE));
+    }
 
-            dto.setAuthorName(
-                article.getUser() != null ? article.getUser().getUsername() : "Utente"
-            );
-            dto.setAuthorHandle(article.getUser() != null ? article.getUser().getHandle() : null);
+    private Long currentUserIdOrNull(Principal principal) {
+        if (principal == null) return null;
+        User u = userRepository.findByEmail(principal.getName());
+        return u != null ? u.getId() : null;
+    }
 
-            dto.setCategoryName(
-                article.getCategory() != null ? article.getCategory().getName() : null
-            );
+    /**
+     * Aggiunge like, commenti e "ti piace?" a una pagina di articoli con 3 query in tutto,
+     * qualunque sia il numero di articoli (prima: una lista di like e una di commenti PER articolo).
+     */
+    private List<ArticleApiDto> withCounts(List<Article> articles, Long currentUserId) {
+        if (articles.isEmpty()) return List.of();
 
-            dto.setLikesCount(article.getLikes() != null ? article.getLikes().size() : 0);
-            dto.setCommentsCount(article.getComments() != null ? article.getComments().size() : 0);
+        List<Long> ids = articles.stream().map(Article::getId).toList();
+        Map<Long, Long> likes = toCountMap(postLikeRepository.countByArticleIds(ids));
+        Map<Long, Long> comments = toCountMap(commentRepository.countByArticleIds(ids));
+        Set<Long> likedByMe = currentUserId == null
+                ? Set.of()
+                : new HashSet<>(postLikeRepository.findLikedArticleIds(currentUserId, ids));
 
-            boolean liked = article.getLikes() != null && article.getLikes().stream()
-                .anyMatch(like ->
-                    like.getUser() != null &&
-                    like.getUser().getId().equals(currentUser.getId())
-                );
+        return articles.stream().map(a -> {
+            ArticleApiDto dto = toApiDto(a);
+            dto.setLikesCount(likes.getOrDefault(a.getId(), 0L).intValue());
+            dto.setCommentsCount(comments.getOrDefault(a.getId(), 0L).intValue());
+            dto.setLikedByCurrentUser(likedByMe.contains(a.getId()));
+            return dto;
+        }).toList();
+    }
 
-            dto.setLikedByCurrentUser(liked);
-
-            out.add(dto);
+    /** Righe [articleId, count] delle query aggregate -> mappa articleId -> count. */
+    private static Map<Long, Long> toCountMap(List<Object[]> rows) {
+        Map<Long, Long> map = new HashMap<>();
+        for (Object[] row : rows) {
+            map.put((Long) row[0], (Long) row[1]);
         }
-
-        return out;
+        return map;
     }
 }

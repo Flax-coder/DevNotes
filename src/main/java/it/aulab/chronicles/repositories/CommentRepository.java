@@ -1,5 +1,6 @@
 package it.aulab.chronicles.repositories;
 
+import java.util.Collection;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -15,6 +16,10 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
     List<Comment> findByArticleIdOrderByCreatedAtDescIdDesc(Long articleId);
 
     long countByArticleUserId(Long userId);
+
+    /** Commenti per articolo, per una pagina di articoli in una sola query: righe [articleId, count]. */
+    @Query("select c.article.id, count(c) from Comment c where c.article.id in :articleIds group by c.article.id")
+    List<Object[]> countByArticleIds(@Param("articleIds") Collection<Long> articleIds);
 
     /** Cancellazione account: commenti scritti dall'utente + commenti sui suoi articoli. */
     @Modifying

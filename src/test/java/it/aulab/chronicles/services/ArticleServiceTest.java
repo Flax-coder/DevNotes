@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -18,12 +19,16 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 
 import it.aulab.chronicles.models.Article;
 import it.aulab.chronicles.models.ArticleStatus;
 import it.aulab.chronicles.models.User;
 import it.aulab.chronicles.repositories.ArticleRepository;
+import it.aulab.chronicles.repositories.CommentRepository;
+import it.aulab.chronicles.repositories.PostLikeRepository;
 import it.aulab.chronicles.repositories.UserRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -32,6 +37,8 @@ class ArticleServiceTest {
     @Mock UserRepository userRepository;
     @Mock ArticleRepository articleRepository;
     @Mock ImageService imageService;
+    @Mock PostLikeRepository postLikeRepository;
+    @Mock CommentRepository commentRepository;
 
     private ArticleService service;
     private User autore;
@@ -40,12 +47,14 @@ class ArticleServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new ArticleService(userRepository, articleRepository, imageService);
+        service = new ArticleService(userRepository, articleRepository, imageService,
+                postLikeRepository, commentRepository);
 
         autore = new User();
         autore.setId(1L);
         autore.setEmail("autore@devnotes.it");
-        when(userRepository.findByEmail("autore@devnotes.it")).thenReturn(autore);
+        // lenient: i test del feed ricevono già l'utente e non lo cercano per email
+        lenient().when(userRepository.findByEmail("autore@devnotes.it")).thenReturn(autore);
     }
 
     @Test
@@ -70,6 +79,46 @@ class ArticleServiceTest {
         assertSame(autore, saved.getValue().getUser());
         assertEquals(ArticleStatus.PUBLISHED, saved.getValue().getStatus());
         assertNull(saved.getValue().getPublishDate(), "la data la imposta @PrePersist al salvataggio");
+    }
+
+    @Test
+    void feedAggiungeConteggiEStatoLikeDaQueryAggregate() {
+        Article a1 = new Article();
+        a1.setId(10L);
+        a1.setStatus(ArticleStatus.PUBLISHED);
+        Article a2 = new Article();
+        a2.setId(11L);
+        a2.setStatus(ArticleStatus.PUBLISHED);
+
+        when(articleRepository.findFeed(any(), any()))
+                .thenReturn(new PageImpl<>(List.of(a1, a2), PageRequest.of(0, 10), 2));
+        when(postLikeRepository.countByArticleIds(List.of(10L, 11L)))
+                .thenReturn(List.<Object[]>of(new Object[] { 10L, 3L }));
+        when(commentRepository.countByArticleIds(List.of(10L, 11L)))
+                .thenReturn(List.<Object[]>of(new Object[] { 11L, 2L }));
+        when(postLikeRepository.findLikedArticleIds(1L, List.of(10L, 11L))).thenReturn(List.of(10L));
+
+        var page = service.readFeedPage(autore, 0, 10);
+
+        assertEquals(2, page.items().size());
+        assertEquals(3, page.items().get(0).getLikesCount());
+        assertEquals(0, page.items().get(0).getCommentsCount());
+        assertEquals(true, page.items().get(0).isLikedByCurrentUser());
+        assertEquals(0, page.items().get(1).getLikesCount());
+        assertEquals(2, page.items().get(1).getCommentsCount());
+        assertEquals(false, page.items().get(1).isLikedByCurrentUser());
+        assertEquals(false, page.hasNext());
+    }
+
+    @Test
+    void dimensioneDellaPaginaLimitataLatoServer() {
+        when(articleRepository.findFeed(any(), any())).thenAnswer(inv ->
+                new PageImpl<Article>(List.of(), inv.getArgument(1), 0));
+
+        var page = service.readFeedPage(autore, -3, 10_000);
+
+        assertEquals(0, page.page());
+        assertEquals(ArticleService.MAX_PAGE_SIZE, page.size());
     }
 
     @Test

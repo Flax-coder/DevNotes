@@ -1,5 +1,7 @@
 package it.aulab.chronicles.repositories;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -18,6 +20,14 @@ public interface PostLikeRepository extends JpaRepository<PostLike, Long> {
     long countByArticleId(Long articleId);
 
     boolean existsByUserEmailIgnoreCaseAndArticleId(String email, Long articleId);
+
+    /** Like per articolo, per una pagina di articoli in una sola query: righe [articleId, count]. */
+    @Query("select l.article.id, count(l) from PostLike l where l.article.id in :articleIds group by l.article.id")
+    List<Object[]> countByArticleIds(@Param("articleIds") Collection<Long> articleIds);
+
+    /** Tra questi articoli, quelli a cui l'utente ha messo like. */
+    @Query("select l.article.id from PostLike l where l.user.id = :userId and l.article.id in :articleIds")
+    List<Long> findLikedArticleIds(@Param("userId") Long userId, @Param("articleIds") Collection<Long> articleIds);
 
     /** Cancellazione account: like messi dall'utente + like ricevuti dai suoi articoli. */
     @Modifying

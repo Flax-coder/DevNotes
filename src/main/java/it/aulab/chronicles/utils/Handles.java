@@ -21,7 +21,8 @@ public final class Handles {
     /** Parole che coincidono con pagine/rotte del sito o che potrebbero ingannare. */
     private static final Set<String> RESERVED = Set.of(
             "admin", "api", "me", "moderation", "login", "register", "profile",
-            "feed", "search", "settings", "u", "user", "users", "devnotes", "support");
+            "feed", "search", "settings", "u", "user", "users", "devnotes", "support",
+            "suggestions");
 
     private Handles() {}
 

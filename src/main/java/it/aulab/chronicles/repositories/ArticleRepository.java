@@ -4,6 +4,8 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.ListCrudRepository;
@@ -88,12 +90,49 @@ public interface ArticleRepository extends ListCrudRepository<Article, Long> {
   """)
   Optional<ArticleAdminRow> findAdminRowById(@Param("id") Long id);
 
-  @Query("""
+  /** Home: una pagina di articoli in un certo stato, dal più recente. */
+  Page<Article> findByStatusOrderByCreatedAtDescIdDesc(ArticleStatus status, Pageable pageable);
+
+  /** Feed: articoli pubblicati dall'utente stesso e da chi segue, dal più recente. */
+  @Query(value = """
       SELECT a FROM Article a
       WHERE a.status = it.aulab.chronicles.models.ArticleStatus.PUBLISHED
+        AND (a.user.id = :userId
+             OR a.user.id IN (SELECT f.followedId FROM Follow f WHERE f.followerId = :userId))
       ORDER BY a.createdAt DESC, a.id DESC
-  """)
-  List<Article> findAllForFeed();
+      """,
+      countQuery = """
+      SELECT count(a) FROM Article a
+      WHERE a.status = it.aulab.chronicles.models.ArticleStatus.PUBLISHED
+        AND (a.user.id = :userId
+             OR a.user.id IN (SELECT f.followedId FROM Follow f WHERE f.followerId = :userId))
+      """)
+  Page<Article> findFeed(@Param("userId") Long userId, Pageable pageable);
+
+  /** Riga dei suggerimenti "Persone da seguire". */
+  interface AuthorActivity {
+    String getHandle();
+    String getDisplayName();
+    String getAvatarUrl();
+    String getRoleTitle();
+    Long getArticlesCount();
+  }
+
+  /**
+   * Autori con più articoli pubblicati, escludendo un utente e chi quell'utente segue già.
+   * Per i visitatori si passa un id inesistente (es. -1): non esclude nessuno.
+   */
+  @Query("""
+      SELECT u.handle AS handle, u.username AS displayName, u.avatarUrl AS avatarUrl,
+             u.roleTitle AS roleTitle, count(a) AS articlesCount
+      FROM Article a JOIN a.user u
+      WHERE a.status = it.aulab.chronicles.models.ArticleStatus.PUBLISHED
+        AND u.id <> :excludeUserId
+        AND u.id NOT IN (SELECT f.followedId FROM Follow f WHERE f.followerId = :excludeUserId)
+      GROUP BY u.id, u.handle, u.username, u.avatarUrl, u.roleTitle
+      ORDER BY count(a) DESC, max(a.createdAt) DESC
+      """)
+  List<AuthorActivity> findMostActiveAuthors(@Param("excludeUserId") Long excludeUserId, Pageable pageable);
 
   /** Cancellazione account: elimina tutti gli articoli dell'utente (immagini, like e commenti vanno tolti prima). */
   @Modifying
