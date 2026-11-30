@@ -86,8 +86,9 @@ export class AdminUsersComponent implements OnInit {
         user.ok = 'Ruoli salvati.';
         user.saving = false;
       },
-      error: () => {
-        user.error = 'Errore nel salvataggio ruoli.';
+      error: (err) => {
+        // Es. "Impossibile: questo è l'ultimo ADMIN."
+        user.error = err?.error?.message || 'Errore nel salvataggio ruoli.';
         user.saving = false;
       },
     });
@@ -106,8 +107,9 @@ export class AdminUsersComponent implements OnInit {
       next: () => {
         this.users = this.users.filter(u => u.id !== user.id);
       },
-      error: () => {
-        user.error = 'Errore nell’eliminazione utente.';
+      error: (err) => {
+        // Es. "Non puoi eliminare il tuo utente."
+        user.error = err?.error?.message || 'Errore nell’eliminazione utente.';
         user.deleting = false;
       },
     });

@@ -11,8 +11,12 @@ export const roleGuard =
     const router = inject(Router);
 
     if (!auth.isLoggedIn()) {
-      router.navigateByUrl('/login');
-      return false;
+      // Sessione scaduta: chiudila e spiega all'utente perché deve rifare il login.
+      if (auth.isSessionExpired()) {
+        auth.logout();
+        return router.createUrlTree(['/login'], { queryParams: { expired: 1 } });
+      }
+      return router.createUrlTree(['/login']);
     }
 
     const rolesFromData = (route.data?.['roles'] as Role[] | undefined) ?? [];
