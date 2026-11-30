@@ -141,8 +141,11 @@
       </a>
 
       <ul class="dropdown-menu dropdown-menu-end">
+        <li *ngIf="auth.getHandle() as myHandle">
+          <a class="dropdown-item" [routerLink]="['/u', myHandle]">Il mio profilo pubblico</a>
+        </li>
         <li>
-          <a class="dropdown-item" routerLink="/profile">Info profilo</a>
+          <a class="dropdown-item" routerLink="/profile">Impostazioni profilo</a>
         </li>
         <li><hr class="dropdown-divider" /></li>
         <li>

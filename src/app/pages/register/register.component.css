@@ -232,3 +232,27 @@ button.ghost:active {
     align-items: flex-start;
   }
 }
+/* Handle pubblico: prefisso "@" dentro il campo */
+.handle-input {
+  position: relative;
+}
+
+.handle-prefix {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.handle-input input {
+  padding-left: 28px;
+}
+
+.hint {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}

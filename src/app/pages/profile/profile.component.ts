@@ -1,13 +1,15 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { ProfileService } from '../../services/profile.service';
+import { HANDLE_PATTERN, HANDLE_RULES } from '../../utils/handle';
 import { AuthService } from '../../auth/auth.service';
 
 type MeDto = {
   username: string;
+  handle?: string;
   email: string;
   bio?: string;
   avatarUrl?: string;
@@ -23,7 +25,7 @@ type MeDto = {
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterLink],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.css'
 })
@@ -41,6 +43,8 @@ export class ProfileComponent implements OnInit {
   /** Email con cui è stato caricato il profilo: serve per capire se l'utente la sta cambiando. */
   private originalEmail = '';
 
+  readonly handleRules = HANDLE_RULES;
+
   /** Conferma eliminazione account (al posto del confirm() del browser). */
   confirmingDelete = false;
   deletePassword = '';
@@ -51,11 +55,12 @@ export class ProfileComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private profile: ProfileService,
-    private auth: AuthService,
+    public auth: AuthService,
     private router: Router
   ) {
     this.form = this.fb.group({
       username: ['', [Validators.required, Validators.maxLength(100)]],
+      handle: ['', [Validators.required, Validators.pattern(HANDLE_PATTERN)]],
       email: ['', [Validators.required, Validators.email, Validators.maxLength(100)]],
       password: ['', [Validators.minLength(8)]],
       currentPassword: [''],
@@ -82,6 +87,7 @@ export class ProfileComponent implements OnInit {
       next: (me: MeDto) => {
         this.form.patchValue({
           username: me.username ?? '',
+          handle: me.handle ?? '',
           email: me.email ?? '',
           password: '',
           currentPassword: '',
@@ -118,6 +124,7 @@ export class ProfileComponent implements OnInit {
 
     const raw = this.form.getRawValue() as {
       username: string;
+      handle: string;
       email: string;
       password?: string;
       currentPassword?: string;
@@ -142,6 +149,7 @@ export class ProfileComponent implements OnInit {
 
     const payload: any = {
       username: raw.username?.trim(),
+      handle: raw.handle?.trim().toLowerCase(),
       email: raw.email?.trim(),
       bio: raw.bio?.trim(),
       avatarUrl: raw.avatarUrl?.trim(),
@@ -166,6 +174,8 @@ export class ProfileComponent implements OnInit {
 
         this.success = 'Profilo aggiornato ✅';
         this.form.patchValue({ password: '', currentPassword: '' });
+        // Nome e handle aggiornati anche nel menu utente (link al profilo pubblico).
+        this.auth.updateIdentity(payload.username, payload.handle);
       },
       error: (err) => {
         this.saving = false;

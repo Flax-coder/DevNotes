@@ -23,7 +23,10 @@
       <h3>{{ a.title }}</h3>
 
       <div class="meta">
-        <span *ngIf="a.authorName">👤 {{ a.authorName }}</span>
+        <ng-container *ngIf="a.authorName">
+          <a *ngIf="a.authorHandle; else authorText" class="author-link" [routerLink]="['/u', a.authorHandle]">👤 {{ a.authorName }}</a>
+          <ng-template #authorText><span>👤 {{ a.authorName }}</span></ng-template>
+        </ng-container>
         <span *ngIf="a.categoryName">🏷️ {{ a.categoryName }}</span>
       </div>
 

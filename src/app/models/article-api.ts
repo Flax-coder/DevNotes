@@ -12,6 +12,8 @@ export type ArticleApiDto = {
   status?: 'PUBLISHED' | 'HIDDEN' | null;
 
   authorName?: string | null;
+  /** Handle dell'autore per il link al profilo (/u/{handle}). */
+  authorHandle?: string | null;
   categoryName?: string | null;
 
   imageUrl?: string | null;

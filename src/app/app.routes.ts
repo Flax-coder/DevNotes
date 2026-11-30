@@ -47,6 +47,13 @@ export const routes: Routes = [
   { path: 'review', redirectTo: 'moderation', pathMatch: 'full' },
 
   { path: 'articles/:id', component: ArticleDetailComponent },
+
+  // Profilo pubblico (es. /u/flavio_trettenero), visibile anche senza login.
+  {
+    path: 'u/:handle',
+    loadComponent: () =>
+      import('./pages/public-profile/public-profile.component').then(m => m.PublicProfileComponent),
+  },
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
   {

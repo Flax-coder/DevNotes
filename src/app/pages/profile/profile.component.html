@@ -22,6 +22,9 @@
 
         <div>
           <h2>{{ form.value.username || 'Utente' }}</h2>
+          <p class="profile-handle" *ngIf="auth.getHandle() as myHandle">
+            <a [routerLink]="['/u', myHandle]">&#64;{{ myHandle }} · vedi profilo pubblico</a>
+          </p>
           <p class="profile-role">
             {{ form.value.roleTitle || 'Fullstack Developer' }}
           </p>
@@ -60,6 +63,20 @@
       <div class="mb-3">
         <label class="form-label">Nome</label>
         <input class="form-control" formControlName="username" />
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="profileHandle">Handle pubblico</label>
+        <div class="input-group">
+          <span class="input-group-text">&#64;</span>
+          <input id="profileHandle" class="form-control" formControlName="handle" autocomplete="username" />
+        </div>
+        <div class="form-text">
+          {{ handleRules }} Se lo cambi, i vecchi link al tuo profilo smettono di funzionare.
+        </div>
+        <div class="text-danger small" *ngIf="form.controls['handle'].touched && form.controls['handle'].invalid">
+          Formato non valido.
+        </div>
       </div>
 
       <div class="mb-3">

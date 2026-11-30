@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { Component, OnInit } from '@angular/core';
 import { ArticleApiDto } from '../../models/article-api';
 import { ArticlesService } from '../../services/articles.service';
@@ -6,7 +7,7 @@ import { ArticlesService } from '../../services/articles.service';
 @Component({
   selector: 'app-feed',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './feed.component.html',
   styleUrls: ['./feed.component.css'],
 })

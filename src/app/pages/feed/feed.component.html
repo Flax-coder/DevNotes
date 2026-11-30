@@ -7,7 +7,10 @@
   <div *ngFor="let article of articles" class="feed-card">
 
     <div class="card-header">
-      <strong>{{ article.authorName }}</strong>
+      <a *ngIf="article.authorHandle; else feedAuthorText" class="author-link" [routerLink]="['/u', article.authorHandle]">
+        <strong>{{ article.authorName }}</strong>
+      </a>
+      <ng-template #feedAuthorText><strong>{{ article.authorName }}</strong></ng-template>
       <span>{{ article.publishDate | date:'dd/MM/yyyy' }}</span>
     </div>
 

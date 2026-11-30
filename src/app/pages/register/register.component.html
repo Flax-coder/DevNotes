@@ -6,17 +6,36 @@
     <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
 
       <div class="field">
-        <label for="username">Username</label>
+        <label for="username">Nome</label>
         <input
           id="username"
           type="text"
           formControlName="username"
-          autocomplete="username"
+          autocomplete="name"
           placeholder="Mario Rossi"
           [class.invalid]="isInvalid('username')"
         />
-        <small class="error" *ngIf="showError('username','required')">Username obbligatorio</small>
+        <small class="error" *ngIf="showError('username','required')">Nome obbligatorio</small>
         <small class="error" *ngIf="showError('username','minlength')">Minimo 3 caratteri</small>
+      </div>
+
+      <div class="field">
+        <label for="handle">Handle pubblico</label>
+        <div class="handle-input">
+          <span class="handle-prefix" aria-hidden="true">&#64;</span>
+          <input
+            id="handle"
+            type="text"
+            formControlName="handle"
+            autocomplete="username"
+            placeholder="mario_rossi"
+            (input)="onHandleTyped()"
+            [class.invalid]="isInvalid('handle')"
+          />
+        </div>
+        <small class="hint">Il tuo profilo sarà su /u/{{ form.controls.handle.value || 'handle' }}. {{ handleRules }}</small>
+        <small class="error" *ngIf="showError('handle','required')">Handle obbligatorio</small>
+        <small class="error" *ngIf="showError('handle','pattern')">Formato non valido</small>
       </div>
 
       <div class="field">

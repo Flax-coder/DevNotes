@@ -127,3 +127,15 @@ body.dark-theme .card img{
   .subtitle{ min-height: 0; }
 }
 
+
+/* Link all'autore dentro i metadati: non deve ereditare lo stile di "Leggi" */
+.card-body .meta .author-link {
+  margin-top: 0;
+  align-self: auto;
+  color: inherit;
+  font-weight: inherit;
+}
+
+.card-body .meta .author-link:hover {
+  color: var(--primary);
+}

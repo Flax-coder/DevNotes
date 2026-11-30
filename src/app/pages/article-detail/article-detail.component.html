@@ -7,7 +7,10 @@
   <h1 class="title">{{ article.title }}</h1>
 
   <div class="meta">
-    <span *ngIf="article.authorName">👤 {{ article.authorName }}</span>
+    <ng-container *ngIf="article.authorName">
+      <a *ngIf="article.authorHandle; else authorText" class="author-link" [routerLink]="['/u', article.authorHandle]">👤 {{ article.authorName }}</a>
+      <ng-template #authorText><span>👤 {{ article.authorName }}</span></ng-template>
+    </ng-container>
     <span *ngIf="article.categoryName">🏷️ {{ article.categoryName }}</span>
     <span *ngIf="article.publishDate">🗓️ {{ article.publishDate }}</span>
   </div>
@@ -151,7 +154,10 @@
         *ngFor="let comment of comments; trackBy: trackCommentById"
       >
         <div class="comment-header">
-          <strong>{{ comment.authorName || 'Utente' }}</strong>
+          <a *ngIf="comment.authorHandle; else commentAuthorText" class="author-link" [routerLink]="['/u', comment.authorHandle]">
+            <strong>{{ comment.authorName || 'Utente' }}</strong>
+          </a>
+          <ng-template #commentAuthorText><strong>{{ comment.authorName || 'Utente' }}</strong></ng-template>
           <span *ngIf="comment.createdAt">{{ comment.createdAt }}</span>
         </div>
 

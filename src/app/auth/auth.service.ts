@@ -9,6 +9,8 @@ type AuthState = {
   roles: string[];
   email?: string;
   fullname?: string;
+  /** Handle pubblico dell'utente loggato (link a /u/{handle}). */
+  handle?: string;
   id?: number;
   /** Scadenza del token in millisecondi (dal campo "exp" del JWT). */
   expiresAt?: number;
@@ -43,7 +45,8 @@ export class AuthService {
     constructor(private http: HttpClient) {}
 
 
-  register(payload: { username: string; email: string; password: string }) {
+  /** handle facoltativo: se manca il server lo genera dal nome. */
+  register(payload: { username: string; handle?: string; email: string; password: string }) {
     return this.http.post(`${environment.apiBaseUrl}/api/auth/register`, payload);
   }
 
@@ -57,6 +60,7 @@ export class AuthService {
             roles: res.roles ?? [],
             email: res.email ?? '',
             fullname: res.fullname ?? '',
+            handle: res.handle || undefined,
             id: res.id ?? 0,
             expiresAt: readTokenExpiry(res.token),
           };
@@ -126,6 +130,7 @@ export class AuthService {
         roles: Array.isArray(parsed.roles) ? parsed.roles : [],
         email: parsed.email ?? undefined,
         fullname: parsed.fullname ?? undefined,
+        handle: parsed.handle ?? undefined,
         id: parsed.id ?? undefined,
         expiresAt: readTokenExpiry(token),
       };
@@ -136,6 +141,17 @@ export class AuthService {
 
   getFullname(): string | undefined {
     return this.state$.value.fullname;
+  }
+
+  getHandle(): string | undefined {
+    return this.state$.value.handle;
+  }
+
+  /** Dopo una modifica dal profilo: aggiorna nome e handle mostrati senza rifare il login. */
+  updateIdentity(fullname: string, handle: string): void {
+    const next: AuthState = { ...this.state$.value, fullname, handle };
+    this.state$.next(next);
+    sessionStorage.setItem(LS_KEY, JSON.stringify(next));
   }
 
   getDisplayName(): string {
