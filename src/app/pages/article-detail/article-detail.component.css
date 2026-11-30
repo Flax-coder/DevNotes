@@ -179,6 +179,23 @@ body.dark-theme .thumb{
   cursor: not-allowed;
 }
 
+/* Like non ancora messo: pulsante "vuoto"; messo (.active): pieno */
+.like-btn:not(.active) {
+  background: transparent;
+  color: var(--primary);
+}
+
+.like-btn:not(.active):hover:not(:disabled) {
+  color: #fff;
+}
+
+/* Variante link ("Accedi per mettere like") */
+a.like-btn {
+  display: inline-block;
+  text-align: center;
+  text-decoration: none;
+}
+
 .action-count {
   color: var(--muted);
   font-weight: 700;

@@ -42,6 +42,9 @@ export class LoginComponent {
       if (p.get('registered') === '1') {
         this.success = 'Registrazione completata! Ora puoi effettuare il login.';
       }
+      if (p.get('emailChanged') === '1') {
+        this.success = 'Email aggiornata. Accedi con la nuova email.';
+      }
     });
   }
 

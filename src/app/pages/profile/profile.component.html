@@ -117,8 +117,22 @@
 
       <div class="mb-3">
         <label class="form-label">Nuova password</label>
-        <input type="password" class="form-control" formControlName="password" />
-        <div class="form-text">Lascia vuoto se non vuoi modificarla.</div>
+        <input type="password" class="form-control" formControlName="password" autocomplete="new-password" />
+        <div class="form-text">Lascia vuoto se non vuoi modificarla. Minimo 8 caratteri.</div>
+      </div>
+
+      <!-- Compare solo quando si cambiano email o password -->
+      <div class="mb-3" *ngIf="changesCredentials()">
+        <label class="form-label">Password attuale</label>
+        <input
+          type="password"
+          class="form-control"
+          formControlName="currentPassword"
+          autocomplete="current-password"
+        />
+        <div class="form-text">
+          Necessaria per cambiare email o password. Se cambi email dovrai rifare il login.
+        </div>
       </div>
 
       <div class="d-flex gap-2">
@@ -127,14 +141,43 @@
         </button>
 
         <button
+          *ngIf="!confirmingDelete"
           type="button"
           class="btn btn-outline-danger ms-auto"
-          [disabled]="deleting"
-          (click)="deleteAccount()"
+          (click)="startDelete()"
         >
-          {{ deleting ? 'Eliminazione...' : 'Elimina account' }}
+          Elimina account
         </button>
       </div>
     </form>
+
+    <!-- Conferma eliminazione: chiede la password invece del confirm() del browser -->
+    <section *ngIf="confirmingDelete" class="card p-3 mt-3 border-danger">
+      <h2 class="settings-title text-danger">Elimina account</h2>
+      <p>
+        Verranno eliminati definitivamente il tuo account, i tuoi articoli, i commenti e i like.
+        L'operazione non è reversibile.
+      </p>
+
+      <label class="form-label" for="deletePassword">Password attuale</label>
+      <input
+        id="deletePassword"
+        type="password"
+        class="form-control mb-2"
+        [(ngModel)]="deletePassword"
+        autocomplete="current-password"
+      />
+
+      <div *ngIf="deleteError" class="alert alert-danger py-2">{{ deleteError }}</div>
+
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-danger" [disabled]="deleting" (click)="deleteAccount()">
+          {{ deleting ? 'Eliminazione...' : 'Elimina definitivamente' }}
+        </button>
+        <button type="button" class="btn btn-outline-secondary" [disabled]="deleting" (click)="cancelDelete()">
+          Annulla
+        </button>
+      </div>
+    </section>
   </ng-container>
 </div>

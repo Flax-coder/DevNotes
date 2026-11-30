@@ -11,6 +11,7 @@ import { ArticleApiDto } from '../../models/article-api';
 import { ImageApiDto } from '../../models/image-api';
 import { CommentApiDto } from '../../models/comment-api';
 import { FormsModule } from '@angular/forms';
+import { AuthService } from '../../auth/auth.service';
 
 @Component({
   selector: 'app-article-detail',
@@ -41,7 +42,8 @@ export class ArticleDetailComponent {
     private articlesService: ArticlesService,
     private commentsService: CommentsService,
     private postLikesService: PostLikesService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    public auth: AuthService
   ) {}
 
   ngOnInit() {
@@ -88,18 +90,19 @@ export class ArticleDetailComponent {
   }
 
   loadLikes(articleId: number) {
-    this.postLikesService.getCount(articleId).subscribe({
-      next: (count) => {
-        this.likesCount = count ?? 0;
+    this.postLikesService.getState(articleId).subscribe({
+      next: (state) => {
+        this.likesCount = state.likesCount;
+        this.liked = state.liked;
       },
       error: (err) => {
-        console.error('LIKES COUNT ERROR:', err);
+        console.error('LIKES ERROR:', err);
       },
     });
   }
 
   toggleLike() {
-    if (!this.article || this.liking) return;
+    if (!this.article || this.liking || !this.auth.isLoggedIn()) return;
 
     this.liking = true;
 
@@ -150,7 +153,8 @@ export class ArticleDetailComponent {
       },
       error: (err) => {
         console.error('CREATE COMMENT ERROR:', err);
-        this.commentsError = 'Errore nel pubblicare il commento';
+        // Il backend spiega cosa non va (es. "Massimo 1000 caratteri").
+        this.commentsError = err?.error?.message || 'Errore nel pubblicare il commento';
         this.submittingComment = false;
       },
     });

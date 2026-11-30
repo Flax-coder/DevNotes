@@ -89,13 +89,20 @@
 
   <section class="article-actions">
     <button
+      *ngIf="auth.isLoggedIn(); else likeLogin"
       type="button"
       class="like-btn"
+      [class.active]="liked"
+      [attr.aria-pressed]="liked"
       [disabled]="liking"
       (click)="toggleLike()"
     >
       {{ liked ? '👍 Ti piace' : '👍 Like' }}
     </button>
+
+    <ng-template #likeLogin>
+      <a class="like-btn" routerLink="/login">👍 Accedi per mettere like</a>
+    </ng-template>
 
     <span class="action-count">{{ likesCount }} like</span>
     <span class="action-count">💬 {{ comments.length }} commenti</span>
@@ -104,11 +111,16 @@
   <section class="comments-section">
     <h2>Commenti</h2>
 
-    <div class="comment-form">
+    <p *ngIf="!auth.isLoggedIn()" class="comments-muted">
+      <a routerLink="/login">Accedi</a> o <a routerLink="/register">registrati</a> per commentare.
+    </p>
+
+    <div class="comment-form" *ngIf="auth.isLoggedIn()">
       <textarea
         [(ngModel)]="commentBody"
         placeholder="Scrivi un commento..."
         rows="3"
+        maxlength="1000"
       ></textarea>
 
       <button

@@ -13,8 +13,14 @@ export type MeDto = {
 export type UpdateMeRequest = {
   username: string;
   email: string;
+  /** Nuova password (facoltativa). */
   password?: string;
+  /** Password attuale: obbligatoria per cambiare email o password. */
+  currentPassword?: string;
 };
+
+/** Se reloginRequired è true (email cambiata) il token attuale non vale più. */
+export type UpdateMeResponse = { ok: boolean; reloginRequired: boolean };
 
 @Injectable({ providedIn: 'root' })
 export class ProfileService {
@@ -27,10 +33,10 @@ export class ProfileService {
   }
 
   update(payload: UpdateMeRequest) {
-    return this.http.put<{ ok: boolean }>(this.baseUrl, payload);
+    return this.http.put<UpdateMeResponse>(this.baseUrl, payload);
   }
 
-  deleteMe() {
-    return this.http.delete<void>(this.baseUrl);
+  deleteMe(currentPassword: string) {
+    return this.http.delete<void>(this.baseUrl, { body: { currentPassword } });
   }
 }
