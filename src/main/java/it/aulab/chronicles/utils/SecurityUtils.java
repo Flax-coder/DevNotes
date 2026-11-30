@@ -36,15 +36,15 @@ public final class SecurityUtils {
     }
 
     /**
-     * Un articolo approvato è visibile a tutti; uno in attesa o rifiutato
-     * solo al suo autore, ai revisori e agli admin.
+     * Un articolo pubblicato è visibile a tutti; uno nascosto da un moderatore
+     * solo al suo autore, ai moderatori e agli admin.
      */
     public static boolean canViewArticle(Article article, Principal principal) {
         if (article == null) return false;
-        if (Boolean.TRUE.equals(article.getIsAccepted())) return true;
+        if (article.isPublished()) return true;
 
         return isSameUser(article.getUser(), principal)
-                || hasAnyRole(principal, "ROLE_REVISOR", "ROLE_ADMIN");
+                || hasAnyRole(principal, "ROLE_MODERATOR", "ROLE_ADMIN");
     }
 
     /** Le immagini di un articolo le possono modificare solo il suo autore o un admin. */

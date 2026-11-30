@@ -31,7 +31,7 @@ public class CommentService {
 
         // Si commentano solo articoli pubblicati.
         Article article = articleRepository.findById(articleId)
-                .filter(a -> Boolean.TRUE.equals(a.getIsAccepted()))
+                .filter(Article::isPublished)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
         Comment comment = new Comment();

@@ -31,7 +31,7 @@ public class PostLikeService {
     public LikeStateDto toggleLike(Long articleId, User user) {
 
         Article article = articleRepository.findById(articleId)
-                .filter(a -> Boolean.TRUE.equals(a.getIsAccepted()))
+                .filter(Article::isPublished)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
         Optional<PostLike> existing = postLikeRepository

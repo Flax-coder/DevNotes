@@ -34,6 +34,8 @@ public class CareerRequestRestController {
         this.roleRepository = roleRepository;
     }
 
+    private static final String REQUESTABLE_ROLE = "ROLE_MODERATOR";
+
     public static record CreateCareerRequestDto(
             @NotBlank(message = "Scegli il ruolo da richiedere") String roleName,
             @NotBlank(message = "Scrivi una motivazione")
@@ -46,11 +48,18 @@ public class CareerRequestRestController {
         if (user == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
 
         String raw = dto.roleName().trim().toUpperCase();
-        if ("ADMIN".equals(raw) || "ROLE_ADMIN".equals(raw)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Non puoi richiedere il ruolo ADMIN");
+        String dbRoleName = raw.startsWith("ROLE_") ? raw : "ROLE_" + raw;
+
+        // Nel modello social pubblicano tutti: l'unico ruolo che si può chiedere è moderatore.
+        if (!REQUESTABLE_ROLE.equals(dbRoleName)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Puoi candidarti solo come moderatore");
         }
 
-        String dbRoleName = raw.startsWith("ROLE_") ? raw : "ROLE_" + raw;
+        boolean alreadyModerator = user.getRoles().stream()
+                .anyMatch(r -> REQUESTABLE_ROLE.equals(r.getName()) || "ROLE_ADMIN".equals(r.getName()));
+        if (alreadyModerator) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Hai già i permessi di moderazione");
+        }
 
         Role role = roleRepository.findByName(dbRoleName);
         if (role == null) {

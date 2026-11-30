@@ -23,6 +23,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import it.aulab.chronicles.dtos.api.LikeStateDto;
 import it.aulab.chronicles.models.Article;
+import it.aulab.chronicles.models.ArticleStatus;
 import it.aulab.chronicles.models.PostLike;
 import it.aulab.chronicles.models.User;
 import it.aulab.chronicles.repositories.ArticleRepository;
@@ -46,16 +47,16 @@ class PostLikeServiceTest {
         lettore.setEmail("lettore@devnotes.it");
     }
 
-    private Article article(Boolean accepted) {
+    private Article article(ArticleStatus status) {
         Article a = new Article();
         a.setId(10L);
-        a.setIsAccepted(accepted);
+        a.setStatus(status);
         return a;
     }
 
     @Test
     void primoClickMetteIlLike() {
-        when(articleRepository.findById(10L)).thenReturn(Optional.of(article(true)));
+        when(articleRepository.findById(10L)).thenReturn(Optional.of(article(ArticleStatus.PUBLISHED)));
         when(postLikeRepository.findByUserIdAndArticleId(3L, 10L)).thenReturn(Optional.empty());
         when(postLikeRepository.countByArticleId(10L)).thenReturn(1L);
 
@@ -69,7 +70,7 @@ class PostLikeServiceTest {
     @Test
     void secondoClickToglieIlLike() {
         PostLike existing = new PostLike();
-        when(articleRepository.findById(10L)).thenReturn(Optional.of(article(true)));
+        when(articleRepository.findById(10L)).thenReturn(Optional.of(article(ArticleStatus.PUBLISHED)));
         when(postLikeRepository.findByUserIdAndArticleId(3L, 10L)).thenReturn(Optional.of(existing));
         when(postLikeRepository.countByArticleId(10L)).thenReturn(0L);
 
@@ -82,7 +83,7 @@ class PostLikeServiceTest {
 
     @Test
     void nienteLikeSuArticoliNonPubblicati() {
-        when(articleRepository.findById(10L)).thenReturn(Optional.of(article(null)));
+        when(articleRepository.findById(10L)).thenReturn(Optional.of(article(ArticleStatus.HIDDEN)));
 
         assertThrows(ResponseStatusException.class, () -> service.toggleLike(10L, lettore));
         verify(postLikeRepository, never()).save(any());
@@ -90,7 +91,7 @@ class PostLikeServiceTest {
 
     @Test
     void perIVisitatoriLikedESempreFalse() {
-        when(articleRepository.findById(10L)).thenReturn(Optional.of(article(true)));
+        when(articleRepository.findById(10L)).thenReturn(Optional.of(article(ArticleStatus.PUBLISHED)));
         when(postLikeRepository.countByArticleId(10L)).thenReturn(4L);
 
         LikeStateDto state = service.getLikeState(10L, null);
@@ -103,7 +104,7 @@ class PostLikeServiceTest {
     @Test
     void perUnUtenteLoggatoLikedRifletteIlDatabase() {
         var principal = new UsernamePasswordAuthenticationToken("lettore@devnotes.it", null, List.of());
-        when(articleRepository.findById(10L)).thenReturn(Optional.of(article(true)));
+        when(articleRepository.findById(10L)).thenReturn(Optional.of(article(ArticleStatus.PUBLISHED)));
         when(postLikeRepository.countByArticleId(10L)).thenReturn(4L);
         when(postLikeRepository.existsByUserEmailIgnoreCaseAndArticleId("lettore@devnotes.it", 10L))
                 .thenReturn(true);

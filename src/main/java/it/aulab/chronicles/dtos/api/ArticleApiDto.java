@@ -16,7 +16,8 @@ public class ArticleApiDto {
     private String subtitle;
     private String body;
     private LocalDate publishDate;
-    private Boolean isAccepted;
+    /** PUBLISHED oppure HIDDEN (nascosto da un moderatore). */
+    private String status;
 
     private String authorName;
     private String categoryName;

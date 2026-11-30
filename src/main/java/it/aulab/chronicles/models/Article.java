@@ -1,14 +1,20 @@
 package it.aulab.chronicles.models;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+
+import org.hibernate.annotations.CreationTimestamp;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -43,17 +49,25 @@ public class Article {
     @Size(max = 100)
     private String subtitle;
 
-    @Column(nullable = false, length = 1000)
+    /** Testo dell'articolo (in futuro Markdown): MEDIUMTEXT, limite applicativo 50.000 caratteri. */
+    @Column(nullable = false, columnDefinition = "MEDIUMTEXT")
     @NotEmpty
-    @Size(max = 1000)
+    @Size(max = 50_000)
     private String body;
 
+    /** Giorno di pubblicazione: lo imposta il server alla creazione (vedi onCreate). */
     @Column(nullable = false)
     @NotNull
     private LocalDate publishDate;
 
-    @Column(nullable = true)
-    private Boolean isAccepted;
+    /** Momento esatto di creazione: serve per ordinare il feed. */
+    @CreationTimestamp
+    @Column(name = "created_at", updatable = false)
+    private LocalDateTime createdAt;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private ArticleStatus status = ArticleStatus.PUBLISHED;
 
     @ManyToOne
     @JoinColumn(name = "user_id")
@@ -75,6 +89,17 @@ public class Article {
     @OneToMany(mappedBy = "article", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnoreProperties({"article"})
     private List<PostLike> likes = new ArrayList<>();
+
+    @PrePersist
+    void onCreate() {
+        if (publishDate == null) publishDate = LocalDate.now();
+        if (status == null) status = ArticleStatus.PUBLISHED;
+    }
+
+    /** Visibile a tutti? */
+    public boolean isPublished() {
+        return status == ArticleStatus.PUBLISHED;
+    }
 
     public void addImage(Image img) {
     images.add(img);

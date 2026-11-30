@@ -24,6 +24,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import it.aulab.chronicles.dtos.api.CommentApiDto;
 import it.aulab.chronicles.models.Article;
+import it.aulab.chronicles.models.ArticleStatus;
 import it.aulab.chronicles.models.Comment;
 import it.aulab.chronicles.models.User;
 import it.aulab.chronicles.repositories.ArticleRepository;
@@ -54,10 +55,10 @@ class CommentServiceTest {
                 Arrays.stream(roles).map(SimpleGrantedAuthority::new).toList());
     }
 
-    private Article article(long id, Boolean accepted) {
+    private Article article(long id, ArticleStatus status) {
         Article a = new Article();
         a.setId(id);
-        a.setIsAccepted(accepted);
+        a.setStatus(status);
         a.setUser(autore);
         return a;
     }
@@ -76,7 +77,7 @@ class CommentServiceTest {
 
     @Test
     void ilDtoContieneSoloDatiPubbliciDellAutore() {
-        when(articleRepository.findById(10L)).thenReturn(Optional.of(article(10L, true)));
+        when(articleRepository.findById(10L)).thenReturn(Optional.of(article(10L, ArticleStatus.PUBLISHED)));
         when(commentRepository.findByArticleIdOrderByCreatedAtDescIdDesc(10L))
                 .thenReturn(List.of(comment(5L, autore)));
 
@@ -89,7 +90,7 @@ class CommentServiceTest {
 
     @Test
     void commentiDiArticoloNonPubblicatoNascostiAiVisitatori() {
-        when(articleRepository.findById(10L)).thenReturn(Optional.of(article(10L, null)));
+        when(articleRepository.findById(10L)).thenReturn(Optional.of(article(10L, ArticleStatus.HIDDEN)));
 
         var ex = assertThrows(ResponseStatusException.class,
                 () -> service.getCommentsByArticle(10L, null));
@@ -98,7 +99,7 @@ class CommentServiceTest {
 
     @Test
     void nonSiCommentaUnArticoloNonPubblicato() {
-        when(articleRepository.findById(10L)).thenReturn(Optional.of(article(10L, false)));
+        when(articleRepository.findById(10L)).thenReturn(Optional.of(article(10L, ArticleStatus.HIDDEN)));
 
         assertThrows(ResponseStatusException.class,
                 () -> service.createComment(10L, "ciao", autore));
@@ -107,7 +108,7 @@ class CommentServiceTest {
 
     @Test
     void ilTestoVieneSalvatoSenzaSpaziAiBordi() {
-        when(articleRepository.findById(10L)).thenReturn(Optional.of(article(10L, true)));
+        when(articleRepository.findById(10L)).thenReturn(Optional.of(article(10L, ArticleStatus.PUBLISHED)));
         when(commentRepository.save(any(Comment.class))).thenAnswer(inv -> inv.getArgument(0));
 
         CommentApiDto dto = service.createComment(10L, "   ciao   ", autore);
@@ -120,7 +121,7 @@ class CommentServiceTest {
         when(commentRepository.findById(5L)).thenReturn(Optional.of(comment(5L, autore)));
 
         var ex = assertThrows(ResponseStatusException.class,
-                () -> service.deleteComment(5L, loggedIn("altro@devnotes.it", "ROLE_WRITER")));
+                () -> service.deleteComment(5L, loggedIn("altro@devnotes.it", "ROLE_USER")));
 
         assertEquals(HttpStatus.FORBIDDEN, statusOf(ex));
         verify(commentRepository, never()).delete(any());

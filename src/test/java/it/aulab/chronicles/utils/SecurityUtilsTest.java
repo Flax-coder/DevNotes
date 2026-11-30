@@ -1,5 +1,7 @@
 package it.aulab.chronicles.utils;
 
+import static it.aulab.chronicles.models.ArticleStatus.HIDDEN;
+import static it.aulab.chronicles.models.ArticleStatus.PUBLISHED;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -12,6 +14,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 import it.aulab.chronicles.models.Article;
+import it.aulab.chronicles.models.ArticleStatus;
 import it.aulab.chronicles.models.User;
 
 class SecurityUtilsTest {
@@ -25,13 +28,13 @@ class SecurityUtilsTest {
                 Arrays.stream(roles).map(SimpleGrantedAuthority::new).toList());
     }
 
-    private static Article article(Boolean isAccepted) {
+    private static Article article(ArticleStatus status) {
         User author = new User();
         author.setEmail(AUTHOR_EMAIL);
 
         Article a = new Article();
         a.setUser(author);
-        a.setIsAccepted(isAccepted);
+        a.setStatus(status);
         return a;
     }
 
@@ -39,37 +42,37 @@ class SecurityUtilsTest {
     class CanViewArticle {
 
         @Test
-        void articoloApprovatoVisibileAncheAiVisitatori() {
-            assertTrue(SecurityUtils.canViewArticle(article(true), null));
+        void articoloPubblicatoVisibileAncheAiVisitatori() {
+            assertTrue(SecurityUtils.canViewArticle(article(PUBLISHED), null));
         }
 
         @Test
-        void articoloInAttesaNonVisibileAiVisitatori() {
-            assertFalse(SecurityUtils.canViewArticle(article(null), null));
+        void articoloNascostoNonVisibileAiVisitatori() {
+            assertFalse(SecurityUtils.canViewArticle(article(HIDDEN), null));
         }
 
         @Test
-        void articoloRifiutatoNonVisibileAdAltriUtenti() {
-            Principal altroWriter = loggedIn("altro@devnotes.it", "ROLE_WRITER");
-            assertFalse(SecurityUtils.canViewArticle(article(false), altroWriter));
+        void articoloNascostoNonVisibileAdAltriUtenti() {
+            Principal altroUtente = loggedIn("altro@devnotes.it", "ROLE_USER");
+            assertFalse(SecurityUtils.canViewArticle(article(HIDDEN), altroUtente));
         }
 
         @Test
-        void articoloInAttesaVisibileAllAutoreAncheConEmailInMaiuscolo() {
-            Principal autore = loggedIn("AUTORE@devnotes.it", "ROLE_WRITER");
-            assertTrue(SecurityUtils.canViewArticle(article(null), autore));
+        void articoloNascostoVisibileAllAutoreAncheConEmailInMaiuscolo() {
+            Principal autore = loggedIn("AUTORE@devnotes.it", "ROLE_USER");
+            assertTrue(SecurityUtils.canViewArticle(article(HIDDEN), autore));
         }
 
         @Test
-        void articoloInAttesaVisibileAiRevisori() {
-            Principal revisore = loggedIn("rev@devnotes.it", "ROLE_REVISOR");
-            assertTrue(SecurityUtils.canViewArticle(article(null), revisore));
+        void articoloNascostoVisibileAiModeratori() {
+            Principal moderatore = loggedIn("mod@devnotes.it", "ROLE_MODERATOR");
+            assertTrue(SecurityUtils.canViewArticle(article(HIDDEN), moderatore));
         }
 
         @Test
-        void articoloInAttesaVisibileAgliAdmin() {
+        void articoloNascostoVisibileAgliAdmin() {
             Principal admin = loggedIn("admin@devnotes.it", "ROLE_ADMIN");
-            assertTrue(SecurityUtils.canViewArticle(article(false), admin));
+            assertTrue(SecurityUtils.canViewArticle(article(HIDDEN), admin));
         }
     }
 
@@ -78,38 +81,39 @@ class SecurityUtilsTest {
 
         @Test
         void autorePuoModificare() {
-            Principal autore = loggedIn(AUTHOR_EMAIL, "ROLE_WRITER");
-            assertTrue(SecurityUtils.canEditArticleImages(article(true), autore));
+            Principal autore = loggedIn(AUTHOR_EMAIL, "ROLE_USER");
+            assertTrue(SecurityUtils.canEditArticleImages(article(PUBLISHED), autore));
         }
 
         @Test
         void adminPuoModificare() {
             Principal admin = loggedIn("admin@devnotes.it", "ROLE_ADMIN");
-            assertTrue(SecurityUtils.canEditArticleImages(article(true), admin));
+            assertTrue(SecurityUtils.canEditArticleImages(article(PUBLISHED), admin));
         }
 
         @Test
-        void altroWriterNonPuoModificare() {
-            Principal altroWriter = loggedIn("altro@devnotes.it", "ROLE_WRITER");
-            assertFalse(SecurityUtils.canEditArticleImages(article(true), altroWriter));
+        void altroUtenteNonPuoModificare() {
+            Principal altroUtente = loggedIn("altro@devnotes.it", "ROLE_USER");
+            assertFalse(SecurityUtils.canEditArticleImages(article(PUBLISHED), altroUtente));
         }
 
         @Test
-        void revisoreNonPuoModificare() {
-            Principal revisore = loggedIn("rev@devnotes.it", "ROLE_REVISOR");
-            assertFalse(SecurityUtils.canEditArticleImages(article(true), revisore));
+        void moderatoreNonPuoModificare() {
+            // Il moderatore nasconde/ripristina gli articoli, non ne modifica il contenuto.
+            Principal moderatore = loggedIn("mod@devnotes.it", "ROLE_MODERATOR");
+            assertFalse(SecurityUtils.canEditArticleImages(article(PUBLISHED), moderatore));
         }
 
         @Test
         void visitatoreNonPuoModificare() {
-            assertFalse(SecurityUtils.canEditArticleImages(article(true), null));
+            assertFalse(SecurityUtils.canEditArticleImages(article(PUBLISHED), null));
         }
 
         @Test
         void immagineSenzaArticoloSoloAdmin() {
-            Principal writer = loggedIn(AUTHOR_EMAIL, "ROLE_WRITER");
+            Principal utente = loggedIn(AUTHOR_EMAIL, "ROLE_USER");
             Principal admin = loggedIn("admin@devnotes.it", "ROLE_ADMIN");
-            assertFalse(SecurityUtils.canEditArticleImages(null, writer));
+            assertFalse(SecurityUtils.canEditArticleImages(null, utente));
             assertTrue(SecurityUtils.canEditArticleImages(null, admin));
         }
     }

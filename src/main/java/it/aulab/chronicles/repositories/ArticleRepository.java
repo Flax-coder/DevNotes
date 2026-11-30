@@ -10,6 +10,7 @@ import org.springframework.data.repository.ListCrudRepository;
 import org.springframework.data.repository.query.Param;
 
 import it.aulab.chronicles.models.Article;
+import it.aulab.chronicles.models.ArticleStatus;
 import it.aulab.chronicles.models.Category;
 import it.aulab.chronicles.models.User;
 
@@ -20,9 +21,8 @@ public interface ArticleRepository extends ListCrudRepository<Article, Long> {
   List<Article> findByCategory(Category category);
   List<Article> findByUser(User user);
 
-  List<Article> findByIsAcceptedTrue();
-  List<Article> findByIsAcceptedFalse();
-  List<Article> findByIsAcceptedNull();
+  /** Articoli in un certo stato, dal più recente (a parità di istante, id più alto prima). */
+  List<Article> findByStatusOrderByCreatedAtDescIdDesc(ArticleStatus status);
 
   Optional<Article> findByIdAndUser(Long id, User user);
 
@@ -41,7 +41,7 @@ public interface ArticleRepository extends ListCrudRepository<Article, Long> {
     String getSubtitle();
     String getBody();
     LocalDate getPublishDate();
-    Boolean getIsAccepted();
+    ArticleStatus getStatus();
 
     String getAuthorName();
     String getCategoryName();
@@ -53,7 +53,7 @@ public interface ArticleRepository extends ListCrudRepository<Article, Long> {
   select
     a.id as id,
     a.title as title,
-    a.isAccepted as isAccepted,
+    a.status as status,
     u.username as authorName,
     c.name as categoryName,
     count(i) as imagesCount
@@ -61,7 +61,7 @@ public interface ArticleRepository extends ListCrudRepository<Article, Long> {
   left join a.user u
   left join a.category c
   left join a.images i
-  group by a.id, a.title, a.isAccepted, u.username, c.name
+  group by a.id, a.title, a.status, u.username, c.name
   order by a.id desc
   """)
   List<ArticleAdminRow> findAllForAdmin();
@@ -73,7 +73,7 @@ public interface ArticleRepository extends ListCrudRepository<Article, Long> {
     a.subtitle as subtitle,
     a.body as body,
     a.publishDate as publishDate,
-    a.isAccepted as isAccepted,
+    a.status as status,
     u.username as authorName,
     c.name as categoryName
   from Article a
@@ -85,8 +85,8 @@ public interface ArticleRepository extends ListCrudRepository<Article, Long> {
 
   @Query("""
       SELECT a FROM Article a
-      WHERE a.isAccepted = true
-      ORDER BY a.publishDate DESC
+      WHERE a.status = it.aulab.chronicles.models.ArticleStatus.PUBLISHED
+      ORDER BY a.createdAt DESC, a.id DESC
   """)
   List<Article> findAllForFeed();
 

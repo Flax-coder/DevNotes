@@ -53,7 +53,7 @@ public class AdminArticlesRestController {
         if (req.getTitle() != null) a.setTitle(req.getTitle());
         if (req.getSubtitle() != null) a.setSubtitle(req.getSubtitle());
         if (req.getBody() != null) a.setBody(req.getBody());
-        if (req.getIsAccepted() != null) a.setIsAccepted(req.getIsAccepted());
+        if (req.getStatus() != null) a.setStatus(req.getStatus());
 
         if (req.getCategoryId() != null) {
             Category c = categoryRepository.findById(req.getCategoryId())
@@ -88,7 +88,7 @@ public class AdminArticlesRestController {
         dto.setSubtitle(row.getSubtitle());
         dto.setBody(row.getBody());
         dto.setPublishDate(row.getPublishDate());
-        dto.setIsAccepted(row.getIsAccepted());
+        dto.setStatus(row.getStatus() != null ? row.getStatus().name() : null);
 
         dto.setAuthorName(row.getAuthorName());
         dto.setCategoryName(row.getCategoryName());

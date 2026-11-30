@@ -49,21 +49,13 @@ public class SecurityConfig {
             .requestMatchers(HttpMethod.GET, "/api/articles/{id:\\d+}").permitAll()
             .requestMatchers(HttpMethod.GET, "/api/articles/*/comments").permitAll()
             .requestMatchers(HttpMethod.GET, "/api/articles/*/likes").permitAll()
-            .requestMatchers(HttpMethod.GET, "/api/articles/mine/**")
-                .hasAnyRole("WRITER", "ADMIN")
-            .requestMatchers(HttpMethod.POST, "/api/articles")
-                .hasAnyRole("WRITER", "ADMIN")
-            .requestMatchers(HttpMethod.PUT, "/api/articles/mine/**")
-                .hasAnyRole("WRITER", "ADMIN")
-            .requestMatchers(HttpMethod.DELETE, "/api/articles/**")
-                .hasAnyRole("WRITER", "ADMIN")
-            .requestMatchers(HttpMethod.GET, "/api/review/**").hasAnyRole("REVISOR", "ADMIN")
-            .requestMatchers(HttpMethod.PATCH, "/api/review/**").hasAnyRole("REVISOR", "ADMIN")
+            .requestMatchers("/api/moderation/**").hasAnyRole("MODERATOR", "ADMIN")
             .requestMatchers(HttpMethod.GET, "/api/images/**").permitAll()
             .requestMatchers(HttpMethod.GET, "/api/articles/*/images").permitAll()
             .requestMatchers(HttpMethod.GET, "/api/articles/*/images/**").permitAll()
-            .requestMatchers(HttpMethod.POST, "/api/articles/*/images").hasAnyRole("WRITER", "ADMIN")
-            .requestMatchers(HttpMethod.DELETE, "/api/images/**").hasAnyRole("WRITER", "ADMIN")
+            // Tutto il resto richiede solo il login: pubblicare, modificare e cancellare i propri
+            // articoli e le loro immagini è aperto a tutti gli utenti. Il controllo "è tuo?"
+            // lo fanno i service (findByIdAndUser, SecurityUtils.canEditArticleImages).
             .requestMatchers("/api/**").authenticated()
             .anyRequest().permitAll()
         );

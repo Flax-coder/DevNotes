@@ -13,6 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 import it.aulab.chronicles.dtos.api.ArticleApiDto;
 import it.aulab.chronicles.dtos.api.ImageApiDto;
 import it.aulab.chronicles.models.Article;
+import it.aulab.chronicles.models.ArticleStatus;
 import it.aulab.chronicles.models.Image;
 import it.aulab.chronicles.models.User;
 import it.aulab.chronicles.repositories.ArticleRepository;
@@ -42,7 +43,7 @@ public class ArticleService {
         dto.setSubtitle(a.getSubtitle());
         dto.setBody(a.getBody());
         dto.setPublishDate(a.getPublishDate());
-        dto.setIsAccepted(a.getIsAccepted());
+        dto.setStatus(a.getStatus() != null ? a.getStatus().name() : null);
 
         dto.setAuthorName(a.getUser() != null ? a.getUser().getUsername() : null);
         dto.setCategoryName(a.getCategory() != null ? a.getCategory().getName() : null);
@@ -60,7 +61,7 @@ public class ArticleService {
     }
 
     public List<ArticleApiDto> readAllApi() {
-        return articleRepository.findByIsAcceptedTrue()
+        return articleRepository.findByStatusOrderByCreatedAtDescIdDesc(ArticleStatus.PUBLISHED)
                 .stream()
                 .map(this::toApiDto)
                 .toList();
@@ -89,7 +90,7 @@ public class ArticleService {
 
         return articleRepository.search(q)
                 .stream()
-                .filter(a -> Boolean.TRUE.equals(a.getIsAccepted()))
+                .filter(Article::isPublished)
                 .map(this::toApiDto)
                 .toList();
     }
@@ -118,8 +119,13 @@ public class ArticleService {
     public ArticleApiDto create(Article article, Principal principal, MultipartFile[] file) {
         User user = getUser(principal);
 
+        // Dal form arrivano solo i campi dell'articolo: id, stato e date li decide il server.
+        // (Senza azzerare l'id, inviando l'id di un articolo altrui save() lo sovrascriverebbe.)
+        article.setId(null);
         article.setUser(user);
-        article.setIsAccepted(null);
+        article.setStatus(ArticleStatus.PUBLISHED);
+        article.setPublishDate(null);
+        article.setCreatedAt(null);
 
         Article saved = articleRepository.save(article);
 
@@ -161,8 +167,7 @@ public class ArticleService {
         a.setSubtitle(incoming.getSubtitle());
         a.setBody(incoming.getBody());
         a.setCategory(incoming.getCategory());
-
-        a.setIsAccepted(null);
+        // Nessuna nuova revisione: con la moderazione a posteriori lo stato non cambia.
 
         Article saved = articleRepository.save(a);
 
@@ -198,19 +203,21 @@ public class ArticleService {
         return user;
     }
 
-    public List<ArticleApiDto> readPendingApi() {
-        return articleRepository.findByIsAcceptedNull()
+    /** Moderazione: articoli in un certo stato, dal più recente. */
+    public List<ArticleApiDto> readByStatusApi(ArticleStatus status) {
+        return articleRepository.findByStatusOrderByCreatedAtDescIdDesc(status)
                 .stream()
                 .map(this::toApiDto)
                 .toList();
     }
 
+    /** Moderazione: nasconde (HIDDEN) o ripristina (PUBLISHED) un articolo. */
     @Transactional
-    public void setIsAccepted(Boolean result, Long id) {
+    public ArticleApiDto setStatus(Long id, ArticleStatus status) {
         Article article = articleRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Article not found"));
-        article.setIsAccepted(result);
-        articleRepository.save(article);
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Articolo non trovato"));
+        article.setStatus(status);
+        return toApiDto(articleRepository.save(article));
     }
 
     public List<ArticleApiDto> getFeed(User currentUser) {
@@ -226,7 +233,7 @@ public class ArticleService {
             dto.setSubtitle(article.getSubtitle());
             dto.setBody(article.getBody());
             dto.setPublishDate(article.getPublishDate());
-            dto.setIsAccepted(article.getIsAccepted());
+            dto.setStatus(article.getStatus().name());
 
             dto.setAuthorName(
                 article.getUser() != null ? article.getUser().getUsername() : "Utente"

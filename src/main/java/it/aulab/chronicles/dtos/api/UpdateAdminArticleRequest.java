@@ -1,6 +1,8 @@
 package it.aulab.chronicles.dtos.api;
 
 import java.time.LocalDate;
+
+import it.aulab.chronicles.models.ArticleStatus;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -15,5 +17,6 @@ public class UpdateAdminArticleRequest {
 
     private Long categoryId;     
     private LocalDate publishDate;
-    private Boolean isAccepted; 
+    /** PUBLISHED / HIDDEN; null = non modificare. */
+    private ArticleStatus status;
 }
