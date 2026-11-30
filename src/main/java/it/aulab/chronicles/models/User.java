@@ -30,7 +30,10 @@ public class User {
     @JsonIgnore
     private String password;
 
-    @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    // Nessun cascade: i ruoli sono dati di riferimento condivisi da tutti gli utenti.
+    // Con CascadeType.ALL, cancellare un utente cancellava anche le righe di "roles"
+    // (e, con ON DELETE CASCADE su users_roles, il ruolo spariva a tutti).
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
     name = "users_roles",
     joinColumns = @JoinColumn(name = "USER_ID", referencedColumnName = "ID"),
