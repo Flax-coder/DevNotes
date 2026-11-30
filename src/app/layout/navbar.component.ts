@@ -82,12 +82,9 @@ export class NavbarComponent implements OnInit {
     this.router.navigate(['/login']);
   }
 
-  isWriterOrAdmin(): boolean {
-    return this.auth.hasAnyRole('WRITER', 'ADMIN');
-  }
-
-  isRevisorOrAdmin(): boolean {
-    return this.auth.hasAnyRole('REVISOR', 'ADMIN');
+  /** Moderatori e admin possono nascondere/ripristinare gli articoli. */
+  canModerate(): boolean {
+    return this.auth.hasAnyRole('MODERATOR', 'ADMIN');
   }
 
   toggleTheme(): void {

@@ -36,7 +36,7 @@ export class AdminArticleEditComponent implements OnInit {
     title: ['', [Validators.required, Validators.maxLength(160)]],
     subtitle: [''],
     body: ['', [Validators.required]],
-    isAccepted: [null as boolean | null],
+    status: ['PUBLISHED' as 'PUBLISHED' | 'HIDDEN'],
     categoryId: [null as number | null],
   });
 
@@ -68,7 +68,7 @@ export class AdminArticleEditComponent implements OnInit {
           title: art.title ?? '',
           subtitle: art.subtitle ?? '',
           body: art.body ?? '',
-          isAccepted: art.isAccepted ?? null,
+          status: art.status ?? 'PUBLISHED',
           categoryId: (art as any).categoryId ?? null,
         });
 
@@ -96,7 +96,7 @@ export class AdminArticleEditComponent implements OnInit {
       title: v.title ?? null,
       subtitle: v.subtitle ?? null,
       body: v.body ?? null,
-      isAccepted: v.isAccepted ?? null,
+      status: v.status ?? null,
       categoryId: v.categoryId ?? null,
     };
 

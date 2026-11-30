@@ -3,7 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 import { Observable } from 'rxjs';
 
-export type RoleName = 'ADMIN' | 'WRITER' | 'REVISOR' | 'USER';
+export type RoleName = 'ADMIN' | 'MODERATOR' | 'USER';
 
 export type AdminUserDto = {
   id: number;

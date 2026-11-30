@@ -230,3 +230,31 @@ body.dark-theme .review-thumb {
     justify-content: center;
   }
 }
+/* Schede Pubblicati / Nascosti */
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tab {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 700;
+  padding: 8px 12px;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  cursor: pointer;
+}
+
+.tab.active {
+  color: var(--text);
+  border-bottom-color: var(--primary);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

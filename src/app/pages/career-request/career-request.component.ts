@@ -21,8 +21,7 @@ export class CareerRequestComponent {
   error: string | null = null;
   success: string | null = null;
 
-  form = this.fb.group({
-    roleName: ['WRITER', [Validators.required]],
+  form = this.fb.nonNullable.group({
     body: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(1000)]],
   });
 
@@ -36,17 +35,18 @@ export class CareerRequestComponent {
     this.error = null;
     this.success = null;
 
-    const payload = this.form.getRawValue() as { roleName: 'WRITER' | 'REVISOR'; body: string };
+    const payload = { roleName: 'MODERATOR' as const, body: this.form.controls.body.value.trim() };
 
     this.api.create(payload).subscribe({
       next: () => {
         this.saving = false;
-        this.success = 'Richiesta inviata! Un admin la valuterà a breve.';
+        this.success = 'Candidatura inviata! Un admin la valuterà a breve.';
         setTimeout(() => this.router.navigateByUrl('/'), 800);
       },
-      error: () => {
+      error: (err) => {
         this.saving = false;
-        this.error = 'Errore durante l’invio della richiesta.';
+        // Es. "Hai già i permessi di moderazione"
+        this.error = err?.error?.message || 'Errore durante l’invio della candidatura.';
       },
     });
   }

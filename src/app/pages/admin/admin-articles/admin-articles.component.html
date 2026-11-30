@@ -23,9 +23,8 @@
         <td>{{ a.title }}</td>
 
         <td>
-          <span class="badge approved" *ngIf="a.isAccepted === true">APPROVATO</span>
-          <span class="badge pending" *ngIf="a.isAccepted === false">IN REVIEW</span>
-          <span class="badge draft" *ngIf="a.isAccepted === null">--</span>
+          <span class="badge approved" *ngIf="a.status === 'PUBLISHED'">PUBBLICATO</span>
+          <span class="badge pending" *ngIf="a.status === 'HIDDEN'">NASCOSTO</span>
         </td>
 
         <td>{{ a.authorName ?? '-' }}</td>

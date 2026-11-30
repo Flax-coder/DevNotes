@@ -32,10 +32,9 @@
     <div class="row">
       <label>
         Stato
-        <select formControlName="isAccepted">
-          <option [ngValue]="null">DRAFT</option>
-          <option [ngValue]="false">IN REVIEW</option>
-          <option [ngValue]="true">APPROVATO</option>
+        <select formControlName="status">
+          <option value="PUBLISHED">PUBBLICATO</option>
+          <option value="HIDDEN">NASCOSTO</option>
         </select>
       </label>
 

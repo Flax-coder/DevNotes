@@ -1,25 +1,19 @@
 <div class="container">
-  <h1 class="title">Richiesta ruolo</h1>
+  <h1 class="title">Diventa moderatore</h1>
 
   <p class="muted">
-    Seleziona il ruolo che vuoi richiedere e scrivi una breve motivazione.
+    Su DevNotes tutti possono pubblicare. I moderatori aiutano a tenere la community pulita:
+    possono nascondere gli articoli non adatti e ripristinarli. Raccontaci perché vorresti farlo.
   </p>
 
   <form class="card" [formGroup]="form" (ngSubmit)="submit()">
-    <label class="label">Ruolo richiesto</label>
-    <select class="input" formControlName="roleName">
-      <option value="WRITER">WRITER</option>
-      <option value="REVISOR">REVISOR</option>
-    </select>
-
-    <div class="spacer"></div>
-
-    <label class="label">Motivazione</label>
+    <label class="label" for="careerBody">Motivazione</label>
     <textarea
+      id="careerBody"
       class="input textarea"
       rows="6"
       formControlName="body"
-      placeholder="Esempio: Vorrei contribuire con articoli su... Ho esperienza in..."
+      placeholder="Esempio: Frequento la community da... Mi piacerebbe aiutare a..."
     ></textarea>
 
     <div class="hint" *ngIf="form.controls.body.touched && form.controls.body.invalid">

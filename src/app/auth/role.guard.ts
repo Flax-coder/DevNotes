@@ -2,7 +2,7 @@ import { CanActivateFn, ActivatedRouteSnapshot, RouterStateSnapshot, Router } fr
 import { inject } from '@angular/core';
 import { AuthService } from './auth.service';
 
-type Role = 'ADMIN' | 'WRITER' | 'REVISOR';
+type Role = 'ADMIN' | 'MODERATOR';
 
 export const roleGuard =
   (...rolesFromFactory: Role[]): CanActivateFn =>

@@ -4,7 +4,8 @@ export type AdminArticleDto = {
   subtitle?: string | null;
   body?: string | null;
   publishDate?: string | null;
-  isAccepted?: boolean | null;
+  /** PUBLISHED oppure HIDDEN (nascosto da un moderatore). */
+  status?: 'PUBLISHED' | 'HIDDEN' | null;
 
   authorName?: string | null;
   categoryName?: string | null;
@@ -19,6 +20,7 @@ export type UpdateAdminArticleRequest = {
   title?: string | null;
   subtitle?: string | null;
   body?: string | null;
-  isAccepted?: boolean | null;
+  /** PUBLISHED oppure HIDDEN (nascosto da un moderatore). */
+  status?: 'PUBLISHED' | 'HIDDEN' | null;
   categoryId?: number | null;
 };

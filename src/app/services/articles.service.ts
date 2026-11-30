@@ -1,25 +1,28 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, forkJoin, map, of, switchMap } from 'rxjs';
+import { Observable, forkJoin, of } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 import { ArticleApiDto } from '../models/article-api';
 import { CategoryDto } from '../models/category.dto';
 import { ImageApiDto } from '../models/image-api';
 
+/** La data di pubblicazione la decide il server (giorno della creazione). */
 export type CreateArticlePayload = {
   title: string;
   subtitle: string;
   body: string;
-  publishDate: string;
   categoryId: number;
 };
+
+/** Stato di un articolo: pubblicato subito, eventualmente nascosto da un moderatore. */
+export type ArticleStatus = 'PUBLISHED' | 'HIDDEN';
 
 @Injectable({ providedIn: 'root' })
 export class ArticlesService {
   private articlesUrl = `${environment.apiBaseUrl}/api/articles`;
   private categoriesUrl = `${environment.apiBaseUrl}/api/categories`;
-  private reviewUrl = `${environment.apiBaseUrl}/api/review`;
+  private moderationUrl = `${environment.apiBaseUrl}/api/moderation/articles`;
   private imagesUrl = `${environment.apiBaseUrl}/api/images`;
 
   constructor(private http: HttpClient) {}
@@ -41,20 +44,12 @@ export class ArticlesService {
     return this.http.get<ArticleApiDto[]>(`${this.articlesUrl}/search`, { params });
   }
 
-  create(payload: CreateArticlePayload): Observable<ArticleApiDto> {
-    const fd = this.toFormData(payload, null);
-    return this.http.post<ArticleApiDto>(this.articlesUrl, fd);
-  }
-
   createWithImages(payload: CreateArticlePayload, files: File[]) {
     const fd = new FormData();
 
     fd.append('title', payload.title);
     fd.append('subtitle', payload.subtitle);
     fd.append('body', payload.body);
-
-    fd.append('publishDate', payload.publishDate);
-
     fd.append('category.id', String(payload.categoryId));
 
     if (files?.length) {
@@ -66,16 +61,18 @@ export class ArticlesService {
     return this.http.post<ArticleApiDto>(this.articlesUrl, fd);
   }
 
-  getPending(): Observable<ArticleApiDto[]> {
-    return this.http.get<ArticleApiDto[]>(`${this.reviewUrl}/articles/pending`);
+  /** Moderazione: articoli pubblicati o nascosti. */
+  getForModeration(status: ArticleStatus): Observable<ArticleApiDto[]> {
+    const params = new HttpParams().set('status', status);
+    return this.http.get<ArticleApiDto[]>(this.moderationUrl, { params });
   }
 
-  accept(id: number): Observable<void> {
-    return this.http.patch<void>(`${this.reviewUrl}/articles/${id}/accept`, {});
+  hide(id: number): Observable<ArticleApiDto> {
+    return this.http.patch<ArticleApiDto>(`${this.moderationUrl}/${id}/hide`, {});
   }
 
-  reject(id: number): Observable<void> {
-    return this.http.patch<void>(`${this.reviewUrl}/articles/${id}/reject`, {});
+  restore(id: number): Observable<ArticleApiDto> {
+    return this.http.patch<ArticleApiDto>(`${this.moderationUrl}/${id}/restore`, {});
   }
 
   getMine(): Observable<ArticleApiDto[]> {
@@ -132,29 +129,5 @@ export class ArticlesService {
 
   deleteImage(imageId: number): Observable<void> {
     return this.http.delete<void>(`${this.imagesUrl}/${imageId}`);
-  }
-
-  private toIsoDate(v: string): string {
-    if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
-
-    const m = v.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-    if (!m) return v;
-
-    const [, dd, mm, yyyy] = m;
-    return `${yyyy}-${mm}-${dd}`;
-  }
-
-  private toFormData(payload: any, file: File | null): FormData {
-    const fd = new FormData();
-
-    if (payload.title != null) fd.append('title', String(payload.title));
-    if (payload.subtitle != null) fd.append('subtitle', String(payload.subtitle));
-    if (payload.body != null) fd.append('body', String(payload.body));
-    if (payload.publishDate != null) fd.append('publishDate', String(payload.publishDate));
-    if (payload.categoryId != null) fd.append('category.id', String(payload.categoryId));
-
-    if (file) fd.append('file', file);
-
-    return fd;
   }
 }

@@ -1,14 +1,39 @@
 <section class="page">
   <div class="container">
     <div class="panel">
-      <h1 class="page-title">Revisione articoli</h1>
-      <p class="page-subtitle">Accetta o rifiuta gli articoli in attesa</p>
+      <h1 class="page-title">Moderazione</h1>
+      <p class="page-subtitle">
+        Gli articoli vengono pubblicati subito: qui puoi nascondere quelli non adatti e ripristinarli.
+      </p>
+
+      <div class="tabs" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          class="tab"
+          [class.active]="tab === 'PUBLISHED'"
+          [attr.aria-selected]="tab === 'PUBLISHED'"
+          (click)="showTab('PUBLISHED')"
+        >
+          Pubblicati
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="tab"
+          [class.active]="tab === 'HIDDEN'"
+          [attr.aria-selected]="tab === 'HIDDEN'"
+          (click)="showTab('HIDDEN')"
+        >
+          Nascosti
+        </button>
+      </div>
 
       <p class="info" *ngIf="loading">Caricamento…</p>
       <p class="server-error" *ngIf="error">{{ error }}</p>
 
       <p class="info" *ngIf="!loading && !error && items.length === 0">
-        Nessun articolo in attesa 🎉
+        {{ tab === 'HIDDEN' ? 'Nessun articolo nascosto.' : 'Nessun articolo pubblicato.' }}
       </p>
 
       <div class="list" *ngIf="items.length > 0">
@@ -42,8 +67,22 @@
           </div>
 
           <div class="card-actions">
-            <button class="btn btn-primary" (click)="accept(a.id)">Accetta</button>
-            <button class="btn btn-ghost" (click)="reject(a.id)">Rifiuta</button>
+            <button
+              *ngIf="tab === 'PUBLISHED'"
+              class="btn btn-ghost"
+              [disabled]="busy.has(a.id)"
+              (click)="hide(a.id)"
+            >
+              Nascondi
+            </button>
+            <button
+              *ngIf="tab === 'HIDDEN'"
+              class="btn btn-primary"
+              [disabled]="busy.has(a.id)"
+              (click)="restore(a.id)"
+            >
+              Ripristina
+            </button>
             <a class="btn btn-link" [routerLink]="['/articles', a.id]">Apri</a>
           </div>
         </article>

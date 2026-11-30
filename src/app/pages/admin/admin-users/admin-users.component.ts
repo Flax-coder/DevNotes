@@ -26,7 +26,7 @@ export class AdminUsersComponent implements OnInit {
   users: UiUser[] = [];
   q = '';
 
-  readonly allRoles: RoleName[] = ['USER', 'WRITER', 'REVISOR', 'ADMIN'];
+  readonly allRoles: RoleName[] = ['USER', 'MODERATOR', 'ADMIN'];
 
   loading = false;
   globalError: string | null = null;

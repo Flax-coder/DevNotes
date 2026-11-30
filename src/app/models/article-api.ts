@@ -8,7 +8,8 @@ export type ArticleApiDto = {
   subtitle?: string | null;
   body?: string | null;
   publishDate?: string | null;
-  isAccepted?: boolean | null;
+  /** PUBLISHED oppure HIDDEN (nascosto da un moderatore). */
+  status?: 'PUBLISHED' | 'HIDDEN' | null;
 
   authorName?: string | null;
   categoryName?: string | null;

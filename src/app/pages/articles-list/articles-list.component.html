@@ -3,7 +3,7 @@
 <p *ngIf="loading">Caricamento...</p>
 <p *ngIf="error">{{ error }}</p>
 
-<a *ngIf="auth.hasRole('ROLE_WRITER') || auth.hasRole('ROLE_ADMIN')"
+<a *ngIf="auth.isLoggedIn()"
    routerLink="/articles/create" class="piuarticle">
    + Nuovo articolo
 </a>

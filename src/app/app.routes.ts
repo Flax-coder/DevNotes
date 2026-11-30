@@ -5,7 +5,7 @@ import { ArticleDetailComponent } from './pages/article-detail/article-detail.co
 import { LoginComponent } from './pages/login/login.component';
 import { RegisterComponent } from './pages/register/register.component';
 import { ArticleCreateComponent } from './pages/article-create/article-create';
-import { ReviewComponent } from './pages/review/review.component';
+import { ModerationComponent } from './pages/moderation/moderation.component';
 import { WriterArticlesComponent } from './pages/writer/writer-articles.component';
 import { roleGuard } from './auth/role.guard';
 import { ArticleEditComponent } from './pages/writer/article-edit/article-edit.component';
@@ -21,13 +21,15 @@ export const routes: Routes = [
 
   {
     path: 'feed',
-    component: FeedComponent
+    component: FeedComponent,
+    canActivate: [authGuard],
   },
 
+  // Nel modello social pubblica chiunque sia registrato.
   {
     path: 'articles/create',
     component: ArticleCreateComponent,
-    canActivate: [roleGuard('WRITER', 'ADMIN')],
+    canActivate: [authGuard],
   },
 
   {
@@ -37,10 +39,12 @@ export const routes: Routes = [
   },
 
   {
-    path: 'review',
-    component: ReviewComponent,
-    canActivate: [roleGuard('REVISOR', 'ADMIN')],
+    path: 'moderation',
+    component: ModerationComponent,
+    canActivate: [roleGuard('MODERATOR', 'ADMIN')],
   },
+  // Vecchio indirizzo della pagina di revisione.
+  { path: 'review', redirectTo: 'moderation', pathMatch: 'full' },
 
   { path: 'articles/:id', component: ArticleDetailComponent },
   { path: 'login', component: LoginComponent },
@@ -57,13 +61,13 @@ export const routes: Routes = [
   {
     path: 'writer/articles',
     component: WriterArticlesComponent,
-    canActivate: [roleGuard('WRITER', 'ADMIN')],
+    canActivate: [authGuard],
   },
 
   {
     path: 'writer/articles/:id/edit',
     component: ArticleEditComponent,
-    canActivate: [roleGuard('WRITER','ADMIN')],
+    canActivate: [authGuard],
   },
 
   {

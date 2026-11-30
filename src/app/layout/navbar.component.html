@@ -25,36 +25,29 @@
       Articoli
     </a>
 
-    <a
-      *ngIf="auth.isLoggedIn() && (auth.hasRole('WRITER') || auth.hasRole('ADMIN'))"
-      routerLink="/articles/create"
-      routerLinkActive="active"
-    >
+    <a *ngIf="auth.isLoggedIn()" routerLink="/feed" routerLinkActive="active">
+      Feed
+    </a>
+
+    <!-- Nel modello social pubblica chiunque sia registrato -->
+    <a *ngIf="auth.isLoggedIn()" routerLink="/articles/create" routerLinkActive="active">
       Nuovo articolo
     </a>
 
-    <a
-      *ngIf="auth.isLoggedIn() && !auth.hasRole('ADMIN')"
-      routerLink="/career-request"
-      routerLinkActive="active"
-    >
-      Richiedi ruolo
-    </a>
-
-    <a
-      *ngIf="auth.isLoggedIn() && (auth.hasRole('WRITER') || auth.hasRole('ADMIN'))"
-      routerLink="/writer/articles"
-      routerLinkActive="active"
-    >
+    <a *ngIf="auth.isLoggedIn()" routerLink="/writer/articles" routerLinkActive="active">
       I miei articoli
     </a>
 
+    <a *ngIf="auth.isLoggedIn() && canModerate()" routerLink="/moderation" routerLinkActive="active">
+      Moderazione
+    </a>
+
     <a
-      *ngIf="auth.isLoggedIn() && auth.hasAnyRole('ADMIN', 'REVISOR')"
-      routerLink="/review"
+      *ngIf="auth.isLoggedIn() && !canModerate()"
+      routerLink="/career-request"
       routerLinkActive="active"
     >
-      Review
+      Diventa moderatore
     </a>
 
     <div

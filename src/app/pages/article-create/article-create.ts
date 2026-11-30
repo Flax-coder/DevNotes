@@ -31,8 +31,7 @@ export class ArticleCreateComponent implements OnInit {
     title: ['', [Validators.required, Validators.minLength(3)]],
     subtitle: ['', [Validators.required, Validators.minLength(3)]],
     categoryId: [null as number | null, Validators.required],
-    body: ['', [Validators.required]],
-    publishDate: ['', [Validators.required]],
+    body: ['', [Validators.required, Validators.maxLength(50000)]],
   });
 
   ngOnInit(): void {
@@ -89,7 +88,6 @@ export class ArticleCreateComponent implements OnInit {
       title: this.form.controls.title.value.trim(),
       subtitle: this.form.controls.subtitle.value.trim(),
       body: this.form.controls.body.value.trim(),
-      publishDate: this.toIsoDate(this.form.controls.publishDate.value),
       categoryId: Number(this.form.controls.categoryId.value),
     };
 
@@ -100,7 +98,7 @@ export class ArticleCreateComponent implements OnInit {
       },
       error: (err) => {
         this.loading = false;
-        this.serverError = 'Errore durante la creazione';
+        this.serverError = err?.error?.message || 'Errore durante la creazione';
         console.error(err);
       },
     });
@@ -120,11 +118,4 @@ export class ArticleCreateComponent implements OnInit {
     return c.hasError(errorKey) && (c.touched || this.submitted);
   }
 
-  private toIsoDate(v: string): string {
-    if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
-    const m = v.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-    if (!m) return v;
-    const [, dd, mm, yyyy] = m;
-    return `${yyyy}-${mm}-${dd}`;
-  }
 }

@@ -3,7 +3,8 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 
 export type CreateCareerRequestPayload = {
-  roleName: 'WRITER' | 'REVISOR';
+  /** L'unico ruolo che si può chiedere: pubblicare possono già tutti. */
+  roleName: 'MODERATOR';
   body: string;
 };
 
