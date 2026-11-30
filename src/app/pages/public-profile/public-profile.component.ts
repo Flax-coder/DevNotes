@@ -7,12 +7,14 @@ import { switchMap } from 'rxjs';
 import { UsersService } from '../../services/users.service';
 import { AuthService } from '../../auth/auth.service';
 import { PublicProfileDto } from '../../models/public-profile';
+import { FollowState } from '../../models/user-summary';
+import { FollowButtonComponent } from '../../shared/follow-button/follow-button.component';
 
 /** Profilo pubblico di un utente: /u/:handle */
 @Component({
   selector: 'app-public-profile',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, FollowButtonComponent],
   templateUrl: './public-profile.component.html',
   styleUrl: './public-profile.component.css',
 })
@@ -56,6 +58,12 @@ export class PublicProfileComponent implements OnInit {
   /** true se è il profilo dell'utente loggato (mostra "Modifica profilo"). */
   isMe(): boolean {
     return !!this.profile && this.auth.isLoggedIn() && this.auth.getHandle() === this.profile.handle;
+  }
+
+  /** Dopo segui / smetti di seguire: aggiorna stato e contatore senza ricaricare la pagina. */
+  onFollowChanged(state: FollowState): void {
+    if (!this.profile) return;
+    this.profile = { ...this.profile, followedByMe: state.following, followersCount: state.followersCount };
   }
 
   initial(): string {

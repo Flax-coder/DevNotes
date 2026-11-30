@@ -6,6 +6,7 @@ import { environment } from '../../environments/environment';
 import { ArticleApiDto } from '../models/article-api';
 import { CategoryDto } from '../models/category.dto';
 import { ImageApiDto } from '../models/image-api';
+import { Page } from '../models/page';
 
 /** La data di pubblicazione la decide il server (giorno della creazione). */
 export type CreateArticlePayload = {
@@ -31,8 +32,10 @@ export class ArticlesService {
     return this.http.get<CategoryDto[]>(this.categoriesUrl);
   }
 
-  getAll(): Observable<ArticleApiDto[]> {
-    return this.http.get<ArticleApiDto[]>(this.articlesUrl);
+  /** Home: articoli pubblicati di tutti, una pagina alla volta. */
+  getPage(page = 0, size = 10): Observable<Page<ArticleApiDto>> {
+    const params = new HttpParams().set('page', page).set('size', size);
+    return this.http.get<Page<ArticleApiDto>>(this.articlesUrl, { params });
   }
 
   getById(id: number): Observable<ArticleApiDto> {
@@ -101,8 +104,10 @@ export class ArticlesService {
     return this.http.delete<void>(`${this.articlesUrl}/${id}`);
   }
 
-  getFeed() {
-    return this.http.get<ArticleApiDto[]>(`${this.articlesUrl}/feed`);
+  /** Feed: i tuoi articoli e quelli di chi segui, una pagina alla volta. */
+  getFeed(page = 0, size = 10): Observable<Page<ArticleApiDto>> {
+    const params = new HttpParams().set('page', page).set('size', size);
+    return this.http.get<Page<ArticleApiDto>>(`${this.articlesUrl}/feed`, { params });
   }
 
   toggleLike(articleId: number) {

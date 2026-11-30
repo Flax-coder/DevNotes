@@ -23,6 +23,12 @@
       </div>
 
       <a *ngIf="isMe()" routerLink="/profile" class="edit-link">Modifica profilo</a>
+      <!-- Si nasconde da solo sul tuo profilo; per i visitatori porta al login -->
+      <app-follow-button
+        [handle]="p.handle"
+        [following]="!!p.followedByMe"
+        (changed)="onFollowChanged($event)"
+      ></app-follow-button>
     </header>
 
     <section class="card about">
@@ -39,6 +45,14 @@
         <div>
           <dt>Articoli</dt>
           <dd>{{ p.articlesCount }}</dd>
+        </div>
+        <div>
+          <dt><a [routerLink]="['/u', p.handle, 'followers']">Follower</a></dt>
+          <dd><a [routerLink]="['/u', p.handle, 'followers']">{{ p.followersCount }}</a></dd>
+        </div>
+        <div>
+          <dt><a [routerLink]="['/u', p.handle, 'following']">Seguiti</a></dt>
+          <dd><a [routerLink]="['/u', p.handle, 'following']">{{ p.followingCount }}</a></dd>
         </div>
         <div>
           <dt>Like ricevuti</dt>

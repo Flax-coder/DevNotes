@@ -54,3 +54,29 @@ app-root {
   color: var(--text);
 }
 
+
+/* Pulsante "Carica altri" condiviso da home, feed e liste di follower/seguiti */
+.load-more-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 24px 0;
+}
+
+.load-more {
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 10px 22px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.load-more:hover:not(:disabled) {
+  background: var(--card-2);
+}
+
+.load-more:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

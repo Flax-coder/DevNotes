@@ -54,6 +54,18 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./pages/public-profile/public-profile.component').then(m => m.PublicProfileComponent),
   },
+  {
+    path: 'u/:handle/followers',
+    data: { kind: 'followers' },
+    loadComponent: () =>
+      import('./pages/follow-list/follow-list.component').then(m => m.FollowListComponent),
+  },
+  {
+    path: 'u/:handle/following',
+    data: { kind: 'following' },
+    loadComponent: () =>
+      import('./pages/follow-list/follow-list.component').then(m => m.FollowListComponent),
+  },
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
   {

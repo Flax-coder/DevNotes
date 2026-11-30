@@ -13,5 +13,9 @@ export type PublicProfileDto = {
   joinedAt: string | null;
   articlesCount: number;
   likesReceivedCount: number;
+  followersCount: number;
+  followingCount: number;
+  /** Lo segui già? null per i visitatori e sul tuo stesso profilo. */
+  followedByMe: boolean | null;
   articles: ArticleApiDto[];
 };

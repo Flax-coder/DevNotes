@@ -1,37 +1,84 @@
 <section class="feed-page">
-  <h1>Feed</h1>
+  <h1>Il tuo feed</h1>
+  <p class="muted intro">I tuoi articoli e quelli delle persone che segui, dal più recente.</p>
 
-  <p *ngIf="loading">Caricamento...</p>
-  <p *ngIf="errorMessage">{{ errorMessage }}</p>
+  <!-- Persone da seguire -->
+  <aside class="panel suggestions" *ngIf="suggestions.length > 0" aria-labelledby="suggestions-title">
+    <h2 id="suggestions-title">Persone da seguire</h2>
+    <ul>
+      <li *ngFor="let s of suggestions" class="person">
+        <img *ngIf="s.avatarUrl; else initialAvatar" class="avatar" [src]="s.avatarUrl" alt="" />
+        <ng-template #initialAvatar><span class="avatar avatar-initial" aria-hidden="true">{{ initial(s.displayName) }}</span></ng-template>
 
-  <div *ngFor="let article of articles" class="feed-card">
+        <a class="person-name" [routerLink]="['/u', s.handle]">
+          <strong>{{ s.displayName }}</strong>
+          <span class="muted">&#64;{{ s.handle }}</span>
+        </a>
 
-    <div class="card-header">
+        <app-follow-button [handle]="s.handle" (changed)="onFollowChanged()"></app-follow-button>
+      </li>
+    </ul>
+  </aside>
+
+  <p *ngIf="loading" class="muted">Caricamento...</p>
+  <p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>
+
+  <!-- Articoli del feed -->
+  <article *ngFor="let article of articles" class="panel feed-card">
+    <header class="card-header">
       <a *ngIf="article.authorHandle; else feedAuthorText" class="author-link" [routerLink]="['/u', article.authorHandle]">
         <strong>{{ article.authorName }}</strong>
       </a>
       <ng-template #feedAuthorText><strong>{{ article.authorName }}</strong></ng-template>
-      <span>{{ article.publishDate | date:'dd/MM/yyyy' }}</span>
-    </div>
+      <span class="muted">{{ article.publishDate | date: 'dd/MM/yyyy' }}</span>
+    </header>
 
-    <div class="card-body">
+    <a class="card-title" [routerLink]="['/articles', article.id]">
       <h2>{{ article.title }}</h2>
-      <p>{{ article.subtitle }}</p>
-    </div>
+    </a>
+    <p class="muted">{{ article.subtitle }}</p>
 
-    <div class="card-stats">
-      <span>{{ article.likesCount || 0 }} 👍</span>
-      <span>{{ article.commentsCount || 0 }} 💬</span>
-    </div>
-
-    <div class="card-actions">
+    <footer class="card-footer">
       <button
-        (click)="toggleLike(article)"
+        type="button"
+        class="like-btn"
         [class.active]="article.likedByCurrentUser"
+        [attr.aria-pressed]="article.likedByCurrentUser"
+        (click)="toggleLike(article)"
       >
-        {{ article.likedByCurrentUser ? 'Liked' : 'Like' }}
+        👍 {{ article.likesCount || 0 }}
       </button>
+      <a class="comments-link" [routerLink]="['/articles', article.id]">💬 {{ article.commentsCount || 0 }}</a>
+    </footer>
+  </article>
+
+  <div class="load-more-wrap" *ngIf="hasNext">
+    <button type="button" class="load-more" [disabled]="loadingMore" (click)="loadMore()">
+      {{ loadingMore ? 'Caricamento…' : 'Carica altri' }}
+    </button>
+  </div>
+
+  <!-- Feed vuoto: articoli recenti di tutti -->
+  <ng-container *ngIf="!loading && !errorMessage && articles.length === 0">
+    <div class="panel empty">
+      <p><strong>Il tuo feed è ancora vuoto.</strong></p>
+      <p class="muted">Segui qualcuno tra le persone suggerite qui sopra, oppure pubblica il tuo primo articolo.</p>
     </div>
 
-  </div>
+    <ng-container *ngIf="recent.length > 0">
+      <h2 class="section-title">Articoli recenti</h2>
+      <article *ngFor="let a of recent" class="panel feed-card">
+        <header class="card-header">
+          <a *ngIf="a.authorHandle; else recentAuthorText" class="author-link" [routerLink]="['/u', a.authorHandle]">
+            <strong>{{ a.authorName }}</strong>
+          </a>
+          <ng-template #recentAuthorText><strong>{{ a.authorName }}</strong></ng-template>
+          <span class="muted">{{ a.publishDate | date: 'dd/MM/yyyy' }}</span>
+        </header>
+        <a class="card-title" [routerLink]="['/articles', a.id]"><h2>{{ a.title }}</h2></a>
+        <p class="muted">{{ a.subtitle }}</p>
+      </article>
+      <p><a routerLink="/">Vedi tutti gli articoli →</a></p>
+    </ng-container>
+  </ng-container>
 </section>

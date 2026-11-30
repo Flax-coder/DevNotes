@@ -1,15 +1,16 @@
 <h1 style="margin-bottom:20px;">Articoli</h1>
 
 <p *ngIf="loading">Caricamento...</p>
-<p *ngIf="error">{{ error }}</p>
+<p *ngIf="error" class="text-danger">{{ error }}</p>
 
 <a *ngIf="auth.isLoggedIn()"
    routerLink="/articles/create" class="piuarticle">
    + Nuovo articolo
 </a>
 
+<p *ngIf="!loading && !error && articles.length === 0">Ancora nessun articolo pubblicato.</p>
 
-<div class="grid" *ngIf="!loading && !error">
+<div class="grid" *ngIf="!loading">
   <div class="card" *ngFor="let a of articles">
 
     <img
@@ -33,10 +34,15 @@
       <p class="subtitle">{{ a.subtitle }}</p>
 
       <a [routerLink]="['/articles', a.id]">Leggi</a>
-      
+
     </div>
 
   </div>
 </div>
 
-
+<!-- Paginazione: 10 articoli alla volta -->
+<div class="load-more-wrap" *ngIf="hasNext">
+  <button type="button" class="load-more" [disabled]="loadingMore" (click)="loadMore()">
+    {{ loadingMore ? 'Caricamento…' : 'Carica altri' }}
+  </button>
+</div>
