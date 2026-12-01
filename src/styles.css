@@ -80,3 +80,29 @@ app-root {
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* Chip dei tag (#java, #spring-boot) in card, dettaglio, feed e profilo */
+.tag-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 10px;
+}
+
+.tag-chip {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  line-height: 1.6;
+}
+
+a.tag-chip:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}

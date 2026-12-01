@@ -38,6 +38,10 @@
     </a>
     <p class="muted">{{ article.subtitle }}</p>
 
+    <div class="tag-chips" *ngIf="article.tags?.length">
+      <a *ngFor="let t of article.tags" class="tag-chip" [routerLink]="['/tag', t]">#{{ t }}</a>
+    </div>
+
     <footer class="card-footer">
       <button
         type="button"

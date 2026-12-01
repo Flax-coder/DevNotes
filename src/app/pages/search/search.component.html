@@ -33,6 +33,11 @@
       </div>
 
       <div class="subtitle" *ngIf="a.subtitle">{{ a.subtitle }}</div>
+
+      <!-- Qui l'intera card è già un link: i tag sono testo, non link annidati -->
+      <div class="tag-chips" *ngIf="a.tags?.length">
+        <span *ngFor="let t of a.tags" class="tag-chip">#{{ t }}</span>
+      </div>
     </a>
   </div>
 </div>

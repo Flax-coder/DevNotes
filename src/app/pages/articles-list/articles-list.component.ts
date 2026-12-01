@@ -4,6 +4,8 @@ import { ArticlesService } from '../../services/articles.service';
 import { ArticleApiDto } from '../../models/article-api';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../auth/auth.service';
+import { TagsService } from '../../services/tags.service';
+import { TagUsage } from '../../models/tag';
 
 /** Home: tutti gli articoli pubblicati, 10 alla volta con "Carica altri". */
 @Component({
@@ -17,7 +19,10 @@ export class ArticlesListComponent implements OnInit {
   static readonly PAGE_SIZE = 10;
 
   private articlesService = inject(ArticlesService);
+  private tagsService = inject(TagsService);
   auth = inject(AuthService);
+
+  popularTags: TagUsage[] = [];
 
   articles: ArticleApiDto[] = [];
   loading = true;
@@ -28,6 +33,10 @@ export class ArticlesListComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadPage();
+    this.tagsService.popular(10).subscribe({
+      next: (tags) => (this.popularTags = tags),
+      error: () => (this.popularTags = []), // la riga dei tag è un extra: se fallisce non la mostriamo
+    });
   }
 
   loadMore(): void {

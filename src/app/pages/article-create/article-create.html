@@ -40,6 +40,11 @@
           <small class="error" *ngIf="showError('body','required')">Contenuto obbligatorio</small>
         </div>
 
+        <div class="field">
+          <label for="articleTags">Tag (opzionali)</label>
+          <app-tag-input inputId="articleTags" formControlName="tags"></app-tag-input>
+        </div>
+
         <label class="form-label" for="articleImages">Immagini (opzionale)</label>
         <div class="file-upload">
           <label for="articleImages" class="file-upload__button">Scegli file</label>

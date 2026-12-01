@@ -73,6 +73,9 @@
       <li *ngFor="let a of p.articles" class="card article">
         <a [routerLink]="['/articles', a.id]" class="article-title">{{ a.title }}</a>
         <p class="article-subtitle" *ngIf="a.subtitle">{{ a.subtitle }}</p>
+        <div class="tag-chips" *ngIf="a.tags?.length">
+          <a *ngFor="let t of a.tags" class="tag-chip" [routerLink]="['/tag', t]">#{{ t }}</a>
+        </div>
         <p class="article-meta">
           <span *ngIf="a.categoryName">🏷️ {{ a.categoryName }}</span>
           <span *ngIf="a.publishDate">🗓️ {{ a.publishDate | date: 'dd/MM/yyyy' }}</span>

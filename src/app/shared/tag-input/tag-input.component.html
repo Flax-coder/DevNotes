@@ -1,0 +1,40 @@
+<div class="tag-input" [class.disabled]="disabled">
+  <ul class="chips" aria-label="Tag scelti">
+    <li *ngFor="let t of tags" class="chip">
+      #{{ t }}
+      <button type="button" class="chip-remove" [disabled]="disabled" (click)="remove(t)" [attr.aria-label]="'Togli il tag ' + t">×</button>
+    </li>
+  </ul>
+
+  <input
+    [id]="inputId"
+    type="text"
+    role="combobox"
+    autocomplete="off"
+    aria-autocomplete="list"
+    [attr.aria-expanded]="suggestions.length > 0"
+    [attr.aria-controls]="listboxId"
+    [attr.aria-activedescendant]="activeIndex >= 0 ? listboxId + '-' + activeIndex : null"
+    [value]="text"
+    [disabled]="disabled || full"
+    [placeholder]="full ? 'Massimo ' + max + ' tag' : (tags.length ? 'Aggiungi un tag…' : 'es. java, spring-boot')"
+    (input)="onInput($any($event.target).value)"
+    (keydown)="onKeydown($event)"
+    (blur)="onBlur()"
+  />
+
+  <ul *ngIf="suggestions.length" class="suggestions" role="listbox" [id]="listboxId">
+    <li
+      *ngFor="let s of suggestions; let i = index"
+      role="option"
+      [id]="listboxId + '-' + i"
+      [class.active]="i === activeIndex"
+      [attr.aria-selected]="i === activeIndex"
+      (mousedown)="$event.preventDefault(); add(s.name)"
+    >
+      <span>#{{ s.name }}</span>
+      <small>{{ s.articlesCount }} {{ s.articlesCount === 1 ? 'articolo' : 'articoli' }}</small>
+    </li>
+  </ul>
+</div>
+<small class="hint">Invio o virgola per aggiungere, fino a {{ max }} tag. Lettere minuscole, numeri e "-".</small>

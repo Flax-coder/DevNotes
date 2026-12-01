@@ -14,6 +14,8 @@ export type CreateArticlePayload = {
   subtitle: string;
   body: string;
   categoryId: number;
+  /** Tag già normalizzati (es. ["java", "spring-boot"]), massimo 5. */
+  tags: string[];
 };
 
 /** Stato di un articolo: pubblicato subito, eventualmente nascosto da un moderatore. */
@@ -54,6 +56,8 @@ export class ArticlesService {
     fd.append('subtitle', payload.subtitle);
     fd.append('body', payload.body);
     fd.append('category.id', String(payload.categoryId));
+    // "tagNames" (non "tags"): il backend riceve i tag come testo separato da virgole
+    fd.append('tagNames', payload.tags.join(','));
 
     if (files?.length) {
       for (const f of files) {
@@ -96,6 +100,8 @@ export class ArticlesService {
     if (payload.subtitle != null) fd.append('subtitle', String(payload.subtitle));
     if (payload.body != null) fd.append('body', String(payload.body));
     if (payload.categoryId != null) fd.append('category.id', String(payload.categoryId));
+    // Lista vuota = togli tutti i tag; assente = lasciali come sono.
+    if (Array.isArray(payload.tags)) fd.append('tagNames', payload.tags.join(','));
 
     return this.http.put<ArticleApiDto>(`${this.articlesUrl}/mine/${id}`, fd);
   }

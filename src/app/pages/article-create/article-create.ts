@@ -1,3 +1,4 @@
+import { TagInputComponent } from '../../shared/tag-input/tag-input.component';
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
@@ -8,7 +9,7 @@ import { CategoryDto } from '../../models/category.dto';
 @Component({
   selector: 'app-article-create',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, TagInputComponent],
   templateUrl: './article-create.html',
   styleUrl: './article-create.css',
 })
@@ -32,6 +33,7 @@ export class ArticleCreateComponent implements OnInit {
     subtitle: ['', [Validators.required, Validators.minLength(3)]],
     categoryId: [null as number | null, Validators.required],
     body: ['', [Validators.required, Validators.maxLength(50000)]],
+    tags: [[] as string[]],
   });
 
   ngOnInit(): void {
@@ -89,6 +91,7 @@ export class ArticleCreateComponent implements OnInit {
       subtitle: this.form.controls.subtitle.value.trim(),
       body: this.form.controls.body.value.trim(),
       categoryId: Number(this.form.controls.categoryId.value),
+      tags: this.form.controls.tags.value,
     };
 
     this.articlesService.createWithImages(payload, this.selectedFiles).subscribe({

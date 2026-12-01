@@ -3,6 +3,7 @@ import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 
+import { TagInputComponent } from '../../../shared/tag-input/tag-input.component';
 import { ArticlesService } from '../../../services/articles.service';
 import { CategoryDto } from '../../../models/category.dto';
 import { ImageApiDto } from '../../../models/image-api';
@@ -11,7 +12,7 @@ import { forkJoin } from 'rxjs';
 @Component({
   selector: 'app-article-edit',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, TagInputComponent],
   templateUrl: './article-edit.component.html',
   styleUrls: ['./article-edit.component.css'],
 })
@@ -47,6 +48,7 @@ export class ArticleEditComponent {
       subtitle: ['', [Validators.required]],
       content: ['', [Validators.required]],
       categoryId: [null as number | null, [Validators.required]],
+      tags: [[] as string[]],
     });
   }
 
@@ -73,6 +75,7 @@ export class ArticleEditComponent {
           subtitle: art?.subtitle ?? '',
           content: art?.body ?? '',
           categoryId: catId,
+          tags: art?.tags ?? [],
         });
 
         this.form.markAsPristine();
@@ -180,6 +183,7 @@ export class ArticleEditComponent {
       subtitle: raw.subtitle,
       body: raw.content ?? '',
       categoryId,
+      tags: (raw.tags ?? []) as string[],
     };
 
     this.articles.updateWriter(this.id, payload).subscribe({
@@ -187,8 +191,9 @@ export class ArticleEditComponent {
         this.saving = false;
         this.router.navigateByUrl('/writer/articles')
       },
-      error: () => {
-        this.error = 'Errore durante il salvataggio.';
+      error: (err) => {
+        // Es. "Puoi usare al massimo 5 tag"
+        this.error = err?.error?.message || 'Errore durante il salvataggio.';
         this.saving = false;
       },
     });

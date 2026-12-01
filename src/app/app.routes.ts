@@ -54,6 +54,12 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./pages/public-profile/public-profile.component').then(m => m.PublicProfileComponent),
   },
+  // Articoli con un tag (es. /tag/spring-boot), visibile anche senza login.
+  {
+    path: 'tag/:name',
+    loadComponent: () =>
+      import('./pages/tag-articles/tag-articles.component').then(m => m.TagArticlesComponent),
+  },
   {
     path: 'u/:handle/followers',
     data: { kind: 'followers' },

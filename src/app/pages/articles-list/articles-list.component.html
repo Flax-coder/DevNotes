@@ -8,6 +8,13 @@
    + Nuovo articolo
 </a>
 
+<nav class="popular-tags" *ngIf="popularTags.length" aria-label="Tag popolari">
+  <span class="popular-tags__label">Tag popolari</span>
+  <a *ngFor="let t of popularTags" class="tag-chip" [routerLink]="['/tag', t.name]">
+    #{{ t.name }} <small>{{ t.articlesCount }}</small>
+  </a>
+</nav>
+
 <p *ngIf="!loading && !error && articles.length === 0">Ancora nessun articolo pubblicato.</p>
 
 <div class="grid" *ngIf="!loading">
@@ -29,6 +36,10 @@
           <ng-template #authorText><span>👤 {{ a.authorName }}</span></ng-template>
         </ng-container>
         <span *ngIf="a.categoryName">🏷️ {{ a.categoryName }}</span>
+      </div>
+
+      <div class="tag-chips" *ngIf="a.tags?.length">
+        <a *ngFor="let t of a.tags" class="tag-chip" [routerLink]="['/tag', t]">#{{ t }}</a>
       </div>
 
       <p class="subtitle">{{ a.subtitle }}</p>

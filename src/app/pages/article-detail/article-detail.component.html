@@ -15,6 +15,10 @@
     <span *ngIf="article.publishDate">🗓️ {{ article.publishDate }}</span>
   </div>
 
+  <div class="tag-chips" *ngIf="article.tags?.length">
+    <a *ngFor="let t of article.tags" class="tag-chip" [routerLink]="['/tag', t]">#{{ t }}</a>
+  </div>
+
   <div class="carousel-wrap" *ngIf="validImages(article).length > 0">
     <div id="articleCarousel" class="carousel slide" data-bs-ride="carousel">
       <div class="carousel-indicators" *ngIf="validImages(article).length > 1">
