@@ -12,11 +12,12 @@ import { ImageApiDto } from '../../models/image-api';
 import { CommentApiDto } from '../../models/comment-api';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../auth/auth.service';
+import { MarkdownComponent } from '../../shared/markdown/markdown.component';
 
 @Component({
   selector: 'app-article-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule],
+  imports: [CommonModule, RouterLink, FormsModule, MarkdownComponent],
   templateUrl: './article-detail.component.html',
   styleUrls: ['./article-detail.component.css'],
 })

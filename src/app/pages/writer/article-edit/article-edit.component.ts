@@ -4,6 +4,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 
 import { TagInputComponent } from '../../../shared/tag-input/tag-input.component';
+import { MarkdownEditorComponent } from '../../../shared/markdown-editor/markdown-editor.component';
 import { ArticlesService } from '../../../services/articles.service';
 import { CategoryDto } from '../../../models/category.dto';
 import { ImageApiDto } from '../../../models/image-api';
@@ -12,7 +13,7 @@ import { forkJoin } from 'rxjs';
 @Component({
   selector: 'app-article-edit',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, TagInputComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, TagInputComponent, MarkdownEditorComponent],
   templateUrl: './article-edit.component.html',
   styleUrls: ['./article-edit.component.css'],
 })

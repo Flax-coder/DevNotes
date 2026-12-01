@@ -92,7 +92,8 @@
 
   <h3 class="subtitle" *ngIf="article.subtitle">{{ article.subtitle }}</h3>
 
-  <p class="body">{{ article.body }}</p>
+  <!-- Testo dell'articolo in Markdown, convertito in HTML sicuro -->
+  <app-markdown class="body" [source]="article.body"></app-markdown>
 
   <section class="article-actions">
     <button
@@ -128,7 +129,11 @@
         placeholder="Scrivi un commento..."
         rows="3"
         maxlength="1000"
+        aria-describedby="comment-markdown-hint"
       ></textarea>
+      <small id="comment-markdown-hint" class="comments-muted">
+        Puoi usare **grassetto**, *corsivo*, [link](https://…), `codice` e blocchi ``` di codice.
+      </small>
 
       <button
         type="button"
@@ -165,7 +170,8 @@
           <span *ngIf="comment.createdAt">{{ comment.createdAt }}</span>
         </div>
 
-        <p>{{ comment.body }}</p>
+        <!-- Commenti: Markdown ridotto (niente titoli, immagini, tabelle) -->
+        <app-markdown [source]="comment.body" mode="basic"></app-markdown>
       </article>
     </div>
   </section>

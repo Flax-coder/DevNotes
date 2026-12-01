@@ -1,4 +1,5 @@
 import { TagInputComponent } from '../../shared/tag-input/tag-input.component';
+import { MarkdownEditorComponent } from '../../shared/markdown-editor/markdown-editor.component';
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
@@ -9,7 +10,7 @@ import { CategoryDto } from '../../models/category.dto';
 @Component({
   selector: 'app-article-create',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, TagInputComponent],
+  imports: [CommonModule, ReactiveFormsModule, TagInputComponent, MarkdownEditorComponent],
   templateUrl: './article-create.html',
   styleUrl: './article-create.css',
 })

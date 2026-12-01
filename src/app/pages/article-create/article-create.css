@@ -35,6 +35,9 @@
 
 .form-grid {
   display: grid;
+  /* minmax(0, 1fr): la colonna non si allarga oltre il contenitore
+     (altrimenti una riga di codice lunga nell'anteprima allarga tutta la pagina) */
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
 }
 

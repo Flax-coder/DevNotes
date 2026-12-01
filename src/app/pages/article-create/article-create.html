@@ -35,8 +35,8 @@
 
         <div class="field">
           <label for="body">Contenuto</label>
-          <textarea id="body" formControlName="body" placeholder="Scrivi qui…"
-            [class.invalid]="isInvalid('body')"></textarea>
+          <app-markdown-editor inputId="body" formControlName="body"
+            [invalid]="isInvalid('body')"></app-markdown-editor>
           <small class="error" *ngIf="showError('body','required')">Contenuto obbligatorio</small>
         </div>
 

@@ -1,14 +1,11 @@
 import { Routes } from '@angular/router';
 
 import { ArticlesListComponent } from './pages/articles-list/articles-list.component';
-import { ArticleDetailComponent } from './pages/article-detail/article-detail.component';
 import { LoginComponent } from './pages/login/login.component';
 import { RegisterComponent } from './pages/register/register.component';
-import { ArticleCreateComponent } from './pages/article-create/article-create';
 import { ModerationComponent } from './pages/moderation/moderation.component';
 import { WriterArticlesComponent } from './pages/writer/writer-articles.component';
 import { roleGuard } from './auth/role.guard';
-import { ArticleEditComponent } from './pages/writer/article-edit/article-edit.component';
 import { authGuard } from './auth/auth.guard';
 import { SearchComponent } from './pages/search/search.component';
 import { FeedComponent } from './pages/feed/feed.component';
@@ -28,7 +25,8 @@ export const routes: Routes = [
   // Nel modello social pubblica chiunque sia registrato.
   {
     path: 'articles/create',
-    component: ArticleCreateComponent,
+    // Caricata solo quando serve: contiene l'editor Markdown (marked, DOMPurify, highlight.js)
+    loadComponent: () => import('./pages/article-create/article-create').then(m => m.ArticleCreateComponent),
     canActivate: [authGuard],
   },
 
@@ -46,7 +44,11 @@ export const routes: Routes = [
   // Vecchio indirizzo della pagina di revisione.
   { path: 'review', redirectTo: 'moderation', pathMatch: 'full' },
 
-  { path: 'articles/:id', component: ArticleDetailComponent },
+  // Lazy: il rendering Markdown pesa ~170 kB e serve solo qui, non nella home
+  {
+    path: 'articles/:id',
+    loadComponent: () => import('./pages/article-detail/article-detail.component').then(m => m.ArticleDetailComponent),
+  },
 
   // Profilo pubblico (es. /u/flavio_trettenero), visibile anche senza login.
   {
@@ -91,7 +93,7 @@ export const routes: Routes = [
 
   {
     path: 'writer/articles/:id/edit',
-    component: ArticleEditComponent,
+    loadComponent: () => import('./pages/writer/article-edit/article-edit.component').then(m => m.ArticleEditComponent),
     canActivate: [authGuard],
   },
 

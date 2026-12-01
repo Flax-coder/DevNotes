@@ -70,19 +70,11 @@
   color: var(--muted);
 }
 
+/* Il testo è Markdown: impaginazione e a capo li gestiscono <app-markdown> e .markdown in styles.css */
 .body{
-  line-height: 1.7;
-  white-space: pre-line;
+  display: block;
   color: var(--text);
-}
-
-.body p,
-.body span,
-.body div,
-.body li,
-.body strong,
-.body em{
-  color: inherit;
+  margin-bottom: 18px;
 }
 
 .gallery{

@@ -1,0 +1,44 @@
+<div class="md-editor" [class.invalid]="invalid">
+  <div class="tabs" role="tablist" aria-label="Modalità editor">
+    <button type="button" role="tab" class="tab" [class.active]="tab === 'write'"
+            [attr.aria-selected]="tab === 'write'" (click)="tab = 'write'">
+      Scrivi
+    </button>
+    <button type="button" role="tab" class="tab" [class.active]="tab === 'preview'"
+            [attr.aria-selected]="tab === 'preview'" (click)="tab = 'preview'">
+      Anteprima
+    </button>
+    <button type="button" class="help-toggle" (click)="showHelp = !showHelp" [attr.aria-expanded]="showHelp">
+      Guida Markdown
+    </button>
+  </div>
+
+  <textarea
+    *ngIf="tab === 'write'"
+    [id]="inputId"
+    [rows]="rows"
+    [value]="value"
+    [disabled]="disabled"
+    [placeholder]="placeholder"
+    (input)="onInput($any($event.target).value)"
+    (blur)="onBlur()"
+  ></textarea>
+
+  <div *ngIf="tab === 'preview'" class="preview" role="region" aria-label="Anteprima">
+    <app-markdown *ngIf="value.trim(); else empty" [source]="value"></app-markdown>
+    <ng-template #empty><p class="muted">Niente da mostrare.</p></ng-template>
+  </div>
+
+  <!-- Promemoria: a sinistra cosa scrivi, a destra cosa ottieni -->
+  <dl *ngIf="showHelp" class="help">
+    <dt><code># Titolo</code></dt>                  <dd>titolo grande (## più piccolo)</dd>
+    <dt><code>**grassetto**</code></dt>            <dd><strong>grassetto</strong></dd>
+    <dt><code>*corsivo*</code></dt>                <dd><em>corsivo</em></dd>
+    <dt><code>`codice`</code></dt>                 <dd>codice nel testo</dd>
+    <dt><code>- voce</code></dt>                   <dd>elenco puntato (1. numerato)</dd>
+    <dt><code>&gt; testo</code></dt>               <dd>citazione</dd>
+    <dt><code>[testo](https://…)</code></dt>       <dd>link</dd>
+    <dt><code>![descrizione](https://…)</code></dt> <dd>immagine</dd>
+    <dt><code>```java</code> … <code>```</code></dt> <dd>blocco di codice colorato (java, ts, sql, bash…)</dd>
+  </dl>
+</div>
