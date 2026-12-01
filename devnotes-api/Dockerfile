@@ -22,9 +22,10 @@ RUN ./mvnw -q -B package -DskipTests
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 
-RUN addgroup -S devnotes && adduser -S devnotes -G devnotes
+# UID/GID numerici: Kubernetes (runAsNonRoot) può verificare che non sia root solo con un numero
+RUN addgroup -S -g 10001 devnotes && adduser -S -u 10001 -G devnotes devnotes
 COPY --from=build /workspace/target/*.jar app.jar
-USER devnotes
+USER 10001:10001
 
 EXPOSE 8080
 

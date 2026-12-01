@@ -1,5 +1,6 @@
 package it.aulab.chronicles.config;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -15,6 +16,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import it.aulab.chronicles.models.Role;
@@ -78,6 +80,15 @@ class AdminBootstrapTest {
         assertEquals("admin", admin.getHandle());
         assertEquals("{hash}", admin.getPassword());
         assertTrue(admin.getRoles().stream().anyMatch(r -> "ROLE_ADMIN".equals(r.getName())));
+    }
+
+    @Test
+    void dueReplicheInsiemeNonFannoFallireLAvvio() {
+        when(roleRepository.findByName("ROLE_ADMIN")).thenReturn(adminRole());
+        when(accountService.handleForNewUser(null, "Admin")).thenReturn("admin_dev");
+        when(userRepository.save(any())).thenThrow(new DataIntegrityViolationException("Duplicate entry"));
+
+        assertDoesNotThrow(() -> bootstrap("admin@test.dev", "password-lunga").run(null));
     }
 
     @Test

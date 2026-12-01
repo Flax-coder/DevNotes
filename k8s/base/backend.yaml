@@ -1,0 +1,66 @@
+# API Spring Boot. Stateless (JWT), quindi si può scalare: due repliche dietro un unico Service.
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+spec:
+  selector:
+    app: backend
+  ports:
+    - name: http
+      port: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: backend
+  strategy:
+    rollingUpdate:
+      maxUnavailable: 0      # durante un aggiornamento resta sempre almeno una replica pronta
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      # Aspetta che MySQL accetti connessioni: evita i riavvii a catena al primo avvio del cluster
+      initContainers:
+        - name: wait-for-mysql
+          image: busybox:1.37
+          command: ["sh", "-c", "until nc -z mysql 3306; do echo 'aspetto MySQL...'; sleep 2; done"]
+          securityContext:
+            runAsUser: 65534
+      containers:
+        - name: backend
+          image: devnotes-api:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: backend-config
+            - secretRef:
+                name: devnotes-secrets
+          # Avvio lento (Flyway, Hibernate): fino a 150 s prima che la liveness possa riavviare il pod
+          startupProbe:
+            httpGet: { path: /actuator/health/liveness, port: http }
+            periodSeconds: 5
+            failureThreshold: 30
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: http }
+            periodSeconds: 15
+          # Readiness include il database: senza DB il pod esce dal Service invece di dare errori
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: http }
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 200m, memory: 512Mi }
+            limits: { memory: 768Mi }   # la JVM usa il 75% (MaxRAMPercentage nel Dockerfile)

@@ -1,0 +1,42 @@
+# Docker Desktop:   kubectl apply -k k8s/overlays/local
+# Poi apri http://localhost:8200
+#
+# Le immagini sono quelle costruite in locale (docker compose build): Kubernetes di
+# Docker Desktop vede le immagini di Docker, non serve un registry.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Ripetuto qui: il namespace della base non si applica alle risorse generate nell'overlay
+# (il Secret finirebbe in "default" e i pod non lo troverebbero)
+namespace: devnotes
+
+resources:
+  - ../../base
+
+# SOLO PER SVILUPPO LOCALE: gli stessi valori di default di compose.yaml.
+# Per un ambiente vero i segreti non vanno nel repository (Sealed Secrets, External Secrets...).
+secretGenerator:
+  - name: devnotes-secrets
+    literals:
+      - MYSQL_ROOT_PASSWORD=devnotes-root
+      - DB_PASSWORD=devnotes-db
+      - JWT_SECRET=solo-per-sviluppo-cambiami-con-32-caratteri-casuali
+      - S3_ACCESS_KEY=devnotes
+      - S3_SECRET_KEY=devnotes-minio-secret
+      - ADMIN_EMAIL=admin@devnotes.local
+      - ADMIN_PASSWORD=admin-devnotes
+      - MAIL_USERNAME=
+      - MAIL_PASSWORD=
+
+patches:
+  # Docker Desktop pubblica i Service LoadBalancer su localhost
+  - target:
+      kind: Service
+      name: frontend
+    patch: |-
+      - op: replace
+        path: /spec/type
+        value: LoadBalancer
+      - op: replace
+        path: /spec/ports/0/port
+        value: 8200

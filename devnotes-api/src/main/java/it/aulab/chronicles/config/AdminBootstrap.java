@@ -8,9 +8,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import it.aulab.chronicles.models.Role;
 import it.aulab.chronicles.models.User;
@@ -56,9 +56,20 @@ public class AdminBootstrap implements ApplicationRunner {
         this.username = username == null || username.isBlank() ? "Admin" : username.trim();
     }
 
+    /**
+     * Niente @Transactional: ogni save ha la sua transazione, così il conflitto sull'email
+     * (due repliche che partono insieme) si può intercettare qui invece di far fallire l'avvio.
+     */
     @Override
-    @Transactional
     public void run(ApplicationArguments args) {
+        try {
+            createAdminIfMissing();
+        } catch (DataIntegrityViolationException e) {
+            log.info("Amministratore creato nel frattempo da un'altra istanza: niente da fare");
+        }
+    }
+
+    private void createAdminIfMissing() {
         if (email.isEmpty() || password.isEmpty()) {
             return; // non configurato: comportamento normale in sviluppo
         }

@@ -5,6 +5,8 @@
 ![Angular](https://img.shields.io/badge/Angular-21-red)
 ![MySQL](https://img.shields.io/badge/MySQL-8-blue)
 ![Flyway](https://img.shields.io/badge/Flyway-migrations-orange)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED)
+![Kubernetes](https://img.shields.io/badge/Kubernetes-Kustomize-326CE5)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 
 **A social network for developers**: publish technical articles in Markdown with syntax-highlighted code, follow other developers, get a personal feed, discover content through tags.
@@ -46,9 +48,14 @@ Things worth a look in the code:
   - Secrets kept out of the repository (`secrets.properties` / environment variables)
   - Uniform JSON error responses with correct HTTP status codes; internal details only in logs
 - **Data**
-  - Database schema versioned with **Flyway** (`V1` baseline → `V5` tags), Hibernate in `validate` mode
+  - Database schema versioned with **Flyway** (`V1` baseline → `V6` default categories), Hibernate in `validate` mode
   - Server-side **pagination** with a stable page format; feed and home counts computed with **aggregate queries** instead of loading collections (no N+1)
-- **Testing**: 114 backend tests (JUnit 5, Mockito, MockMvc, and integration tests on a real MySQL database that roll back after each test) and 14 frontend tests (Vitest)
+- **Containers and Kubernetes**
+  - Multi-stage Docker images running as non-root users; nginx serves the SPA and is the single entry point (`/api` → backend, `/chronicles` → image storage), so no CORS is needed
+  - Configuration entirely through environment variables; health, liveness and readiness probes via Spring Boot Actuator (readiness includes the database)
+  - Kubernetes manifests with **Kustomize** (base + local overlay): MySQL and MinIO as StatefulSets with persistent volumes, 2 replicas of the stateless API with zero-downtime rolling updates, generated ConfigMap / Secret
+  - A fresh environment works on first start: Flyway creates the schema, the API creates the storage bucket and the first admin (from environment variables), and concurrent replicas starting together are handled
+- **Testing**: 130 backend tests (JUnit 5, Mockito, MockMvc, and integration tests on a real MySQL database that roll back after each test) and 14 frontend tests (Vitest)
 - **Frontend**: standalone components, lazy-loaded routes, reusable form controls (`ControlValueAccessor`) for tags and the Markdown editor, session-expiry handling via an HTTP interceptor
 
 ---
@@ -61,29 +68,73 @@ Things worth a look in the code:
 | Frontend | Angular 21, TypeScript, RxJS, Bootstrap 5, marked, DOMPurify, highlight.js |
 | Data | MySQL 8, MinIO (S3-compatible object storage for images) |
 | Testing | JUnit 5, Mockito, MockMvc, Vitest |
-| Tooling | Maven, npm, Docker Compose |
+| Infrastructure | Docker, Docker Compose, Kubernetes, Kustomize, nginx, Spring Boot Actuator |
+| Tooling | Maven, npm |
 
 ---
 
 ## 🏗️ Architecture
 
+In containers (Docker Compose or Kubernetes) everything is served from a single origin:
+
 ```mermaid
 flowchart LR
-    Browser["Angular SPA<br/>(localhost:4200)"] -- "REST + JWT" --> API["Spring Boot API<br/>(localhost:8080)"]
+    Browser -- "HTTP" --> Web["nginx<br/>Angular SPA"]
+    Web -- "/api/*" --> API["Spring Boot API<br/>(2 replicas on Kubernetes)"]
+    Web -- "/chronicles/*" --> S3[("MinIO<br/>images")]
     API -- "JPA / Flyway" --> DB[("MySQL")]
-    API -- "S3 API" --> S3[("MinIO<br/>images")]
-    Browser -- "image URLs" --> S3
+    API -- "S3 API" --> S3
 ```
 
 ```text
 devnotes-api/   Spring Boot backend: controllers → services → repositories, DTOs, Flyway migrations
 devnotes-web/   Angular frontend: pages, shared components, services, guards, interceptor
+k8s/            Kubernetes manifests: base/ (all resources) + overlays/local/ (Docker Desktop)
+compose.yaml    The whole stack with Docker Compose
 screenshots/    Images used in this README
 ```
 
 ---
 
 ## ▶️ Running locally
+
+Three options, from the quickest to the one for development. The first two only need Docker.
+
+### Option 1 — Docker Compose
+
+```bash
+docker compose up --build
+```
+
+Open **http://localhost:8100** and log in as `admin@devnotes.local` / `admin-devnotes`, or register a new account.
+The default values are for local use only: copy `.env.example` to `.env` to change passwords, the JWT secret, the admin account or the ports.
+
+### Option 2 — Kubernetes (Docker Desktop)
+
+Enable Kubernetes in Docker Desktop, then:
+
+```bash
+docker compose build                       # builds devnotes-api:local and devnotes-web:local
+kubectl apply -k k8s/overlays/local        # everything goes into the "devnotes" namespace
+kubectl -n devnotes get pods               # wait until all pods are Running and 1/1
+```
+
+Open **http://localhost:8200** (same admin account as above).
+
+```bash
+# after changing the code: rebuild and restart the pods
+docker compose build && kubectl -n devnotes rollout restart deploy/backend deploy/frontend
+
+# MinIO console on http://localhost:9201 (devnotes / devnotes-minio-secret)
+kubectl -n devnotes port-forward svc/minio 9201:9001
+
+# remove everything, data included
+kubectl delete -k k8s/overlays/local
+```
+
+The secrets in `k8s/overlays/local` are development values; a real environment would keep them out of the repository (e.g. Sealed Secrets or External Secrets).
+
+### Option 3 — Development mode (hot reload)
 
 **Prerequisites:** Java 21, Node.js 22, MySQL 8, Docker (for MinIO).
 
@@ -118,7 +169,7 @@ screenshots/    Images used in this README
    npm start
    ```
 
-Open **http://localhost:4200** and register an account. To make it an administrator:
+Open **http://localhost:4200** and register an account. To create an administrator, start the backend once with the `ADMIN_EMAIL` and `ADMIN_PASSWORD` environment variables (an existing user with that email is promoted), or run:
 ```sql
 INSERT INTO users_roles (user_id, role_id)
 SELECT u.id, r.id FROM users u, roles r
@@ -171,7 +222,7 @@ cd devnotes-web && npm test        # frontend
 
 ## 🗺️ Roadmap
 
-- Public deployment
+- Public deployment (a managed Kubernetes cluster or a small VPS with the same images)
 - Admin tools for tags and moderation reports
 - Notifications (new followers, likes, comments)
 
