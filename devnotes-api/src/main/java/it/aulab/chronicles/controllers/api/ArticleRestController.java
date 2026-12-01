@@ -16,7 +16,6 @@ import it.aulab.chronicles.models.User;
 import it.aulab.chronicles.repositories.UserRepository;
 import it.aulab.chronicles.services.ArticleService;
 
-@CrossOrigin(origins = "http://localhost:4200")
 @RestController
 @RequestMapping("/api/articles")
 public class ArticleRestController {

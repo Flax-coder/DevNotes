@@ -1,0 +1,13 @@
+# Non inviare a Docker build ciò che non serve (o che non deve finire nell'immagine)
+target/
+.idea/
+.vscode/
+*.iml
+sql/
+HELP.md
+docker-compose.yml
+Dockerfile
+
+# Segreti locali: MAI dentro un'immagine
+secrets.properties
+.env

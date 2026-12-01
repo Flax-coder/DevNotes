@@ -1,6 +1,11 @@
 {
   "properties": [
     {
+      "name": "app.cors.allowed-origins",
+      "type": "java.util.List<java.lang.String>",
+      "description": "Origini ammesse dal CORS (es. http://localhost:4200). Variabile d'ambiente CORS_ALLOWED_ORIGINS."
+    },
+    {
       "name": "storage.s3.endpoint",
       "type": "java.lang.String",
       "description": "URL dell'endpoint S3 compatibile (MinIO in locale)."
@@ -29,6 +34,28 @@
       "name": "storage.s3.public-base-url",
       "type": "java.lang.String",
       "description": "URL pubblico di base con cui vengono costruiti i link alle immagini."
+    },
+    {
+      "name": "storage.s3.auto-create-bucket",
+      "type": "java.lang.Boolean",
+      "description": "Crea il bucket all'avvio se manca e lo rende leggibile pubblicamente.",
+      "defaultValue": true
+    },
+    {
+      "name": "app.admin.email",
+      "type": "java.lang.String",
+      "description": "Email del primo amministratore, creato all'avvio se non ne esiste nessuno. Variabile ADMIN_EMAIL."
+    },
+    {
+      "name": "app.admin.password",
+      "type": "java.lang.String",
+      "description": "Password del primo amministratore (minimo 8 caratteri). Variabile ADMIN_PASSWORD."
+    },
+    {
+      "name": "app.admin.username",
+      "type": "java.lang.String",
+      "description": "Nome visualizzato del primo amministratore. Variabile ADMIN_USERNAME.",
+      "defaultValue": "Admin"
     },
     {
       "name": "jwt.secret",

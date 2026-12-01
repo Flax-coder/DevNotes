@@ -1,0 +1,87 @@
+# =====================================================================
+# DevNotes - tutto lo stack con un comando:   docker compose up --build
+# Poi apri http://localhost:8100  (porta cambiabile con WEB_PORT)
+#
+# Porte scelte per NON scontrarsi con l'ambiente di sviluppo
+# (MySQL 3306, MinIO 9000/9001, backend 8080, ng serve 4200).
+# Segreti: valori di sviluppo qui sotto; per altri ambienti usa un file .env
+# (vedi .env.example) o le variabili d'ambiente.
+# =====================================================================
+name: devnotes
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: devnotes
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-devnotes-root}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-devnotes-root}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # MinIO non pubblica più immagini su Docker Hub: usiamo la build di Chainguard
+  # (minimale, gira come utente non root). Non contiene wget/curl/mc, quindi niente
+  # healthcheck: è il backend a riprovare finché lo storage non risponde.
+  # Il bucket lo crea il backend all'avvio (S3BucketInitializer).
+  minio:
+    image: cgr.dev/chainguard/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-devnotes}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-devnotes-minio-secret}
+    volumes:
+      - minio-data:/data
+    ports:
+      - "127.0.0.1:${MINIO_CONSOLE_PORT:-9101}:9001"   # console web di MinIO (facoltativa)
+
+  backend:
+    build: ./devnotes-api
+    image: devnotes-api:local
+    depends_on:
+      mysql:
+        condition: service_healthy
+      minio:
+        condition: service_started
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/devnotes
+      DB_USERNAME: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-devnotes-root}
+      JWT_SECRET: ${JWT_SECRET:-solo-per-sviluppo-cambiami-con-32-caratteri-casuali}
+      # Primo amministratore, creato solo se nel DB non ce n'è nessuno
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@devnotes.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin-devnotes}
+      S3_ENDPOINT: http://minio:9000
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-devnotes}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-devnotes-minio-secret}
+      S3_PUBLIC_BASE_URL: /chronicles        # le immagini passano da nginx, stesso host
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      LOG_JPA_LEVEL: INFO
+      LOG_SQL_LEVEL: INFO
+      LOG_SQL_PARAMS_LEVEL: INFO
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health/readiness"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 10
+
+  frontend:
+    build: ./devnotes-web
+    image: devnotes-web:local
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      BACKEND_URL: http://backend:8080
+      STORAGE_URL: http://minio:9000
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8100}:80"
+
+volumes:
+  mysql-data:
+  minio-data:

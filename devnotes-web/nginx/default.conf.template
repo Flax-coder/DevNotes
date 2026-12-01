@@ -1,0 +1,45 @@
+# nginx per l'immagine del frontend.
+# È un template: all'avvio l'immagine ufficiale di nginx sostituisce le ${VARIABILI}
+# con le variabili d'ambiente del container (BACKEND_URL, STORAGE_URL).
+
+server {
+    listen 80;
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # Upload di immagini: stesso limite del backend (spring.servlet.multipart.max-request-size)
+    client_max_body_size 50m;
+
+    # "^~": questi prefissi vincono sulle regole con espressione regolare più sotto
+    # (altrimenti /chronicles/foto.png finirebbe nella regola dei file statici -> 404).
+
+    # API -> backend Spring Boot (stesso host del frontend: niente CORS)
+    location ^~ /api/ {
+        proxy_pass ${BACKEND_URL};
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # Immagini -> MinIO (bucket "chronicles", lettura pubblica)
+    location ^~ /chronicles/ {
+        proxy_pass ${STORAGE_URL};
+        proxy_set_header Host $proxy_host;
+    }
+
+    # File statici di Angular con hash nel nome: si possono tenere in cache a lungo
+    location ~* \.(?:js|css|woff2?|ttf|svg|png|jpg|jpeg|gif|ico|webp)$ {
+        expires 30d;
+        add_header Cache-Control "public, immutable";
+        try_files $uri =404;
+    }
+
+    # SPA: ogni altro percorso (es. /u/flavio, /tag/java) è una rotta di Angular
+    location / {
+        add_header Cache-Control "no-cache";
+        try_files $uri $uri/ /index.html;
+    }
+}
