@@ -1,0 +1,85 @@
+<div class="page">
+  <div class="container">
+    <h1 class="page-title">Modifica articolo</h1>
+
+    <div class="form-card">
+      <div class="state" *ngIf="loading">Caricamento...</div>
+      <div class="state error" *ngIf="!loading && error">{{ error }}</div>
+
+      <form *ngIf="!loading" [formGroup]="form" (ngSubmit)="save()">
+        <div class="mb-3">
+          <label class="form-label">Titolo</label>
+          <input type="text" class="form-control" formControlName="title" />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="editContent">Contenuto</label>
+          <app-markdown-editor inputId="editContent" formControlName="content"></app-markdown-editor>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="editTags">Tag</label>
+          <app-tag-input inputId="editTags" formControlName="tags"></app-tag-input>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Categoria</label>
+
+          <select class="form-select" formControlName="categoryId">
+            <option [ngValue]="null" disabled hidden>Seleziona categoria</option>
+
+            <option *ngFor="let c of categories" [ngValue]="c.id">
+              {{ c.name }}
+            </option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Immagini</label>
+
+          <div class="images-grid" *ngIf="images.length > 0; else noImgs">
+            <div class="image-item" *ngFor="let img of images">
+              <img class="thumb" [src]="img.path" alt="image" />
+
+              <button
+                type="button"
+                class="btn btn-sm btn-danger image-remove"
+                (click)="deleteOneImage(img)"
+                [disabled]="img.id ? deleting.has(img.id) : false"
+              >
+                {{ img.id && deleting.has(img.id) ? '...' : 'X' }}
+              </button>
+            </div>
+          </div>
+
+          <ng-template #noImgs>
+            <div class="muted">Nessuna immagine per questo articolo.</div>
+          </ng-template>
+        </div>
+
+        <div class="add-image-row">
+          <input type="file" multiple (change)="onNewFilesChange($event)" />
+
+          <button
+            type="button"
+            class="btn btn-outline-dark btn-sm"
+            (click)="uploadNewImages()"
+            [disabled]="!newFiles.length || uploading"
+          >
+            {{ uploading ? 'Caricamento...' : 'Aggiungi immagini' }}
+          </button>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" type="submit" [disabled]="!canSave()">
+            {{ saving ? 'Salvataggio...' : 'Salva modifiche' }}
+          </button>
+
+          <button class="btn btn-outline-secondary" type="button" (click)="cancel()">
+            Annulla
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

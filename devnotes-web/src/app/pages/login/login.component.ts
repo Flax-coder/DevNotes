@@ -1,0 +1,88 @@
+import { Component, DestroyRef, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { finalize } from 'rxjs/operators';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AuthService } from '../../auth/auth.service';
+
+type LoginForm = {
+  email: string;
+  password: string;
+};
+
+@Component({
+  selector: 'app-login',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule, RouterModule],
+  templateUrl: './login.component.html',
+  styleUrl: './login.component.css',
+})
+export class LoginComponent {
+  private destroyRef = inject(DestroyRef);
+
+  loading = false;
+  serverError = '';
+  submitted = false;
+  showPwd = false;
+  success = '';
+
+  private fb = inject(FormBuilder);
+  private auth = inject(AuthService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+
+  form = this.fb.nonNullable.group({
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', [Validators.required, Validators.minLength(8)]],
+  });
+
+ constructor() {
+    this.route.queryParamMap.subscribe((p) => {
+      if (p.get('registered') === '1') {
+        this.success = 'Registrazione completata! Ora puoi effettuare il login.';
+      }
+      if (p.get('emailChanged') === '1') {
+        this.success = 'Email aggiornata. Accedi con la nuova email.';
+      }
+      if (p.get('expired') === '1') {
+        this.success = 'La sessione è scaduta: accedi di nuovo per continuare.';
+      }
+    });
+  }
+
+  isInvalid(name: keyof LoginForm): boolean {
+    const c = this.form.controls[name];
+    return c.invalid && (c.touched || this.submitted);
+  }
+
+  showError(name: keyof LoginForm, errorKey: string): boolean {
+    const c = this.form.controls[name];
+    return c.hasError(errorKey) && (c.touched || this.submitted);
+  }
+
+  onSubmit(): void {
+    this.submitted = true;
+    this.serverError = '';
+
+    if (this.form.invalid || this.loading) return;
+
+    this.loading = true;
+
+    const payload: LoginForm = this.form.getRawValue();
+
+    this.auth
+      .login(payload)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => (this.loading = false))
+      )
+      .subscribe({
+        next: () => this.router.navigateByUrl('/'),
+        error: (err) => {
+          this.serverError =
+            err?.status === 401 ? 'Credenziali errate' : 'Errore durante il login';
+        },
+      });
+  }
+}

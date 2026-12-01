@@ -1,0 +1,32 @@
+<div class="container">
+  <h1 class="title">Diventa moderatore</h1>
+
+  <p class="muted">
+    Su DevNotes tutti possono pubblicare. I moderatori aiutano a tenere la community pulita:
+    possono nascondere gli articoli non adatti e ripristinarli. Raccontaci perché vorresti farlo.
+  </p>
+
+  <form class="card" [formGroup]="form" (ngSubmit)="submit()">
+    <label class="label" for="careerBody">Motivazione</label>
+    <textarea
+      id="careerBody"
+      class="input textarea"
+      rows="6"
+      formControlName="body"
+      placeholder="Esempio: Frequento la community da... Mi piacerebbe aiutare a..."
+    ></textarea>
+
+    <div class="hint" *ngIf="form.controls.body.touched && form.controls.body.invalid">
+      Inserisci almeno 10 caratteri (max 1000).
+    </div>
+
+    <p *ngIf="error" class="error">{{ error }}</p>
+    <p *ngIf="success" class="success">{{ success }}</p>
+
+    <div class="actions">
+      <button class="btn" type="submit" [disabled]="saving">
+        {{ saving ? 'Invio...' : 'Invia richiesta' }}
+      </button>
+    </div>
+  </form>
+</div>

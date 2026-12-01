@@ -1,0 +1,30 @@
+<section class="follow-list">
+  <a class="back" [routerLink]="['/u', handle]">← &#64;{{ handle }}</a>
+
+  <h1>{{ title() }} <span class="muted" *ngIf="!loading && !notFound">({{ total }})</span></h1>
+
+  <p *ngIf="loading" class="muted">Caricamento…</p>
+  <p *ngIf="notFound" class="muted">Utente non trovato.</p>
+  <p *ngIf="error" class="error">{{ error }}</p>
+
+  <p *ngIf="!loading && !notFound && !error && people.length === 0" class="muted">{{ emptyMessage() }}</p>
+
+  <ul class="people" *ngIf="people.length > 0">
+    <li *ngFor="let p of people">
+      <a class="person" [routerLink]="['/u', p.handle]">
+        <img *ngIf="p.avatarUrl; else initialAvatar" class="avatar" [src]="p.avatarUrl" alt="" />
+        <ng-template #initialAvatar><span class="avatar avatar-initial" aria-hidden="true">{{ initial(p.displayName) }}</span></ng-template>
+        <span class="who">
+          <strong>{{ p.displayName }}</strong>
+          <span class="muted">&#64;{{ p.handle }}<ng-container *ngIf="p.roleTitle"> · {{ p.roleTitle }}</ng-container></span>
+        </span>
+      </a>
+    </li>
+  </ul>
+
+  <div class="load-more-wrap" *ngIf="hasNext">
+    <button type="button" class="load-more" [disabled]="loadingMore" (click)="loadMore()">
+      {{ loadingMore ? 'Caricamento…' : 'Carica altri' }}
+    </button>
+  </div>
+</section>

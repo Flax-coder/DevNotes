@@ -1,0 +1,42 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../environments/environment';
+import { Observable } from 'rxjs';
+
+export type MeDto = {
+  id: number;
+  username: string;
+  email: string;
+  roles: string[];
+};
+
+export type UpdateMeRequest = {
+  username: string;
+  email: string;
+  /** Nuova password (facoltativa). */
+  password?: string;
+  /** Password attuale: obbligatoria per cambiare email o password. */
+  currentPassword?: string;
+};
+
+/** Se reloginRequired è true (email cambiata) il token attuale non vale più. */
+export type UpdateMeResponse = { ok: boolean; reloginRequired: boolean };
+
+@Injectable({ providedIn: 'root' })
+export class ProfileService {
+  private baseUrl = `${environment.apiBaseUrl}/api/users/me`;
+
+  constructor(private http: HttpClient) {}
+
+  me(): Observable<MeDto> {
+    return this.http.get<MeDto>(this.baseUrl);
+  }
+
+  update(payload: UpdateMeRequest) {
+    return this.http.put<UpdateMeResponse>(this.baseUrl, payload);
+  }
+
+  deleteMe(currentPassword: string) {
+    return this.http.delete<void>(this.baseUrl, { body: { currentPassword } });
+  }
+}

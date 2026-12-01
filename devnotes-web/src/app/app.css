@@ -1,0 +1,40 @@
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 18px;
+  background: transparent;
+}
+
+.page {
+  padding: 32px 0;
+}
+
+.page-title {
+  text-align: center;
+  font-weight: 700;
+  margin-bottom: 28px;
+}
+
+.form-card {
+  max-width: 760px;
+  margin: 0 auto;
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  border-radius: 14px;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.06);
+  padding: 22px;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+app-root,
+router-outlet + *,
+main,
+section {
+  background: var(--bg);
+  color: var(--text);
+}

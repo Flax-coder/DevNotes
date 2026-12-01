@@ -1,0 +1,111 @@
+<section class="auth">
+  <div class="card">
+    <h1>Registrati</h1>
+    <p class="subtitle">Crea un account per iniziare</p>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+
+      <div class="field">
+        <label for="username">Nome</label>
+        <input
+          id="username"
+          type="text"
+          formControlName="username"
+          autocomplete="name"
+          placeholder="Mario Rossi"
+          [class.invalid]="isInvalid('username')"
+        />
+        <small class="error" *ngIf="showError('username','required')">Nome obbligatorio</small>
+        <small class="error" *ngIf="showError('username','minlength')">Minimo 3 caratteri</small>
+      </div>
+
+      <div class="field">
+        <label for="handle">Handle pubblico</label>
+        <div class="handle-input">
+          <span class="handle-prefix" aria-hidden="true">&#64;</span>
+          <input
+            id="handle"
+            type="text"
+            formControlName="handle"
+            autocomplete="username"
+            placeholder="mario_rossi"
+            (input)="onHandleTyped()"
+            [class.invalid]="isInvalid('handle')"
+          />
+        </div>
+        <small class="hint">Il tuo profilo sarà su /u/{{ form.controls.handle.value || 'handle' }}. {{ handleRules }}</small>
+        <small class="error" *ngIf="showError('handle','required')">Handle obbligatorio</small>
+        <small class="error" *ngIf="showError('handle','pattern')">Formato non valido</small>
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+          placeholder="nome@dominio.it"
+          [class.invalid]="isInvalid('email')"
+        />
+        <small class="error" *ngIf="showError('email','required')">Email obbligatoria</small>
+        <small class="error" *ngIf="showError('email','email')">Formato email non valido</small>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+
+        <div class="password-row">
+          <input
+            id="password"
+            [type]="showPwd ? 'text' : 'password'"
+            formControlName="password"
+            autocomplete="new-password"
+            placeholder="••••••••"
+            [class.invalid]="isInvalid('password')"
+          />
+          <button type="button" class="ghost" (click)="showPwd = !showPwd">
+            {{ showPwd ? 'Nascondi' : 'Mostra' }}
+          </button>
+        </div>
+
+        <small class="error" *ngIf="showError('password','required')">Password obbligatoria</small>
+        <small class="error" *ngIf="showError('password','minlength')">Minimo 8 caratteri</small>
+      </div>
+
+      <div class="field">
+        <label for="passwordConfirm">Conferma password</label>
+
+        <div class="password-row">
+          <input
+            id="passwordConfirm"
+            [type]="showPwdConfirm ? 'text' : 'password'"
+            formControlName="passwordConfirm"
+            autocomplete="new-password"
+            placeholder="••••••••"
+            [class.invalid]="isInvalid('passwordConfirm') || (submitted && form.hasError('passwordMismatch'))"
+          />
+          <button type="button" class="ghost" (click)="showPwdConfirm = !showPwdConfirm">
+            {{ showPwdConfirm ? 'Nascondi' : 'Mostra' }}
+          </button>
+        </div>
+
+        <small class="error" *ngIf="showError('passwordConfirm','required')">Conferma obbligatoria</small>
+        <small class="error" *ngIf="submitted && form.hasError('passwordMismatch')">
+          Le password non coincidono
+        </small>
+      </div>
+
+      <button class="primary" type="submit" [disabled]="form.invalid || loading || form.hasError('passwordMismatch')">
+        <span *ngIf="!loading">Crea account</span>
+        <span *ngIf="loading">Creazione…</span>
+      </button>
+
+      <p class="server-error" *ngIf="serverError">{{ serverError }}</p>
+
+      <div class="links">
+        <a routerLink="/login">Hai già un account? Login</a>
+      </div>
+    </form>
+  </div>
+</section>

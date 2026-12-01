@@ -1,0 +1,178 @@
+<a routerLink="/" class="back">← Torna agli articoli</a>
+
+<p *ngIf="loading">Caricamento...</p>
+<p *ngIf="error">{{ error }}</p>
+
+<div *ngIf="!loading && !error && article" class="detail">
+  <h1 class="title">{{ article.title }}</h1>
+
+  <div class="meta">
+    <ng-container *ngIf="article.authorName">
+      <a *ngIf="article.authorHandle; else authorText" class="author-link" [routerLink]="['/u', article.authorHandle]">👤 {{ article.authorName }}</a>
+      <ng-template #authorText><span>👤 {{ article.authorName }}</span></ng-template>
+    </ng-container>
+    <span *ngIf="article.categoryName">🏷️ {{ article.categoryName }}</span>
+    <span *ngIf="article.publishDate">🗓️ {{ article.publishDate }}</span>
+  </div>
+
+  <div class="tag-chips" *ngIf="article.tags?.length">
+    <a *ngFor="let t of article.tags" class="tag-chip" [routerLink]="['/tag', t]">#{{ t }}</a>
+  </div>
+
+  <div class="carousel-wrap" *ngIf="validImages(article).length > 0">
+    <div id="articleCarousel" class="carousel slide" data-bs-ride="carousel">
+      <div class="carousel-indicators" *ngIf="validImages(article).length > 1">
+        <button
+          *ngFor="let _ of validImages(article); let i = index"
+          type="button"
+          data-bs-target="#articleCarousel"
+          [attr.data-bs-slide-to]="i"
+          [class.active]="i === 0"
+          [attr.aria-current]="i === 0 ? 'true' : null"
+          [attr.aria-label]="'Slide ' + (i + 1)"
+        ></button>
+      </div>
+
+      <div class="carousel-inner">
+        <div
+          *ngFor="let img of validImages(article); let i = index; trackBy: trackImageById"
+          class="carousel-item"
+          [class.active]="i === 0"
+        >
+          <img
+            class="d-block w-100 hero"
+            [src]="img.path"
+            (error)="onImgError($event)"
+            alt="Immagine articolo"
+          />
+        </div>
+      </div>
+
+      <button
+        *ngIf="validImages(article).length > 1"
+        class="carousel-control-prev"
+        type="button"
+        data-bs-target="#articleCarousel"
+        data-bs-slide="prev"
+      >
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Precedente</span>
+      </button>
+
+      <button
+        *ngIf="validImages(article).length > 1"
+        class="carousel-control-next"
+        type="button"
+        data-bs-target="#articleCarousel"
+        data-bs-slide="next"
+      >
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Successivo</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="gallery" *ngIf="validImages(article).length > 0">
+    <button
+      type="button"
+      class="thumb-btn"
+      *ngFor="let img of validImages(article); let i = index; trackBy: trackImageById"
+      data-bs-target="#articleCarousel"
+      [attr.data-bs-slide-to]="i"
+      [attr.aria-label]="'Vai a immagine ' + (i + 1)"
+    >
+      <img
+        class="thumb"
+        [src]="img.path"
+        (error)="onImgError($event)"
+        alt="Immagine articolo"
+      />
+    </button>
+  </div>
+
+  <h3 class="subtitle" *ngIf="article.subtitle">{{ article.subtitle }}</h3>
+
+  <!-- Testo dell'articolo in Markdown, convertito in HTML sicuro -->
+  <app-markdown class="body" [source]="article.body"></app-markdown>
+
+  <section class="article-actions">
+    <button
+      *ngIf="auth.isLoggedIn(); else likeLogin"
+      type="button"
+      class="like-btn"
+      [class.active]="liked"
+      [attr.aria-pressed]="liked"
+      [disabled]="liking"
+      (click)="toggleLike()"
+    >
+      {{ liked ? '👍 Ti piace' : '👍 Like' }}
+    </button>
+
+    <ng-template #likeLogin>
+      <a class="like-btn" routerLink="/login">👍 Accedi per mettere like</a>
+    </ng-template>
+
+    <span class="action-count">{{ likesCount }} like</span>
+    <span class="action-count">💬 {{ comments.length }} commenti</span>
+  </section>
+
+  <section class="comments-section">
+    <h2>Commenti</h2>
+
+    <p *ngIf="!auth.isLoggedIn()" class="comments-muted">
+      <a routerLink="/login">Accedi</a> o <a routerLink="/register">registrati</a> per commentare.
+    </p>
+
+    <div class="comment-form" *ngIf="auth.isLoggedIn()">
+      <textarea
+        [(ngModel)]="commentBody"
+        placeholder="Scrivi un commento..."
+        rows="3"
+        maxlength="1000"
+        aria-describedby="comment-markdown-hint"
+      ></textarea>
+      <small id="comment-markdown-hint" class="comments-muted">
+        Puoi usare **grassetto**, *corsivo*, [link](https://…), `codice` e blocchi ``` di codice.
+      </small>
+
+      <button
+        type="button"
+        class="comment-submit"
+        [disabled]="submittingComment || !commentBody.trim()"
+        (click)="submitComment()"
+      >
+        {{ submittingComment ? 'Pubblicazione...' : 'Pubblica commento' }}
+      </button>
+    </div>
+
+    <p *ngIf="commentsLoading" class="comments-muted">
+      Caricamento commenti...
+    </p>
+
+    <p *ngIf="commentsError" class="comments-error">
+      {{ commentsError }}
+    </p>
+
+    <div *ngIf="!commentsLoading && comments.length === 0" class="comments-empty">
+      Nessun commento ancora. Sii il primo a commentare.
+    </div>
+
+    <div class="comments-list" *ngIf="comments.length > 0">
+      <article
+        class="comment-card"
+        *ngFor="let comment of comments; trackBy: trackCommentById"
+      >
+        <div class="comment-header">
+          <a *ngIf="comment.authorHandle; else commentAuthorText" class="author-link" [routerLink]="['/u', comment.authorHandle]">
+            <strong>{{ comment.authorName || 'Utente' }}</strong>
+          </a>
+          <ng-template #commentAuthorText><strong>{{ comment.authorName || 'Utente' }}</strong></ng-template>
+          <span *ngIf="comment.createdAt">{{ comment.createdAt }}</span>
+        </div>
+
+        <!-- Commenti: Markdown ridotto (niente titoli, immagini, tabelle) -->
+        <app-markdown [source]="comment.body" mode="basic"></app-markdown>
+      </article>
+    </div>
+  </section>
+</div>

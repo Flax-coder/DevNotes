@@ -1,0 +1,92 @@
+<section class="page">
+  <div class="container">
+    <div class="panel">
+      <h1 class="page-title">Moderazione</h1>
+      <p class="page-subtitle">
+        Gli articoli vengono pubblicati subito: qui puoi nascondere quelli non adatti e ripristinarli.
+      </p>
+
+      <div class="tabs" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          class="tab"
+          [class.active]="tab === 'PUBLISHED'"
+          [attr.aria-selected]="tab === 'PUBLISHED'"
+          (click)="showTab('PUBLISHED')"
+        >
+          Pubblicati
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="tab"
+          [class.active]="tab === 'HIDDEN'"
+          [attr.aria-selected]="tab === 'HIDDEN'"
+          (click)="showTab('HIDDEN')"
+        >
+          Nascosti
+        </button>
+      </div>
+
+      <p class="info" *ngIf="loading">Caricamento…</p>
+      <p class="server-error" *ngIf="error">{{ error }}</p>
+
+      <p class="info" *ngIf="!loading && !error && items.length === 0">
+        {{ tab === 'HIDDEN' ? 'Nessun articolo nascosto.' : 'Nessun articolo pubblicato.' }}
+      </p>
+
+      <div class="list" *ngIf="items.length > 0">
+        <article class="card" *ngFor="let a of items">
+          <div class="card-body">
+            <h3 class="card-title">{{ a.title }}</h3>
+            <p class="card-subtitle" *ngIf="a.subtitle">{{ a.subtitle }}</p>
+
+            <div class="meta">
+              <span *ngIf="a.authorName">Autore: <b>{{ a.authorName }}</b></span>
+              <span *ngIf="a.categoryName">Categoria: <b>{{ a.categoryName }}</b></span>
+              <span *ngIf="a.publishDate">Data: <b>{{ a.publishDate }}</b></span>
+            </div>
+
+            <ng-container *ngIf="a.images?.length as len">
+              <ng-container *ngIf="a.images?.[0]?.path as cover">
+                <div class="review-media">
+                  <img class="review-cover" [src]="cover" alt="Cover articolo" />
+
+                  <div class="review-thumbs" *ngIf="len > 1">
+                    <img
+                      *ngFor="let img of a.images?.slice(1, 5) ?? []"
+                      class="review-thumb"
+                      [src]="img.path"
+                      alt="Immagine articolo"
+                    />
+                  </div>
+                </div>
+              </ng-container>
+            </ng-container>
+          </div>
+
+          <div class="card-actions">
+            <button
+              *ngIf="tab === 'PUBLISHED'"
+              class="btn btn-ghost"
+              [disabled]="busy.has(a.id)"
+              (click)="hide(a.id)"
+            >
+              Nascondi
+            </button>
+            <button
+              *ngIf="tab === 'HIDDEN'"
+              class="btn btn-primary"
+              [disabled]="busy.has(a.id)"
+              (click)="restore(a.id)"
+            >
+              Ripristina
+            </button>
+            <a class="btn btn-link" [routerLink]="['/articles', a.id]">Apri</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
