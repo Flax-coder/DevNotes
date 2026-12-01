@@ -24,6 +24,9 @@ public final class Handles {
             "feed", "search", "settings", "u", "user", "users", "devnotes", "support",
             "suggestions");
 
+    /** Handle proposto quando dal nome non si ricava nulla di valido (non è una parola riservata). */
+    static final String FALLBACK = "dev";
+
     private Handles() {}
 
     /** Forma canonica: senza spazi ai bordi e in minuscolo (gli handle non distinguono le maiuscole). */
@@ -44,7 +47,7 @@ public final class Handles {
      * Gli accenti vengono tolti ("Niccolò" -> "niccolo"). Non garantisce l'unicità.
      */
     public static String suggestFrom(String displayName) {
-        if (displayName == null) return "user";
+        if (displayName == null) return FALLBACK;
 
         String ascii = Normalizer.normalize(displayName, Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "");                     // toglie gli accenti
@@ -53,7 +56,9 @@ public final class Handles {
                 .replaceAll("^_+|_+$", "");                     // niente _ ai bordi
 
         if (slug.length() > 30) slug = slug.substring(0, 30).replaceAll("_+$", "");
-        if (!isValid(slug) || isReserved(slug)) return "user";
+        if (!isValid(slug)) return FALLBACK;
+        // Prima ripiegava su "user", che però è a sua volta riservato.
+        if (isReserved(slug)) return slug + "_dev";             // "Admin" -> "admin_dev"
         return slug;
     }
 }

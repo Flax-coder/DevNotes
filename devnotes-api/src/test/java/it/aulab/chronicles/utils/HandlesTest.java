@@ -28,12 +28,21 @@ class HandlesTest {
             "Flavio Trettenero, flavio_trettenero",
             "Niccolò Rossi,     niccolo_rossi",
             "  Utente  Writer!, utente_writer",
-            "Admin,             user",
-            "42,                user",
-            "Ji,                user"
+            "Admin,             admin_dev",
+            "Support,           support_dev",
+            "42,                dev",
+            "Ji,                dev"
     })
     void suggerimentoDalNome(String displayName, String expected) {
         assertEquals(expected, Handles.suggestFrom(displayName));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Admin", "User", "Me", "42", "Ji", "!!!"})
+    void ilSuggerimentoEMaiRiservatoOInvalido(String displayName) {
+        String handle = Handles.suggestFrom(displayName);
+        assertTrue(Handles.isValid(handle), handle);
+        assertFalse(Handles.isReserved(handle), handle);
     }
 
     @ParameterizedTest
