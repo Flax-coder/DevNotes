@@ -1,0 +1,7 @@
+# Impostazioni personali dell'editor (ogni sotto-progetto ha anche il suo .gitignore)
+.vscode/
+.idea/
+
+# File di sistema
+.DS_Store
+Thumbs.db
