@@ -38,7 +38,8 @@ public interface ArticleRepository extends ListCrudRepository<Article, Long> {
       LOWER(a.title) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR
       LOWER(a.subtitle) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR
       LOWER(a.user.username) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR
-      LOWER(a.category.name) LIKE LOWER(CONCAT('%', :searchTerm, '%'))
+      LOWER(a.category.name) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR
+      EXISTS (SELECT t FROM a.tags t WHERE t.name LIKE LOWER(CONCAT('%', :searchTerm, '%')))
   """)
   List<Article> search(@Param("searchTerm") String searchTerm);
 
@@ -108,6 +109,20 @@ public interface ArticleRepository extends ListCrudRepository<Article, Long> {
              OR a.user.id IN (SELECT f.followedId FROM Follow f WHERE f.followerId = :userId))
       """)
   Page<Article> findFeed(@Param("userId") Long userId, Pageable pageable);
+
+  /** Pagina /tag/{nome}: articoli pubblicati con quel tag, dal più recente. */
+  @Query(value = """
+      SELECT a FROM Article a JOIN a.tags t
+      WHERE t.name = :tagName
+        AND a.status = it.aulab.chronicles.models.ArticleStatus.PUBLISHED
+      ORDER BY a.createdAt DESC, a.id DESC
+      """,
+      countQuery = """
+      SELECT count(a) FROM Article a JOIN a.tags t
+      WHERE t.name = :tagName
+        AND a.status = it.aulab.chronicles.models.ArticleStatus.PUBLISHED
+      """)
+  Page<Article> findPublishedByTag(@Param("tagName") String tagName, Pageable pageable);
 
   /** Riga dei suggerimenti "Persone da seguire". */
   interface AuthorActivity {

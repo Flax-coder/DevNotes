@@ -44,6 +44,7 @@ public class SecurityConfig {
             .requestMatchers("/api/auth/**").permitAll()
             .requestMatchers("/api/admin/**").hasRole("ADMIN")
             .requestMatchers(HttpMethod.GET, "/api/categories/**").permitAll()
+            .requestMatchers(HttpMethod.GET, "/api/tags/**").permitAll()
             .requestMatchers(HttpMethod.GET, "/api/articles").permitAll()
             .requestMatchers(HttpMethod.GET, "/api/articles/search").permitAll()
             .requestMatchers(HttpMethod.GET, "/api/articles/{id:\\d+}").permitAll()

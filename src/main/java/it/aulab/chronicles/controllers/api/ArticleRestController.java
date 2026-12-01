@@ -38,9 +38,11 @@ public class ArticleRestController {
     public ArticleApiDto store(
             @ModelAttribute Article article,
             Principal principal,
-            @RequestParam(name = "file", required = false) MultipartFile[] file
+            @RequestParam(name = "file", required = false) MultipartFile[] file,
+            // "tagNames" e non "tags": un parametro "tags" verrebbe legato a Article.tags (Set<Tag>)
+            @RequestParam(name = "tagNames", required = false) String tagNames
     ) {
-        return articleService.create(article, principal, file);
+        return articleService.create(article, principal, file, tagNames);
     }
 
     /** Home: articoli pubblicati, paginati (?page=0&size=10). La ricerca è su /search. */
@@ -68,9 +70,10 @@ public class ArticleRestController {
         @PathVariable Long id,
         @ModelAttribute Article article,
         Principal principal,
-        @RequestParam(name="file", required=false) MultipartFile file
+        // Assente = tag invariati; vuoto = nessun tag. Le immagini si gestiscono da /images.
+        @RequestParam(name = "tagNames", required = false) String tagNames
     ) {
-        return articleService.updateMine(id, article, principal, file);
+        return articleService.updateMine(id, article, principal, tagNames);
     }
 
     @DeleteMapping("/{id}")

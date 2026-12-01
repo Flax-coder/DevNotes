@@ -23,6 +23,8 @@ public class ArticleApiDto {
     /** Handle dell'autore, per il link al profilo pubblico (/u/{handle}). */
     private String authorHandle;
     private String categoryName;
+    /** Tag liberi dell'articolo, in ordine alfabetico (es. ["java", "spring-boot"]). */
+    private List<String> tags;
     private String imageUrl;
     private List<ImageApiDto> images;
     private Long imagesCount;

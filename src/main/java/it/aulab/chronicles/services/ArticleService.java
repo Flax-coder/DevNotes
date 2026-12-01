@@ -22,12 +22,14 @@ import it.aulab.chronicles.dtos.api.PageDto;
 import it.aulab.chronicles.models.Article;
 import it.aulab.chronicles.models.ArticleStatus;
 import it.aulab.chronicles.models.Image;
+import it.aulab.chronicles.models.Tag;
 import it.aulab.chronicles.models.User;
 import it.aulab.chronicles.repositories.ArticleRepository;
 import it.aulab.chronicles.repositories.CommentRepository;
 import it.aulab.chronicles.repositories.PostLikeRepository;
 import it.aulab.chronicles.repositories.UserRepository;
 import it.aulab.chronicles.utils.SecurityUtils;
+import it.aulab.chronicles.utils.Tags;
 
 @Service
 public class ArticleService {
@@ -37,17 +39,20 @@ public class ArticleService {
     private final ImageService imageService;
     private final PostLikeRepository postLikeRepository;
     private final CommentRepository commentRepository;
+    private final TagService tagService;
 
     public ArticleService(UserRepository userRepository,
                           ArticleRepository articleRepository,
                           ImageService imageService,
                           PostLikeRepository postLikeRepository,
-                          CommentRepository commentRepository) {
+                          CommentRepository commentRepository,
+                          TagService tagService) {
         this.userRepository = userRepository;
         this.articleRepository = articleRepository;
         this.imageService = imageService;
         this.postLikeRepository = postLikeRepository;
         this.commentRepository = commentRepository;
+        this.tagService = tagService;
     }
 
     private ArticleApiDto toApiDto(Article a) {
@@ -63,6 +68,8 @@ public class ArticleService {
         dto.setAuthorName(a.getUser() != null ? a.getUser().getUsername() : null);
         dto.setAuthorHandle(a.getUser() != null ? a.getUser().getHandle() : null);
         dto.setCategoryName(a.getCategory() != null ? a.getCategory().getName() : null);
+        dto.setTags(a.getTags() == null ? List.of()
+                : a.getTags().stream().map(Tag::getName).sorted().toList());
         dto.setImages(
             a.getImages() == null ? List.of()
             : a.getImages().stream()
@@ -132,7 +139,9 @@ public class ArticleService {
         return toApiDto(a);
     }
 
-    public ArticleApiDto create(Article article, Principal principal, MultipartFile[] file) {
+    /** tagNames: tag separati da virgola (es. "java, Spring Boot"), facoltativi. */
+    @Transactional
+    public ArticleApiDto create(Article article, Principal principal, MultipartFile[] file, String tagNames) {
         User user = getUser(principal);
 
         // Dal form arrivano solo i campi dell'articolo: id, stato e date li decide il server.
@@ -142,6 +151,8 @@ public class ArticleService {
         article.setStatus(ArticleStatus.PUBLISHED);
         article.setPublishDate(null);
         article.setCreatedAt(null);
+        // I tag li decide solo tagNames (ignorati eventuali "tags" legati dal form).
+        article.setTags(tagService.resolve(tagNames));
 
         Article saved = articleRepository.save(article);
 
@@ -168,10 +179,12 @@ public class ArticleService {
         return toApiDto(saved);
     }
 
+    /** tagNames: null = tag invariati, "" = togli tutti i tag, "a, b" = sostituisci. */
+    @Transactional
     public ArticleApiDto updateMine(Long id,
                                     Article incoming,
                                     Principal principal,
-                                    MultipartFile file) {
+                                    String tagNames) {
 
         User user = getUser(principal);
 
@@ -184,6 +197,11 @@ public class ArticleService {
         a.setBody(incoming.getBody());
         a.setCategory(incoming.getCategory());
         // Nessuna nuova revisione: con la moderazione a posteriori lo stato non cambia.
+
+        if (tagNames != null) {
+            a.getTags().clear();
+            a.getTags().addAll(tagService.resolve(tagNames));
+        }
 
         Article saved = articleRepository.save(a);
 
@@ -252,6 +270,13 @@ public class ArticleService {
     public PageDto<ArticleApiDto> readPublishedPage(int page, int size, Principal principal) {
         Page<Article> result = articleRepository
                 .findByStatusOrderByCreatedAtDescIdDesc(ArticleStatus.PUBLISHED, pageRequest(page, size));
+        return PageDto.of(result, withCounts(result.getContent(), currentUserIdOrNull(principal)));
+    }
+
+    /** Pagina /tag/{nome}: articoli pubblicati con quel tag, una pagina alla volta. */
+    public PageDto<ArticleApiDto> readByTagPage(String tagName, int page, int size, Principal principal) {
+        Page<Article> result = articleRepository
+                .findPublishedByTag(Tags.normalize(tagName), pageRequest(page, size));
         return PageDto.of(result, withCounts(result.getContent(), currentUserIdOrNull(principal)));
     }
 

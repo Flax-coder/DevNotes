@@ -39,6 +39,7 @@ class ArticleServiceTest {
     @Mock ImageService imageService;
     @Mock PostLikeRepository postLikeRepository;
     @Mock CommentRepository commentRepository;
+    @Mock TagService tagService;
 
     private ArticleService service;
     private User autore;
@@ -48,7 +49,7 @@ class ArticleServiceTest {
     @BeforeEach
     void setUp() {
         service = new ArticleService(userRepository, articleRepository, imageService,
-                postLikeRepository, commentRepository);
+                postLikeRepository, commentRepository, tagService);
 
         autore = new User();
         autore.setId(1L);
@@ -70,7 +71,7 @@ class ArticleServiceTest {
         fromForm.setStatus(ArticleStatus.HIDDEN);
         fromForm.setPublishDate(LocalDate.of(2000, 1, 1));
 
-        service.create(fromForm, principal, null);
+        service.create(fromForm, principal, null, null);
 
         ArgumentCaptor<Article> saved = ArgumentCaptor.forClass(Article.class);
         verify(articleRepository).save(saved.capture());
