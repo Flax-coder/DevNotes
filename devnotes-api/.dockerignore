@@ -3,7 +3,6 @@ target/
 .idea/
 .vscode/
 *.iml
-sql/
 HELP.md
 docker-compose.yml
 Dockerfile

@@ -8,11 +8,11 @@
 		<version>4.0.10</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>it.aulab</groupId>
-	<artifactId>chronicles</artifactId>
+	<groupId>io.github.flaxcoder</groupId>
+	<artifactId>devnotes-api</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>chronicles</name>
-	<description>Demo project for Spring Boot</description>
+	<name>devnotes-api</name>
+	<description>DevNotes REST API: a learning journal and portfolio for developers</description>
 	<url/>
 	<licenses>
 		<license/>

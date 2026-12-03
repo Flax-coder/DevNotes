@@ -52,7 +52,7 @@ Things worth a look in the code:
   - Database schema versioned with **Flyway** (`V1` baseline → `V6` default categories), Hibernate in `validate` mode
   - Server-side **pagination** with a stable page format; feed and home counts computed with **aggregate queries** instead of loading collections (no N+1)
 - **Containers and Kubernetes**
-  - Multi-stage Docker images running as non-root users; nginx serves the SPA and is the single entry point (`/api` → backend, `/chronicles` → image storage), so no CORS is needed
+  - Multi-stage Docker images running as non-root users; nginx serves the SPA and is the single entry point (`/api` → backend, `/media` → image storage), so no CORS is needed
   - Configuration entirely through environment variables; health, liveness and readiness probes via Spring Boot Actuator (readiness includes the database)
   - Kubernetes manifests with **Kustomize** (base + local overlay): MySQL and MinIO as StatefulSets with persistent volumes, 2 replicas of the stateless API with zero-downtime rolling updates, generated ConfigMap / Secret
   - A fresh environment works on first start: Flyway creates the schema, the API creates the storage bucket and the first admin (from environment variables), and concurrent replicas starting together are handled
@@ -82,7 +82,7 @@ In containers (Docker Compose or Kubernetes) everything is served from a single 
 flowchart LR
     Browser -- "HTTP" --> Web["nginx<br/>Angular SPA"]
     Web -- "/api/*" --> API["Spring Boot API<br/>(2 replicas on Kubernetes)"]
-    Web -- "/chronicles/*" --> S3[("MinIO<br/>images")]
+    Web -- "/media/*" --> S3[("MinIO<br/>images")]
     API -- "JPA / Flyway" --> DB[("MySQL")]
     API -- "S3 API" --> S3
 ```
@@ -141,7 +141,7 @@ The secrets in `k8s/overlays/local` are development values; a real environment w
 
 1. **Database** — create an empty schema; Flyway creates the tables on first start:
    ```sql
-   CREATE DATABASE aulabchronicles;
+   CREATE DATABASE devnotes;
    ```
    The default connection is `root` / `root` on `localhost:3306`; override it with the `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` environment variables.
 

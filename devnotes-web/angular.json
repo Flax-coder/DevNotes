@@ -6,7 +6,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "aulab-chronicles-web": {
+    "devnotes-web": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -66,10 +66,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "aulab-chronicles-web:build:production"
+              "buildTarget": "devnotes-web:build:production"
             },
             "development": {
-              "buildTarget": "aulab-chronicles-web:build:development"
+              "buildTarget": "devnotes-web:build:development"
             }
           },
           "defaultConfiguration": "development"

@@ -1,7 +1,7 @@
 # Angular servito da nginx, che fa anche da porta d'ingresso unica:
 #   /            -> app Angular
 #   /api/        -> Service "backend"
-#   /chronicles/ -> Service "minio" (immagini)
+#   /media/      -> Service "minio" (immagini)
 apiVersion: v1
 kind: Service
 metadata:

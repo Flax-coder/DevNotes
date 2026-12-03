@@ -36,7 +36,7 @@ export type RegisterRequest = {
   password: string;
 };
 
-const LS_KEY = 'chronicles_auth';
+const LS_KEY = 'devnotes_auth';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {

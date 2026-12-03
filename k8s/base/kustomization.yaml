@@ -22,9 +22,9 @@ configMapGenerator:
       - DB_URL=jdbc:mysql://mysql:3306/devnotes
       - DB_USERNAME=devnotes
       - S3_ENDPOINT=http://minio:9000
-      - S3_BUCKET=chronicles
+      - S3_BUCKET=media
       # Il browser carica le immagini dallo stesso host dell'app (nginx -> MinIO)
-      - S3_PUBLIC_BASE_URL=/chronicles
+      - S3_PUBLIC_BASE_URL=/media
       - LOG_JPA_LEVEL=INFO
       - LOG_SQL_LEVEL=INFO
       - LOG_SQL_PARAMS_LEVEL=INFO

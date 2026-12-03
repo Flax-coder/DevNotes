@@ -13,7 +13,7 @@ server {
     client_max_body_size 50m;
 
     # "^~": questi prefissi vincono sulle regole con espressione regolare più sotto
-    # (altrimenti /chronicles/foto.png finirebbe nella regola dei file statici -> 404).
+    # (altrimenti /media/foto.png finirebbe nella regola dei file statici -> 404).
 
     # API -> backend Spring Boot (stesso host del frontend: niente CORS)
     location ^~ /api/ {
@@ -24,8 +24,8 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 
-    # Immagini -> MinIO (bucket "chronicles", lettura pubblica)
-    location ^~ /chronicles/ {
+    # Immagini -> MinIO (bucket "media", lettura pubblica)
+    location ^~ /media/ {
         proxy_pass ${STORAGE_URL};
         proxy_set_header Host $proxy_host;
     }

@@ -9,6 +9,6 @@ import { NavbarComponent } from './layout/navbar.component';
   styleUrl: './app.css'
 })
 export class App {
-  protected readonly title = signal('aulab-chronicles-web');
+  protected readonly title = signal('devnotes-web');
 }
 

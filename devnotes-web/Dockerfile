@@ -1,7 +1,7 @@
 # =====================================================================
 # DevNotes Web - immagine multi-stage
 #   1) build:   Node 22 -> build di produzione di Angular (file statici)
-#   2) runtime: nginx serve i file e inoltra /api (backend) e /chronicles (immagini su MinIO)
+#   2) runtime: nginx serve i file e inoltra /api (backend) e /media (immagini su MinIO)
 # =====================================================================
 
 # ---------- 1) build ----------
@@ -25,6 +25,6 @@ ENV BACKEND_URL=http://backend:8080 \
 # L'immagine ufficiale trasforma i file in /etc/nginx/templates/*.template in configurazione,
 # sostituendo le variabili d'ambiente.
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
-COPY --from=build /app/dist/aulab-chronicles-web/browser /usr/share/nginx/html
+COPY --from=build /app/dist/devnotes-web/browser /usr/share/nginx/html
 
 EXPOSE 80
