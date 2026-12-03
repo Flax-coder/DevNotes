@@ -1,51 +1,111 @@
+/* =========================================================================
+   DevNotes - sistema di stile
+   Stile "developer tool": grigi neutri, un solo colore d'accento (indaco),
+   Inter per i testi e JetBrains Mono per i dettagli tecnici, bordi sottili.
+   Le variabili valgono per tutta l'app; il tema scuro si attiva con body.dark-theme.
+   ========================================================================= */
+
 :root {
-  --bg: #f6f7fb;
-  --card: #ffffff;
-  --card-2: #f1f5f9;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --text: #111827;
-  --muted: #6b7280;
+  /* Tema chiaro "morbido": niente bianco puro, che su schermi luminosi abbaglia */
+  --bg: #e9ebef;
+  --card: #f5f6f8;
+  --card-2: #e2e5ea;
 
-  --border: #e5e7eb;
+  --text: #1c1f26;
+  --muted: #5b6170;
+  --border: #d3d7de;
 
-  --primary: #1f3b73;
-  --primary-hover: #162c57;
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-soft: rgba(79, 70, 229, 0.10);
+  --on-primary: #ffffff;
   --accent: #16a34a;
+  --danger: #dc2626;
 
-  --shadow: 0 10px 25px rgba(0,0,0,.06);
-  --radius: 14px;
+  --shadow: 0 1px 2px rgba(16, 16, 24, 0.05);
+  --shadow-pop: 0 12px 32px rgba(16, 16, 24, 0.12);
+  --radius: 10px;
+  --radius-sm: 6px;
+
+  --header-h: 60px;
 }
 
-/* 🌙 DARK MODE */
 body.dark-theme {
-  --bg: #0f172a;
-  --card: #162033;
-  --card-2: #1e293b;
-  --text: #e5e7eb;
-  --muted: #94a3b8;
-  --border: #334155;
-  --primary: #60a5fa;
-  --primary-hover: #3b82f6;
+  --bg: #0b0d12;
+  --card: #12151c;
+  --card-2: #181c25;
+
+  --text: #e7e7ea;
+  --muted: #9a9aa5;
+  --border: #242833;
+
+  --primary: #818cf8;
+  --primary-hover: #a5b4fc;
+  --primary-soft: rgba(129, 140, 248, 0.14);
+  --on-primary: #0b0d12;
   --accent: #22c55e;
-  --shadow: 0 10px 25px rgba(0,0,0,.35);
-  background: var(--bg);
+  --danger: #f87171;
+
+  --shadow: none;
+  --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.5);
 }
 
-*{ 
-  box-sizing: border-box;
-  transition: background-color .25s, color .25s, border-color .25s;
- }
+/* Bootstrap prende i colori dal nostro tema: form, tabelle e menu delle altre pagine
+   diventano coerenti senza riscriverle. */
+body {
+  --bs-body-font-family: var(--font-sans);
+  --bs-body-bg: var(--bg);
+  --bs-body-color: var(--text);
+  --bs-emphasis-color: var(--text);
+  --bs-heading-color: var(--text);
+  --bs-secondary-color: var(--muted);
+  --bs-tertiary-color: var(--muted);
+  --bs-secondary-bg: var(--card-2);
+  --bs-tertiary-bg: var(--card-2);
+  --bs-border-color: var(--border);
+  --bs-border-radius: var(--radius-sm);
+  --bs-link-color: var(--primary);
+  --bs-link-hover-color: var(--primary-hover);
+  --bs-link-color-rgb: 79, 70, 229;
+  --bs-link-hover-color-rgb: 67, 56, 202;
+  --bs-font-monospace: var(--font-mono);
+  --bs-focus-ring-color: var(--primary-soft);
+}
 
-html, body{
-  min-height:100%;
-  margin:0;
+body.dark-theme {
+  --bs-link-color-rgb: 129, 140, 248;
+  --bs-link-hover-color-rgb: 165, 180, 252;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  min-height: 100%;
+  margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
-  line-height: 1.45;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv11", "ss01";   /* Inter: "a" e "1" più leggibili */
 }
 
-a{ color: inherit; }
+body { transition: background-color .2s, color .2s; }
+
+h1, h2, h3, h4 {
+  color: var(--text);
+  letter-spacing: -0.02em;
+  font-weight: 650;
+}
+
+a { color: inherit; }
+
+code, kbd, pre, .mono { font-family: var(--font-mono); }
 
 app-root {
   display: block;
@@ -54,56 +114,175 @@ app-root {
   color: var(--text);
 }
 
+::selection { background: var(--primary-soft); }
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ---------- Componenti Bootstrap allineati al tema ---------- */
+.card { --bs-card-bg: var(--card); --bs-card-border-color: var(--border); }
+
+.form-control, .form-select {
+  background-color: var(--card);
+  color: var(--text);
+  border-color: var(--border);
+}
+.form-control:focus, .form-select:focus {
+  background-color: var(--card);
+  color: var(--text);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+.form-control::placeholder { color: var(--muted); }
+
+.btn-primary {
+  --bs-btn-bg: var(--primary);
+  --bs-btn-border-color: var(--primary);
+  --bs-btn-color: var(--on-primary);
+  --bs-btn-hover-bg: var(--primary-hover);
+  --bs-btn-hover-border-color: var(--primary-hover);
+  --bs-btn-hover-color: var(--on-primary);
+  --bs-btn-active-bg: var(--primary-hover);
+  --bs-btn-active-border-color: var(--primary-hover);
+  --bs-btn-active-color: var(--on-primary);
+}
+
+.dropdown-menu {
+  --bs-dropdown-bg: var(--card);
+  --bs-dropdown-color: var(--text);
+  --bs-dropdown-border-color: var(--border);
+  --bs-dropdown-link-color: var(--text);
+  --bs-dropdown-link-hover-bg: var(--card-2);
+  --bs-dropdown-link-hover-color: var(--text);
+  --bs-dropdown-link-active-bg: var(--primary-soft);
+  --bs-dropdown-link-active-color: var(--primary);
+  --bs-dropdown-divider-bg: var(--border);
+  box-shadow: var(--shadow-pop);
+  border-radius: var(--radius);
+  padding: 6px;
+}
+.dropdown-item { border-radius: var(--radius-sm); padding: 7px 10px; font-size: 0.92rem; }
+
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--text);
+  --bs-table-border-color: var(--border);
+  --bs-table-striped-bg: var(--card-2);
+  --bs-table-hover-bg: var(--card-2);
+}
+
+/* ---------- Pulsanti dell'app ---------- */
+.btn-dn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .15s, border-color .15s, color .15s;
+}
+.btn-dn:hover { background: var(--card-2); color: var(--text); }
+.btn-dn:disabled { opacity: .6; cursor: not-allowed; }
+
+.btn-dn--primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+.btn-dn--primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); color: var(--on-primary); }
+
+.btn-dn--ghost { background: transparent; border-color: transparent; }
+.btn-dn--ghost:hover { background: var(--card-2); }
+
+.btn-dn--icon { width: 36px; padding: 0; }
+
+/* ---------- Pannelli ---------- */
+.panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.panel-title {
+  margin: 0 0 12px;
+  font-size: 0.78rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.muted { color: var(--muted); }
+
+/* ---------- Avatar con iniziale (quando manca la foto) ---------- */
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--primary);
+}
 
 /* Pulsante "Carica altri" condiviso da home, feed e liste di follower/seguiti */
 .load-more-wrap {
   display: flex;
   justify-content: center;
-  margin: 24px 0;
+  margin: 20px 0;
 }
 
 .load-more {
   border: 1px solid var(--border);
   background: var(--card);
   color: var(--text);
-  border-radius: 999px;
-  padding: 10px 22px;
-  font-weight: 700;
+  border-radius: var(--radius-sm);
+  padding: 8px 18px;
+  font-weight: 600;
+  font-size: 0.9rem;
   cursor: pointer;
 }
-
-.load-more:hover:not(:disabled) {
-  background: var(--card-2);
-}
-
-.load-more:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
+.load-more:hover:not(:disabled) { background: var(--card-2); }
+.load-more:disabled { opacity: 0.6; cursor: not-allowed; }
 
 /* Chip dei tag (#java, #spring-boot) in card, dettaglio, feed e profilo */
 .tag-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
   margin: 6px 0 10px;
 }
 
 .tag-chip {
   display: inline-block;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: var(--card-2);
-  border: 1px solid var(--border);
-  color: var(--text);
-  font-size: 0.8rem;
-  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
   text-decoration: none;
-  line-height: 1.6;
+  line-height: 1.7;
 }
-
-a.tag-chip:hover {
-  border-color: var(--primary);
+.tag-chip:hover {
+  background: var(--primary-soft);
   color: var(--primary);
 }
 
@@ -112,7 +291,7 @@ a.tag-chip:hover {
    Globale perché gli stili di un componente non raggiungono l'HTML in [innerHTML].
    ========================================================================= */
 :root {
-  --code-bg: #f6f8fa;
+  --code-bg: #e8eaee;
   --code-text: #24292f;
   --hl-keyword: #cf222e;
   --hl-string: #0a3069;
@@ -124,7 +303,7 @@ a.tag-chip:hover {
 }
 
 body.dark-theme {
-  --code-bg: #0b1220;
+  --code-bg: #0f1219;
   --code-text: #e6edf3;
   --hl-keyword: #ff7b72;
   --hl-string: #a5d6ff;
@@ -228,3 +407,59 @@ body.dark-theme {
 .hljs-title, .hljs-title.function_, .hljs-section { color: var(--hl-title); }
 .hljs-type, .hljs-title.class_, .hljs-class .hljs-title { color: var(--hl-type); }
 .hljs-attr, .hljs-attribute, .hljs-name, .hljs-tag, .hljs-meta { color: var(--hl-attr); }
+
+/* =========================================================================
+   Pagine "a flusso" (home, feed, tag): lista al centro, pannello a destra
+   ========================================================================= */
+.stream {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 28px;
+  align-items: start;
+}
+.stream__list { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.stream__aside { position: sticky; top: calc(var(--header-h) + 20px); }
+
+@media (max-width: 1100px) {
+  .stream { grid-template-columns: minmax(0, 1fr); }
+  .stream__aside { position: static; }
+}
+
+/* Schede in cima a un flusso (Recenti / Seguiti) */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+.tabs a {
+  padding: 8px 12px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.tabs a:hover { color: var(--text); }
+.tabs a.active { color: var(--text); border-bottom-color: var(--primary); }
+
+/* Stati vuoti e messaggi in una lista */
+.empty-state {
+  padding: 32px 20px;
+  text-align: center;
+  color: var(--muted);
+}
+.empty-state strong { display: block; margin-bottom: 6px; color: var(--text); font-size: 1rem; }
+
+/* Segnaposto durante il caricamento */
+.skeleton {
+  height: 128px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: linear-gradient(90deg, var(--card) 0%, var(--card-2) 50%, var(--card) 100%);
+  background-size: 200% 100%;
+  animation: skeleton 1.2s ease-in-out infinite;
+}
+@keyframes skeleton { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }

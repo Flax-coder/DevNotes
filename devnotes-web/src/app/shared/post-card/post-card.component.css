@@ -1,0 +1,92 @@
+:host { display: block; }
+
+.post {
+  padding: 16px 18px 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: border-color .15s;
+}
+.post:hover { border-color: color-mix(in srgb, var(--primary) 35%, var(--border)); }
+
+/* Autore */
+.author {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--text);
+}
+.author__text { display: flex; flex-direction: column; line-height: 1.25; }
+.author__name { font-size: 0.88rem; font-weight: 600; }
+.author__meta { font-size: 0.78rem; color: var(--muted); }
+a.author:hover .author__name { color: var(--primary); }
+
+/* Titolo, sottotitolo, tag, miniatura */
+.post__main {
+  display: flex;
+  gap: 16px;
+  margin-top: 10px;
+}
+.post__text { flex: 1; min-width: 0; }
+
+.post__title {
+  margin: 0;
+  font-size: 1.22rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.post__title a { color: var(--text); text-decoration: none; }
+.post__title a:hover { color: var(--primary); }
+
+.post__subtitle {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.93rem;
+}
+
+.post__thumb {
+  flex: none;
+  width: 132px;
+  height: 88px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--card-2);
+}
+.post__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Contatori */
+.post__stats {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  margin-left: -8px;
+}
+
+.stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-family: var(--font-mono);
+  text-decoration: none;
+}
+.stat--btn { cursor: pointer; }
+.stat--btn:hover { background: var(--card-2); color: var(--text); }
+.stat--active, .stat--active:hover { color: #e11d48; }
+.stat--end { margin-left: auto; }
+
+@media (max-width: 560px) {
+  .post { padding: 14px 14px 10px; }
+  .post__thumb { width: 84px; height: 64px; }
+  .post__title { font-size: 1.08rem; }
+}

@@ -1,42 +1,34 @@
-import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
-import { ArticlesService } from '../../services/articles.service';
-import { ArticleApiDto } from '../../models/article-api';
 import { RouterLink } from '@angular/router';
-import { AuthService } from '../../auth/auth.service';
-import { TagsService } from '../../services/tags.service';
-import { TagUsage } from '../../models/tag';
 
-/** Home: tutti gli articoli pubblicati, 10 alla volta con "Carica altri". */
+import { AuthService } from '../../auth/auth.service';
+import { ArticleApiDto } from '../../models/article-api';
+import { ArticlesService } from '../../services/articles.service';
+import { PostCardComponent } from '../../shared/post-card/post-card.component';
+import { SidePanelComponent } from '../../shared/side-panel/side-panel.component';
+
+/** Home: articoli pubblicati da tutti, dal più recente, 10 alla volta con "Carica altri". */
 @Component({
   selector: 'app-articles-list',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [RouterLink, PostCardComponent, SidePanelComponent],
   templateUrl: './articles-list.component.html',
-  styleUrls: ['./articles-list.css']
 })
 export class ArticlesListComponent implements OnInit {
   static readonly PAGE_SIZE = 10;
 
   private articlesService = inject(ArticlesService);
-  private tagsService = inject(TagsService);
-  auth = inject(AuthService);
-
-  popularTags: TagUsage[] = [];
+  readonly auth = inject(AuthService);
 
   articles: ArticleApiDto[] = [];
   loading = true;
   loadingMore = false;
   hasNext = false;
-  error = '';
+  error = false;
   private nextPage = 0;
 
   ngOnInit(): void {
     this.loadPage();
-    this.tagsService.popular(10).subscribe({
-      next: (tags) => (this.popularTags = tags),
-      error: () => (this.popularTags = []), // la riga dei tag è un extra: se fallisce non la mostriamo
-    });
   }
 
   loadMore(): void {
@@ -44,9 +36,19 @@ export class ArticlesListComponent implements OnInit {
     this.loadPage();
   }
 
+  /** Aggiorna like e contatore con la risposta del server. */
+  toggleLike(article: ArticleApiDto): void {
+    this.articlesService.toggleLike(article.id).subscribe({
+      next: (res) => {
+        this.articles = this.articles.map((a) =>
+          a.id === article.id ? { ...a, likedByCurrentUser: res.liked, likesCount: res.likesCount } : a,
+        );
+      },
+    });
+  }
+
   private loadPage(): void {
-    const first = this.nextPage === 0;
-    if (first) this.loading = true; else this.loadingMore = true;
+    if (this.nextPage === 0) this.loading = true; else this.loadingMore = true;
 
     this.articlesService.getPage(this.nextPage, ArticlesListComponent.PAGE_SIZE).subscribe({
       next: (page) => {
@@ -57,19 +59,11 @@ export class ArticlesListComponent implements OnInit {
         this.loadingMore = false;
       },
       error: () => {
-        this.error = 'Errore nel caricare gli articoli';
+        // Se fallisce "Carica altri" teniamo gli articoli già mostrati: il pulsante resta per riprovare.
+        if (this.articles.length === 0) this.error = true;
         this.loading = false;
         this.loadingMore = false;
       },
     });
-  }
-
-  getCoverUrl(a: ArticleApiDto): string | null {
-    const path = a.images
-      ?.find(img => img?.path?.trim())
-      ?.path
-      ?.trim();
-
-    return path ? path : null;
   }
 }

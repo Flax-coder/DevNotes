@@ -14,6 +14,8 @@ export type ArticleApiDto = {
   authorName?: string | null;
   /** Handle dell'autore per il link al profilo (/u/{handle}). */
   authorHandle?: string | null;
+  /** Foto profilo dell'autore; se manca si mostra l'iniziale. */
+  authorAvatarUrl?: string | null;
   /** Tag liberi in ordine alfabetico (es. ["java", "spring-boot"]). */
   tags?: string[];
   categoryName?: string | null;

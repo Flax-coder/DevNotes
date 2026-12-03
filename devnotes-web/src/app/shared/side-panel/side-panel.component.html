@@ -1,0 +1,58 @@
+@if (!auth.isLoggedIn()) {
+  <section class="panel box intro">
+    <h2 class="intro__title">Il diario tecnico dei developer</h2>
+    <p class="intro__text">
+      Scrivi quello che impari, un problema risolto alla volta.
+      I tuoi articoli diventano il tuo portfolio.
+    </p>
+    <a class="btn-dn btn-dn--primary intro__cta" routerLink="/register">Crea il tuo profilo</a>
+    <a class="intro__login" routerLink="/login">Hai già un account? Accedi</a>
+  </section>
+} @else {
+  <section class="panel box intro">
+    <h2 class="intro__title">Cosa hai imparato oggi?</h2>
+    <p class="intro__text">
+      Un bug risolto, un concetto finalmente chiaro, un comando utile:
+      scriverlo ti aiuta a ricordarlo e arricchisce il tuo profilo.
+    </p>
+    <a class="btn-dn btn-dn--primary intro__cta" routerLink="/articles/create">Scrivi una nota</a>
+  </section>
+}
+
+@if (people().length) {
+  <section class="panel box" aria-labelledby="people-title">
+    <h2 id="people-title" class="panel-title">Persone da seguire</h2>
+    <ul class="people">
+      @for (p of people(); track p.handle) {
+        <li class="person">
+          <a class="person__link" [routerLink]="['/u', p.handle]">
+            <app-avatar [name]="p.displayName" [seed]="p.handle" [src]="p.avatarUrl" [size]="34" />
+            <span class="person__text">
+              <span class="person__name">{{ p.displayName }}</span>
+              <span class="person__meta">
+                @if (p.roleTitle) { {{ p.roleTitle }} } @else { &#64;{{ p.handle }} }
+              </span>
+            </span>
+          </a>
+          <app-follow-button [handle]="p.handle" (changed)="followChanged.emit()" />
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+@if (tags().length) {
+  <section class="panel box" aria-labelledby="tags-title">
+    <h2 id="tags-title" class="panel-title">Tag popolari</h2>
+    <ul class="tags">
+      @for (t of tags(); track t.name) {
+        <li>
+          <a class="tag-row" [routerLink]="['/tag', t.name]">
+            <span>#{{ t.name }}</span>
+            <span class="tag-row__count">{{ t.articlesCount }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+}

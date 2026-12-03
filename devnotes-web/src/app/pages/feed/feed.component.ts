@@ -1,29 +1,26 @@
-import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { ArticleApiDto } from '../../models/article-api';
-import { UserSummary } from '../../models/user-summary';
 import { ArticlesService } from '../../services/articles.service';
-import { UsersService } from '../../services/users.service';
-import { FollowButtonComponent } from '../../shared/follow-button/follow-button.component';
+import { PostCardComponent } from '../../shared/post-card/post-card.component';
+import { SidePanelComponent } from '../../shared/side-panel/side-panel.component';
 
 /**
  * Feed personale: i tuoi articoli e quelli di chi segui, 10 alla volta.
- * Se è vuoto mostra gli articoli recenti di tutti; in alto i suggerimenti "Persone da seguire".
+ * Se è vuoto mostra gli articoli recenti di tutti; le persone da seguire sono nel pannello a destra.
  */
 @Component({
   selector: 'app-feed',
   standalone: true,
-  imports: [CommonModule, RouterLink, FollowButtonComponent],
+  imports: [RouterLink, PostCardComponent, SidePanelComponent],
   templateUrl: './feed.component.html',
-  styleUrls: ['./feed.component.css'],
+  styles: [`.recent-title { margin: 12px 0 0; }`],
 })
 export class FeedComponent implements OnInit {
   static readonly PAGE_SIZE = 10;
 
   private articlesService = inject(ArticlesService);
-  private usersService = inject(UsersService);
 
   articles: ArticleApiDto[] = [];
   hasNext = false;
@@ -35,14 +32,8 @@ export class FeedComponent implements OnInit {
   /** Feed vuoto: al suo posto gli articoli recenti di tutti. */
   recent: ArticleApiDto[] = [];
 
-  suggestions: UserSummary[] = [];
-
   ngOnInit(): void {
     this.reloadFeed();
-    this.usersService.getSuggestions(5).subscribe({
-      next: (s) => (this.suggestions = s),
-      error: () => (this.suggestions = []),
-    });
   }
 
   /** Ricarica il feed dall'inizio (es. dopo aver seguito qualcuno). */
@@ -58,6 +49,17 @@ export class FeedComponent implements OnInit {
     if (this.loadingMore || !this.hasNext) return;
     this.loadingMore = true;
     this.loadPage();
+  }
+
+  toggleLike(article: ArticleApiDto): void {
+    this.articlesService.toggleLike(article.id).subscribe({
+      next: (res) => {
+        const update = (list: ArticleApiDto[]) =>
+          list.map((a) => (a.id === article.id ? { ...a, likedByCurrentUser: res.liked, likesCount: res.likesCount } : a));
+        this.articles = update(this.articles);
+        this.recent = update(this.recent);
+      },
+    });
   }
 
   private loadPage(): void {
@@ -76,7 +78,7 @@ export class FeedComponent implements OnInit {
         }
       },
       error: () => {
-        this.errorMessage = 'Errore durante il caricamento del feed.';
+        if (this.articles.length === 0) this.errorMessage = 'Errore durante il caricamento del feed.';
         this.loading = false;
         this.loadingMore = false;
       },
@@ -88,24 +90,5 @@ export class FeedComponent implements OnInit {
       next: (page) => (this.recent = page.items),
       error: () => (this.recent = []),
     });
-  }
-
-  /** Dopo un segui/smetti di seguire dai suggerimenti, il feed cambia: lo ricarichiamo. */
-  onFollowChanged(): void {
-    this.reloadFeed();
-  }
-
-  toggleLike(article: ArticleApiDto): void {
-    this.articlesService.toggleLike(article.id).subscribe({
-      next: (response) => {
-        article.likedByCurrentUser = response.liked;
-        article.likesCount = response.likesCount;
-      },
-      error: (err) => console.error('LIKE ERROR:', err),
-    });
-  }
-
-  initial(name: string | null | undefined): string {
-    return (name || '?').charAt(0).toUpperCase();
   }
 }

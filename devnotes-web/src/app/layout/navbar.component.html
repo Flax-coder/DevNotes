@@ -1,159 +1,69 @@
-<header class="nav">
-
-  <div class="nav-top">
-    <div>
-      <a class="brand" routerLink="/">[ 📓 ] DevNotes by Flavio Trettenero</a>
-      <p class="tagline text-muted mb-0">
-        A fullstack publishing platform built with Spring Boot and Angular
-      </p>
-    </div>
-
-    <button
-      type="button"
-      class="menu-toggle"
-      (click)="menuOpen = !menuOpen"
-      [attr.aria-expanded]="menuOpen"
-      aria-controls="main-nav"
-      [attr.aria-label]="menuOpen ? 'Chiudi menu' : 'Apri menu'"
-    >
-      {{ menuOpen ? '✕' : '☰' }}
+<header class="topbar">
+  <div class="topbar__inner">
+    <button type="button" class="btn-dn btn-dn--ghost btn-dn--icon menu-toggle"
+            (click)="layout.toggleNav()"
+            [attr.aria-expanded]="layout.navOpen()"
+            [attr.aria-label]="layout.navOpen() ? 'Chiudi menu' : 'Apri menu'">
+      <app-icon [name]="layout.navOpen() ? 'close' : 'menu'" [size]="20" />
     </button>
-  </div>
 
-  <nav id="main-nav" class="links" [class.open]="menuOpen">
-    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
-      Articoli
+    <a class="brand" routerLink="/" aria-label="DevNotes, home">
+      <span class="brand__mark" aria-hidden="true">&gt;_</span>
+      <span class="brand__name">DevNotes</span>
     </a>
 
-    <a *ngIf="auth.isLoggedIn()" routerLink="/feed" routerLinkActive="active">
-      Feed
-    </a>
-
-    <!-- Nel modello social pubblica chiunque sia registrato -->
-    <a *ngIf="auth.isLoggedIn()" routerLink="/articles/create" routerLinkActive="active">
-      Nuovo articolo
-    </a>
-
-    <a *ngIf="auth.isLoggedIn()" routerLink="/writer/articles" routerLinkActive="active">
-      I miei articoli
-    </a>
-
-    <a *ngIf="auth.isLoggedIn() && canModerate()" routerLink="/moderation" routerLinkActive="active">
-      Moderazione
-    </a>
-
-    <a
-      *ngIf="auth.isLoggedIn() && !canModerate()"
-      routerLink="/career-request"
-      routerLinkActive="active"
-    >
-      Diventa moderatore
-    </a>
-
-    <div
-      *ngIf="auth.isLoggedIn() && auth.hasRole('ADMIN')"
-      class="dropdown"
-      routerLinkActive="active"
-      [routerLinkActiveOptions]="{ exact: false }"
-    >
-      <a
-        class="dropdown-toggle"
-        href="#"
-        role="button"
-        data-bs-toggle="dropdown"
-        aria-expanded="false"
-        (click)="$event.preventDefault()"
-      >
-        Admin
-      </a>
-
-      <ul class="dropdown-menu">
-        <li>
-          <a class="dropdown-item" routerLink="/admin/users" routerLinkActive="active">
-            Utenti
-          </a>
-        </li>
-
-        <li>
-          <a class="dropdown-item" routerLink="/admin/categories" routerLinkActive="active">
-            Categorie
-          </a>
-        </li>
-
-        <li>
-          <a class="dropdown-item" routerLink="/admin/articles" routerLinkActive="active">
-            Articoli
-          </a>
-        </li>
-
-        <li><hr class="dropdown-divider" /></li>
-
-        <li>
-          <a class="dropdown-item d-flex align-items-center justify-content-between"
-            routerLink="/admin/messages"
-            routerLinkActive="active">
-            <span>Messaggi</span>
-
-            <span *ngIf="pendingCount > 0" class="badge rounded-pill ms-2">
-              {{ pendingCount }}
-            </span>
-          </a>
-        </li>
-      </ul>
-    </div>
-
-    <span class="spacer"></span>
-
-    <form class="nav-search" (ngSubmit)="goSearch()">
-      <input
-        name="q"
-        [(ngModel)]="q"
-        class="nav-search__input"
-        type="search"
-        placeholder="Cerca articoli..."
-        autocomplete="off"
-      />
-      <button class="nav-search__btn" type="submit">Cerca</button>
+    <form class="search" role="search" (ngSubmit)="goSearch()">
+      <app-icon name="search" [size]="16" class="search__icon" />
+      <input name="q" [(ngModel)]="q" class="search__input" type="search"
+             placeholder="Cerca articoli, tag, persone…" autocomplete="off" aria-label="Cerca" />
     </form>
 
-    <button
-      type="button"
-      class="theme-toggle"
-      (click)="toggleTheme()"
-      [attr.aria-label]="isDarkMode ? 'Attiva tema chiaro' : 'Attiva tema scuro'"
-      [title]="isDarkMode ? 'Tema chiaro' : 'Tema scuro'"
-    >
-      {{ isDarkMode ? '☀️' : '🌙' }}
-    </button>
+    <div class="actions">
+      <button type="button" class="btn-dn btn-dn--ghost btn-dn--icon" (click)="toggleTheme()"
+              [attr.aria-label]="isDarkMode ? 'Attiva tema chiaro' : 'Attiva tema scuro'"
+              [title]="isDarkMode ? 'Tema chiaro' : 'Tema scuro'">
+        <app-icon [name]="isDarkMode ? 'sun' : 'moon'" />
+      </button>
 
-    <a *ngIf="!auth.isLoggedIn()" routerLink="/login" routerLinkActive="active">Login</a>
-    <a *ngIf="!auth.isLoggedIn()" routerLink="/register" routerLinkActive="active">Registrati</a>
+      @if (auth.isLoggedIn()) {
+        <a class="btn-dn btn-dn--primary write" routerLink="/articles/create">
+          <app-icon name="pen" [size]="16" /> <span class="write__label">Scrivi</span>
+        </a>
 
-    <li class="nav-item dropdown" *ngIf="auth.isLoggedIn()">
-      <a
-        class="nav-link dropdown-toggle"
-        href="#"
-        role="button"
-        data-bs-toggle="dropdown"
-        aria-expanded="false"
-      >
-        👤 {{ auth.getDisplayName() }}
-      </a>
-
-      <ul class="dropdown-menu dropdown-menu-end">
-        <li *ngIf="auth.getHandle() as myHandle">
-          <a class="dropdown-item" [routerLink]="['/u', myHandle]">Il mio profilo pubblico</a>
-        </li>
-        <li>
-          <a class="dropdown-item" routerLink="/profile">Impostazioni profilo</a>
-        </li>
-        <li><hr class="dropdown-divider" /></li>
-        <li>
-          <button class="dropdown-item text-danger" (click)="logout()">
-            Logout
+        <div class="dropdown">
+          <button type="button" class="user-btn" data-bs-toggle="dropdown" aria-expanded="false"
+                  [attr.aria-label]="'Menu di ' + auth.getDisplayName()">
+            <app-avatar [name]="auth.getDisplayName()" [seed]="auth.getHandle()" [size]="32" />
           </button>
-        </li>
-      </ul>
-    </li>
-  </nav>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li class="user-head">
+              <strong>{{ auth.getDisplayName() }}</strong>
+              @if (auth.getHandle(); as handle) {
+                <span class="muted">&#64;{{ handle }}</span>
+              }
+            </li>
+            <li><hr class="dropdown-divider" /></li>
+            @if (auth.getHandle(); as handle) {
+              <li><a class="dropdown-item" [routerLink]="['/u', handle]">Il mio profilo</a></li>
+            }
+            <li><a class="dropdown-item" routerLink="/writer/articles">I miei articoli</a></li>
+            <li><a class="dropdown-item" routerLink="/profile">Impostazioni</a></li>
+            @if (!canModerate()) {
+              <li><a class="dropdown-item" routerLink="/career-request">Diventa moderatore</a></li>
+            }
+            <li><hr class="dropdown-divider" /></li>
+            <li><button type="button" class="dropdown-item text-danger" (click)="logout()">Esci</button></li>
+          </ul>
+        </div>
+      } @else {
+        <a class="btn-dn btn-dn--ghost" routerLink="/login">Accedi</a>
+        <a class="btn-dn btn-dn--primary" routerLink="/register">Registrati</a>
+      }
+    </div>
+  </div>
 </header>
+
+<!-- Mobile: velo dietro il pannello di navigazione, chiude al tocco -->
+@if (layout.navOpen()) {
+  <div class="scrim" (click)="layout.closeNav()" aria-hidden="true"></div>
+}

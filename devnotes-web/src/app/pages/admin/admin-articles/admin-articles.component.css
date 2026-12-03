@@ -94,10 +94,10 @@
 }
 
 .img-card{
-  border: 1px solid #ddd;
+  border: 1px solid var(--border);
   border-radius: .5rem;
   overflow: hidden;
-  background: #fff;
+  background: var(--card);
 }
 
 .img-thumb{

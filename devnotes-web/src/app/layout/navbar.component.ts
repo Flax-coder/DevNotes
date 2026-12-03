@@ -1,88 +1,59 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 
-import { NavbarService } from '../services/navbar.service';
 import { AuthService } from '../auth/auth.service';
-import { AdminMessagesService } from '../services/admin-messages.service';
+import { AvatarComponent } from '../shared/avatar/avatar.component';
+import { IconComponent } from '../shared/icon/icon.component';
+import { LayoutService } from './layout.service';
 
+const THEME_KEY = 'devnotes-theme';
+
+/** Barra in alto: logo, ricerca, tema, "Scrivi" e menu utente (o Accedi / Registrati). */
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, RouterLinkActive],
+  imports: [FormsModule, RouterLink, AvatarComponent, IconComponent],
   templateUrl: './navbar.component.html',
   styleUrl: './navbar.component.css',
 })
 export class NavbarComponent implements OnInit {
-  auth = inject(AuthService);
+  readonly auth = inject(AuthService);
+  readonly layout = inject(LayoutService);
   private router = inject(Router);
-  private messagesService = inject(AdminMessagesService);
-  private navbarService = inject(NavbarService);
-  private authService = inject(AuthService);
-
-  pendingCount = 0;
 
   q = '';
-
   isDarkMode = false;
 
-  /** Menu a tendina su mobile (sotto i 768px). */
-  menuOpen = false;
-
   constructor() {
-    // Chiude il menu mobile a ogni cambio pagina (link, ricerca, logout).
+    // Su mobile il pannello di navigazione si chiude a ogni cambio pagina.
     this.router.events
-      .pipe(
-        filter((e) => e instanceof NavigationEnd),
-        takeUntilDestroyed()
-      )
-      .subscribe(() => (this.menuOpen = false));
+      .pipe(filter((e) => e instanceof NavigationEnd), takeUntilDestroyed())
+      .subscribe(() => this.layout.closeNav());
   }
 
-  ngOnInit() {
-    const savedTheme = localStorage.getItem('devnotes-theme');
-    this.isDarkMode = savedTheme === 'dark';
+  ngOnInit(): void {
+    // Tema salvato; alla prima visita segue quello del sistema operativo.
+    let saved: string | null = null;
+    try { saved = localStorage.getItem(THEME_KEY); } catch { /* storage non disponibile */ }
+    this.isDarkMode = saved
+      ? saved === 'dark'
+      : window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
     document.body.classList.toggle('dark-theme', this.isDarkMode);
-
-    this.navbarService.pendingCount$
-      .subscribe(c => this.pendingCount = c);
-
-    this.loadCounter();
   }
 
-  loadCounter() {
-    if (!this.auth.hasRole('ADMIN')) {
-      this.pendingCount = 0;
-      return;
-    }
-
-    this.messagesService.pendingCount().subscribe({
-      next: (count) => {
-        this.pendingCount = count;
-        this.navbarService.setPendingCount(count);
-      },
-      error: () => (this.pendingCount = 0),
-    });
-  }
-
-  goSearch() {
+  goSearch(): void {
     const query = this.q.trim();
-    if (!query) {
-      this.router.navigateByUrl('/search');
-      return;
-    }
-    this.router.navigate(['/search'], { queryParams: { q: query } });
+    this.router.navigate(['/search'], query ? { queryParams: { q: query } } : {});
   }
 
-  logout() {
-    this.authService.logout();
+  logout(): void {
+    this.auth.logout();
     this.router.navigate(['/login']);
   }
 
-  /** Moderatori e admin possono nascondere/ripristinare gli articoli. */
   canModerate(): boolean {
     return this.auth.hasAnyRole('MODERATOR', 'ADMIN');
   }
@@ -90,6 +61,6 @@ export class NavbarComponent implements OnInit {
   toggleTheme(): void {
     this.isDarkMode = !this.isDarkMode;
     document.body.classList.toggle('dark-theme', this.isDarkMode);
-    localStorage.setItem('devnotes-theme', this.isDarkMode ? 'dark' : 'light');
+    try { localStorage.setItem(THEME_KEY, this.isDarkMode ? 'dark' : 'light'); } catch { /* ignorato */ }
   }
 }

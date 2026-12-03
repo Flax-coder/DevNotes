@@ -29,19 +29,29 @@ import { FollowState } from '../../models/user-summary';
   `,
   styles: [`
     .follow-btn {
+      height: 30px;
       border: 1px solid var(--primary);
       background: var(--primary);
-      color: #fff;
-      border-radius: 999px;
-      padding: 6px 16px;
-      font-weight: 700;
-      font-size: 0.9rem;
+      color: var(--on-primary);
+      border-radius: var(--radius-sm);
+      padding: 0 12px;
+      font-weight: 600;
+      font-size: 0.82rem;
       cursor: pointer;
       white-space: nowrap;
     }
+    .follow-btn:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
     .follow-btn.following {
       background: transparent;
-      color: var(--primary);
+      border-color: var(--border);
+      color: var(--muted);
+    }
+    .follow-btn.following:hover:not(:disabled) {
+      background: var(--card-2);
+      color: var(--text);
     }
     .follow-btn:disabled {
       opacity: 0.6;

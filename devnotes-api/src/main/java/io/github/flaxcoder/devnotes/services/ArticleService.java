@@ -67,6 +67,7 @@ public class ArticleService {
 
         dto.setAuthorName(a.getUser() != null ? a.getUser().getUsername() : null);
         dto.setAuthorHandle(a.getUser() != null ? a.getUser().getHandle() : null);
+        dto.setAuthorAvatarUrl(a.getUser() != null ? a.getUser().getAvatarUrl() : null);
         dto.setCategoryName(a.getCategory() != null ? a.getCategory().getName() : null);
         dto.setTags(a.getTags() == null ? List.of()
                 : a.getTags().stream().map(Tag::getName).sorted().toList());

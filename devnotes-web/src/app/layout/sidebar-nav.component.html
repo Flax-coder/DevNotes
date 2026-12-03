@@ -1,0 +1,84 @@
+<nav class="sidenav" aria-label="Navigazione principale">
+  <ul class="group">
+    <li>
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">
+        <app-icon name="home" /> Home
+      </a>
+    </li>
+    @if (auth.isLoggedIn()) {
+      <li>
+        <a routerLink="/feed" routerLinkActive="active" ariaCurrentWhenActive="page">
+          <app-icon name="feed" /> Seguiti
+        </a>
+      </li>
+    }
+    <li>
+      <a routerLink="/search" routerLinkActive="active" ariaCurrentWhenActive="page">
+        <app-icon name="search" /> Cerca
+      </a>
+    </li>
+  </ul>
+
+  @if (auth.isLoggedIn()) {
+    <p class="group-title">Il mio spazio</p>
+    <ul class="group">
+      <li>
+        <a routerLink="/writer/articles" routerLinkActive="active" ariaCurrentWhenActive="page">
+          <app-icon name="notes" /> I miei articoli
+        </a>
+      </li>
+      @if (auth.getHandle(); as handle) {
+        <li>
+          <a [routerLink]="['/u', handle]" routerLinkActive="active" ariaCurrentWhenActive="page">
+            <app-icon name="user" /> Profilo pubblico
+          </a>
+        </li>
+      }
+      <li>
+        <a routerLink="/profile" routerLinkActive="active" ariaCurrentWhenActive="page">
+          <app-icon name="settings" /> Impostazioni
+        </a>
+      </li>
+    </ul>
+  }
+
+  @if (auth.isLoggedIn() && canModerate()) {
+    <p class="group-title">Gestione</p>
+    <ul class="group">
+      <li>
+        <a routerLink="/moderation" routerLinkActive="active" ariaCurrentWhenActive="page">
+          <app-icon name="shield" /> Moderazione
+        </a>
+      </li>
+      @if (auth.hasRole('ADMIN')) {
+        <li>
+          <a routerLink="/admin/users" routerLinkActive="active" ariaCurrentWhenActive="page">
+            <app-icon name="users" /> Utenti
+          </a>
+        </li>
+        <li>
+          <a routerLink="/admin/articles" routerLinkActive="active" ariaCurrentWhenActive="page">
+            <app-icon name="notes" /> Tutti gli articoli
+          </a>
+        </li>
+        <li>
+          <a routerLink="/admin/categories" routerLinkActive="active" ariaCurrentWhenActive="page">
+            <app-icon name="folder" /> Categorie
+          </a>
+        </li>
+        <li>
+          <a routerLink="/admin/messages" routerLinkActive="active" ariaCurrentWhenActive="page">
+            <app-icon name="inbox" /> Richieste
+            @if (pendingCount() > 0) {
+              <span class="badge-count" [attr.aria-label]="pendingCount() + ' in attesa'">{{ pendingCount() }}</span>
+            }
+          </a>
+        </li>
+      }
+    </ul>
+  }
+
+  <footer class="sidenav__footer">
+    <a href="https://github.com/Flax-coder/DevNotes" target="_blank" rel="noopener">Codice su GitHub</a>
+  </footer>
+</nav>

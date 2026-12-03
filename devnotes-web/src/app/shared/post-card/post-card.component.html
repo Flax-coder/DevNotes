@@ -1,0 +1,67 @@
+@let a = article();
+
+<article class="post">
+  <header class="post__author">
+    @if (a.authorHandle) {
+      <a class="author" [routerLink]="['/u', a.authorHandle]">
+        <app-avatar [name]="a.authorName" [seed]="a.authorHandle" [src]="a.authorAvatarUrl" [size]="32" />
+        <span class="author__text">
+          <span class="author__name">{{ a.authorName }}</span>
+          <span class="author__meta">&#64;{{ a.authorHandle }} · {{ when() }}</span>
+        </span>
+      </a>
+    } @else {
+      <span class="author">
+        <app-avatar [name]="a.authorName" [size]="32" />
+        <span class="author__text">
+          <span class="author__name">{{ a.authorName }}</span>
+          <span class="author__meta">{{ when() }}</span>
+        </span>
+      </span>
+    }
+  </header>
+
+  <div class="post__main">
+    <div class="post__text">
+      <h2 class="post__title"><a [routerLink]="['/articles', a.id]">{{ a.title }}</a></h2>
+      @if (a.subtitle) {
+        <p class="post__subtitle">{{ a.subtitle }}</p>
+      }
+      @if (a.tags?.length) {
+        <div class="tag-chips">
+          @for (t of a.tags; track t) {
+            <a class="tag-chip" [routerLink]="['/tag', t]">#{{ t }}</a>
+          }
+        </div>
+      }
+    </div>
+
+    @if (cover(); as src) {
+      <a class="post__thumb" [routerLink]="['/articles', a.id]" tabindex="-1" aria-hidden="true">
+        <img [src]="src" alt="" loading="lazy" />
+      </a>
+    }
+  </div>
+
+  <footer class="post__stats">
+    @if (likeable()) {
+      <button type="button" class="stat stat--btn" [class.stat--active]="a.likedByCurrentUser"
+              [attr.aria-pressed]="!!a.likedByCurrentUser"
+              [attr.aria-label]="(a.likedByCurrentUser ? 'Togli mi piace' : 'Mi piace') + ', ' + (a.likesCount || 0)"
+              (click)="like.emit(a)">
+        <app-icon name="heart" [size]="16" /> {{ a.likesCount || 0 }}
+      </button>
+    } @else {
+      <span class="stat" [attr.aria-label]="(a.likesCount || 0) + ' mi piace'">
+        <app-icon name="heart" [size]="16" /> {{ a.likesCount || 0 }}
+      </span>
+    }
+    <a class="stat stat--btn" [routerLink]="['/articles', a.id]" fragment="commenti"
+       [attr.aria-label]="(a.commentsCount || 0) + ' commenti'">
+      <app-icon name="comment" [size]="16" /> {{ a.commentsCount || 0 }}
+    </a>
+    <span class="stat stat--end">
+      <app-icon name="clock" [size]="15" /> {{ minutes() }} min
+    </span>
+  </footer>
+</article>

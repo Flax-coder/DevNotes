@@ -1,0 +1,54 @@
+:host { display: flex; flex-direction: column; gap: 14px; }
+
+.box { padding: 16px; }
+
+/* Presentazione per chi non è registrato */
+.intro { background: linear-gradient(160deg, var(--primary-soft), transparent 60%), var(--card); }
+.intro__title { margin: 0 0 6px; font-size: 1.05rem; }
+.intro__text { margin: 0 0 14px; color: var(--muted); font-size: 0.9rem; }
+.intro__cta { width: 100%; }
+.intro__login {
+  display: block;
+  margin-top: 10px;
+  text-align: center;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+.intro__login:hover { color: var(--primary); }
+
+/* Persone da seguire */
+.people, .tags { list-style: none; margin: 0; padding: 0; }
+.person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+.person__link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  text-decoration: none;
+  color: var(--text);
+}
+.person__text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.person__name { font-size: 0.88rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.person__meta { font-size: 0.78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.person__link:hover .person__name { color: var(--primary); }
+
+/* Tag popolari */
+.tag-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 8px;
+  margin: 0 -8px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  text-decoration: none;
+  color: var(--text);
+}
+.tag-row:hover { background: var(--card-2); color: var(--primary); }
+.tag-row__count { color: var(--muted); }

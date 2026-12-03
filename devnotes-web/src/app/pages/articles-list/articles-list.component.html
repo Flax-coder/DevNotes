@@ -1,59 +1,44 @@
-<h1 style="margin-bottom:20px;">Articoli</h1>
+<div class="stream">
+  <section class="stream__list" aria-labelledby="home-title">
+    <h1 id="home-title" class="visually-hidden">Articoli recenti</h1>
 
-<p *ngIf="loading">Caricamento...</p>
-<p *ngIf="error" class="text-danger">{{ error }}</p>
+    <nav class="tabs" aria-label="Flusso">
+      <a routerLink="/" class="active" aria-current="page">Recenti</a>
+      @if (auth.isLoggedIn()) {
+        <a routerLink="/feed">Seguiti</a>
+      }
+    </nav>
 
-<a *ngIf="auth.isLoggedIn()"
-   routerLink="/articles/create" class="piuarticle">
-   + Nuovo articolo
-</a>
-
-<nav class="popular-tags" *ngIf="popularTags.length" aria-label="Tag popolari">
-  <span class="popular-tags__label">Tag popolari</span>
-  <a *ngFor="let t of popularTags" class="tag-chip" [routerLink]="['/tag', t.name]">
-    #{{ t.name }} <small>{{ t.articlesCount }}</small>
-  </a>
-</nav>
-
-<p *ngIf="!loading && !error && articles.length === 0">Ancora nessun articolo pubblicato.</p>
-
-<div class="grid" *ngIf="!loading">
-  <div class="card" *ngFor="let a of articles">
-
-    <img
-      *ngIf="getCoverUrl(a) as cover"
-      [src]="cover"
-      (error)="null"
-      class="card-img-top"
-    />
-
-    <div class="card-body">
-      <h3>{{ a.title }}</h3>
-
-      <div class="meta">
-        <ng-container *ngIf="a.authorName">
-          <a *ngIf="a.authorHandle; else authorText" class="author-link" [routerLink]="['/u', a.authorHandle]">👤 {{ a.authorName }}</a>
-          <ng-template #authorText><span>👤 {{ a.authorName }}</span></ng-template>
-        </ng-container>
-        <span *ngIf="a.categoryName">🏷️ {{ a.categoryName }}</span>
+    @if (loading) {
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+    } @else if (error) {
+      <div class="panel empty-state" role="alert">
+        <strong>Non riesco a caricare gli articoli.</strong>
+        Riprova tra qualche istante.
       </div>
+    } @else {
+      @for (a of articles; track a.id) {
+        <app-post-card [article]="a" [likeable]="auth.isLoggedIn()" (like)="toggleLike($event)" />
+      } @empty {
+        <div class="panel empty-state">
+          <strong>Ancora nessun articolo.</strong>
+          Scrivi il primo: racconta qualcosa che hai imparato di recente.
+        </div>
+      }
 
-      <div class="tag-chips" *ngIf="a.tags?.length">
-        <a *ngFor="let t of a.tags" class="tag-chip" [routerLink]="['/tag', t]">#{{ t }}</a>
-      </div>
+      @if (hasNext) {
+        <div class="load-more-wrap">
+          <button type="button" class="load-more" [disabled]="loadingMore" (click)="loadMore()">
+            {{ loadingMore ? 'Caricamento…' : 'Carica altri' }}
+          </button>
+        </div>
+      }
+    }
+  </section>
 
-      <p class="subtitle">{{ a.subtitle }}</p>
-
-      <a [routerLink]="['/articles', a.id]">Leggi</a>
-
-    </div>
-
-  </div>
-</div>
-
-<!-- Paginazione: 10 articoli alla volta -->
-<div class="load-more-wrap" *ngIf="hasNext">
-  <button type="button" class="load-more" [disabled]="loadingMore" (click)="loadMore()">
-    {{ loadingMore ? 'Caricamento…' : 'Carica altri' }}
-  </button>
+  <aside class="stream__aside">
+    <app-side-panel />
+  </aside>
 </div>
