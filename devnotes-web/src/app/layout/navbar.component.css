@@ -28,24 +28,6 @@
   width: 196px;          /* allineato alla colonna di navigazione sotto */
   flex: none;
 }
-.brand__mark {
-  display: inline-grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: var(--radius-sm);
-  background: var(--text);
-  color: var(--bg);
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-.brand__name {
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: 1.05rem;
-  letter-spacing: -0.02em;
-}
 
 /* Ricerca */
 .search {

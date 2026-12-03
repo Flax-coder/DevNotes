@@ -8,8 +8,7 @@
     </button>
 
     <a class="brand" routerLink="/" aria-label="DevNotes, home">
-      <span class="brand__mark" aria-hidden="true">&gt;_</span>
-      <span class="brand__name">DevNotes</span>
+      <app-logo [size]="32" />
     </a>
 
     <form class="search" role="search" (ngSubmit)="goSearch()">

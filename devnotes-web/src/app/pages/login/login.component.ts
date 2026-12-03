@@ -11,10 +11,12 @@ type LoginForm = {
   password: string;
 };
 
+import { LogoComponent } from '../../shared/logo/logo.component';
+
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, LogoComponent],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css',
 })

@@ -6,6 +6,7 @@ import { filter } from 'rxjs';
 
 import { AuthService } from '../auth/auth.service';
 import { AvatarComponent } from '../shared/avatar/avatar.component';
+import { LogoComponent } from '../shared/logo/logo.component';
 import { IconComponent } from '../shared/icon/icon.component';
 import { LayoutService } from './layout.service';
 
@@ -15,7 +16,7 @@ const THEME_KEY = 'devnotes-theme';
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [FormsModule, RouterLink, AvatarComponent, IconComponent],
+  imports: [FormsModule, RouterLink, AvatarComponent, IconComponent, LogoComponent],
   templateUrl: './navbar.component.html',
   styleUrl: './navbar.component.css',
 })

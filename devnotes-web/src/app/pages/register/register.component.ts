@@ -22,10 +22,12 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
   return password === confirm ? null : { passwordMismatch: true };
 }
 
+import { LogoComponent } from '../../shared/logo/logo.component';
+
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, LogoComponent],
   templateUrl: './register.component.html',
   styleUrl: './register.component.css',
 })

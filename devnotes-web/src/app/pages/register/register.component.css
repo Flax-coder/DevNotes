@@ -23,6 +23,12 @@
     box-shadow .25s ease;
 }
 
+.auth-logo {
+  display: inline-flex;
+  margin-bottom: 20px;
+  text-decoration: none;
+}
+
 h1 {
   margin: 0 0 8px;
   font-size: 28px;
@@ -68,7 +74,7 @@ input::placeholder {
 input:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 15%, transparent);
 }
 
 .invalid {
@@ -100,13 +106,13 @@ button.primary {
     background-color .2s ease,
     transform .12s ease,
     box-shadow .2s ease;
-  box-shadow: 0 6px 16px rgba(59, 130, 246, 0.22);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--primary) 22%, transparent);
 }
 
 button.primary:hover:not(:disabled) {
   background: var(--primary-hover);
   transform: translateY(-1px);
-  box-shadow: 0 10px 24px rgba(59, 130, 246, 0.30);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--primary) 30%, transparent);
 }
 
 button.primary:disabled {
@@ -171,7 +177,7 @@ button.ghost:active {
 .toggle-password-btn:focus-visible {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 15%, transparent);
 }
 
 .links {

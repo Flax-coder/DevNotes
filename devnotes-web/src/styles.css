@@ -1,6 +1,6 @@
 /* =========================================================================
    DevNotes - sistema di stile
-   Stile "developer tool": grigi neutri, un solo colore d'accento (indaco),
+   Stile "developer tool": grigi neutri, un solo colore d'accento (il verde del logo),
    Inter per i testi e JetBrains Mono per i dettagli tecnici, bordi sottili.
    Le variabili valgono per tutta l'app; il tema scuro si attiva con body.dark-theme.
    ========================================================================= */
@@ -18,9 +18,10 @@
   --muted: #5b6170;
   --border: #d3d7de;
 
-  --primary: #4f46e5;
-  --primary-hover: #4338ca;
-  --primary-soft: rgba(79, 70, 229, 0.10);
+  /* Verde del logo, scurito quanto basta per leggersi sullo sfondo chiaro (contrasto ≥ 4.5:1) */
+  --primary: #1d6b43;
+  --primary-hover: #17573a;
+  --primary-soft: rgba(29, 107, 67, 0.10);
   --on-primary: #ffffff;
   --accent: #16a34a;
   --danger: #dc2626;
@@ -42,9 +43,10 @@ body.dark-theme {
   --muted: #9a9aa5;
   --border: #242833;
 
-  --primary: #818cf8;
-  --primary-hover: #a5b4fc;
-  --primary-soft: rgba(129, 140, 248, 0.14);
+  /* Verde menta degli anelli e della spunta del logo: sul nero arriva a 10:1 */
+  --primary: #6fcf97;
+  --primary-hover: #8fdcae;
+  --primary-soft: rgba(111, 207, 151, 0.14);
   --on-primary: #0b0d12;
   --accent: #22c55e;
   --danger: #f87171;
@@ -69,15 +71,15 @@ body {
   --bs-border-radius: var(--radius-sm);
   --bs-link-color: var(--primary);
   --bs-link-hover-color: var(--primary-hover);
-  --bs-link-color-rgb: 79, 70, 229;
-  --bs-link-hover-color-rgb: 67, 56, 202;
+  --bs-link-color-rgb: 29, 107, 67;
+  --bs-link-hover-color-rgb: 23, 87, 58;
   --bs-font-monospace: var(--font-mono);
   --bs-focus-ring-color: var(--primary-soft);
 }
 
 body.dark-theme {
-  --bs-link-color-rgb: 129, 140, 248;
-  --bs-link-hover-color-rgb: 165, 180, 252;
+  --bs-link-color-rgb: 111, 207, 151;
+  --bs-link-hover-color-rgb: 143, 220, 174;
   color-scheme: dark;
 }
 

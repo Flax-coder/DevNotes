@@ -59,7 +59,7 @@ input:focus,
 textarea:focus,
 select:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 15%, transparent);
 }
 
 textarea {
@@ -99,7 +99,7 @@ textarea {
 }
 
 .btn-edit:hover:not(:disabled) {
-  background: rgba(37, 99, 235, 0.10);
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
   transform: translateY(-1px);
 }
 
@@ -114,14 +114,14 @@ button[type="submit"] {
   background: var(--primary);
   color: #fff;
   border-color: var(--primary);
-  box-shadow: 0 6px 16px rgba(59, 130, 246, 0.22);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--primary) 22%, transparent);
 }
 
 .actions .btn-edit:first-child:hover:not(:disabled),
 button[type="submit"]:hover:not(:disabled) {
   background: var(--primary-hover);
   border-color: var(--primary-hover);
-  box-shadow: 0 10px 24px rgba(59, 130, 246, 0.30);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--primary) 30%, transparent);
 }
 
 /* bottone annulla / danger outline */

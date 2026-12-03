@@ -44,7 +44,7 @@
 .toolbar input:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 15%, transparent);
 }
 
 .toolbar button {
@@ -61,14 +61,14 @@
     border-color .2s ease,
     transform .12s ease,
     box-shadow .2s ease;
-  box-shadow: 0 6px 16px rgba(59, 130, 246, 0.22);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--primary) 22%, transparent);
 }
 
 .toolbar button:hover:not(:disabled) {
   background: var(--primary-hover);
   border-color: var(--primary-hover);
   transform: translateY(-1px);
-  box-shadow: 0 10px 24px rgba(59, 130, 246, 0.30);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--primary) 30%, transparent);
 }
 
 .toolbar button:disabled {
@@ -196,7 +196,7 @@
   background: var(--primary);
   color: #fff;
   border-color: var(--primary);
-  box-shadow: 0 6px 16px rgba(59, 130, 246, 0.18);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--primary) 18%, transparent);
 }
 
 .actions button:first-child:hover:not(:disabled) {
