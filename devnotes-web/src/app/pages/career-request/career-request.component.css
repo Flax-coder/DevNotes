@@ -1,99 +1,17 @@
-.container {
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 28px 18px;
-}
+:host { display: block; }
 
-.title {
-  text-align: center;
-  font-size: 2rem;
-  font-weight: 700;
-  margin: 0 0 8px;
-  color: var(--text);
-}
+.career__card { padding: 22px 24px; display: flex; flex-direction: column; gap: 16px; }
+.career__points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.career__points li { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 0.9rem; }
+.career__points app-icon { color: var(--primary); }
 
-.muted {
-  text-align: center;
-  color: var(--muted);
-  margin: 0 0 18px;
-}
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field__label { font-size: 0.86rem; font-weight: 600; }
+.field__foot { display: flex; justify-content: space-between; gap: 8px; }
+.field__error { margin: 0; color: var(--danger); font-size: 0.82rem; }
+.counter { margin-left: auto; color: var(--muted); font-family: var(--font-mono); font-size: 0.78rem; }
 
-.card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 22px;
-}
+.career__actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+.career__actions .field__error { margin-right: auto; }
 
-.label {
-  display: block;
-  font-weight: 600;
-  margin-bottom: 6px;
-  color: var(--text);
-}
-
-.input {
-  width: 100%;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--card-2);
-  color: var(--text);
-  outline: none;
-  transition: border-color 0.2s;
-}
-
-.input:focus {
-  border-color: var(--primary);
-}
-
-.textarea {
-  resize: vertical;
-}
-
-.spacer {
-  height: 14px;
-}
-
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 12px;
-}
-
-.btn {
-  border: 1px solid var(--border);
-  background: var(--card-2);
-  color: var(--text);
-  padding: 8px 14px;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.btn:hover {
-  background: var(--primary);
-  color: #fff;
-}
-
-.btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.error {
-  color: #dc3545;
-  margin: 10px 0;
-}
-
-.success {
-  color: var(--accent);
-  margin: 10px 0;
-}
-
-.hint {
-  color: #dc3545;
-  font-size: 0.9rem;
-  margin-top: 6px;
-}
+.done-link { margin-top: 12px; }

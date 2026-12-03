@@ -1,61 +1,74 @@
-<section class="admin-page">
-  <h1>Admin · Utenti & Ruoli</h1>
+<div class="mgmt">
+  <header class="mgmt__head">
+    <div>
+      <h1 class="page-head__title">Utenti</h1>
+      <p class="mgmt__intro">Ruoli e account. Le modifiche ai ruoli valgono dal prossimo login dell'utente.</p>
+    </div>
+  </header>
 
-  <div class="toolbar">
-    <input
-      type="text"
-      [(ngModel)]="q"
-      placeholder="Cerca per username/email..."
-    />
-    <button (click)="loadUsers()" [disabled]="loading">Cerca</button>
-  </div>
+  <form class="mgmt__toolbar" role="search" (ngSubmit)="loadUsers()">
+    <input class="form-control" type="search" name="q" [(ngModel)]="q" placeholder="Cerca per nome o email…"
+           aria-label="Cerca utenti" />
+    <button class="btn-dn" type="submit" [disabled]="loading"><app-icon name="search" [size]="16" /> Cerca</button>
+  </form>
 
-  <p class="error" *ngIf="globalError">{{ globalError }}</p>
-  <p *ngIf="loading">Caricamento...</p>
+  @if (globalError) {
+    <p class="mgmt__error" role="alert">{{ globalError }}</p>
+  }
 
-  <table class="tbl" *ngIf="!loading && users.length">
-    <thead>
-      <tr>
-        <th>ID</th>
-        <th>Username</th>
-        <th>Email</th>
-        <th>Ruoli</th>
-        <th>Azioni</th>
-      </tr>
-    </thead>
-
-    <tbody>
-      <tr *ngFor="let u of users">
-        <td>{{ u.id }}</td>
-        <td>{{ u.username }}</td>
-        <td>{{ u.email }}</td>
-
-        <td class="roles">
-          <label *ngFor="let r of allRoles" class="role-chip">
-            <input
-              type="checkbox"
-              [checked]="hasRole(u, r)"
-              (change)="toggleRole(u, r, $any($event.target).checked)"
-            />
-            {{ r }}
-          </label>
-        </td>
-
-        <td class="actions">
-          <button (click)="saveRoles(u)" [disabled]="u.saving || u.deleting">
-            {{ u.saving ? 'Salvo...' : 'Salva ruoli' }}
-          </button>
-
-          <button class="danger" (click)="deleteUser(u)" [disabled]="u.saving || u.deleting">
-            {{ u.deleting ? 'Elimino...' : 'Elimina' }}
-          </button>
-
-          <div class="row-msg ok" *ngIf="u.ok">{{ u.ok }}</div>
-          <div class="row-msg error" *ngIf="u.error">{{ u.error }}</div>
-        </td>
-      </tr>
-    </tbody>
-  </table>
-
-  <p *ngIf="!loading && !users.length">Nessun utente trovato.</p>
-</section>
+  @if (loading) {
+    <div class="skeleton"></div>
+  } @else if (!users.length) {
+    <div class="panel empty-state"><strong>Nessun utente trovato.</strong></div>
+  } @else {
+    <div class="panel table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Utente</th>
+            <th>Ruoli</th>
+            <th class="end">Azioni</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (u of users; track u.id) {
+            <tr>
+              <td>
+                <div class="user-cell">
+                  <app-avatar [name]="u.username" [seed]="u.email" [size]="32" />
+                  <div class="user-cell__text">
+                    <strong>{{ u.username }}</strong>
+                    <span class="mono">{{ u.email }} · #{{ u.id }}</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="role-toggles" role="group" [attr.aria-label]="'Ruoli di ' + u.username">
+                  @for (r of allRoles; track r) {
+                    <label class="role-toggle" [class.on]="hasRole(u, r)">
+                      <input type="checkbox" class="visually-hidden" [checked]="hasRole(u, r)"
+                             (change)="toggleRole(u, r, $any($event.target).checked)" />
+                      {{ roleLabel(r) }}
+                    </label>
+                  }
+                </div>
+              </td>
+              <td class="end">
+                <div class="cell-actions">
+                  <button type="button" class="btn-dn" (click)="saveRoles(u)" [disabled]="u.saving || u.deleting">
+                    {{ u.saving ? 'Salvo…' : 'Salva ruoli' }}
+                  </button>
+                  <button type="button" class="btn-dn btn-dn--danger-ghost" (click)="deleteUser(u)" [disabled]="u.saving || u.deleting">
+                    {{ u.deleting ? 'Elimino…' : 'Elimina' }}
+                  </button>
+                </div>
+                @if (u.ok) { <span class="cell-msg cell-msg--ok">{{ u.ok }}</span> }
+                @if (u.error) { <span class="cell-msg cell-msg--error">{{ u.error }}</span> }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

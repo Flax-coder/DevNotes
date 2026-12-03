@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { ArticlesService, ArticleStatus } from '../../services/articles.service';
 import { ArticleApiDto } from '../../models/article-api';
+import { IconComponent } from '../../shared/icon/icon.component';
+import { timeAgo } from '../../utils/time';
 
 /**
  * Moderazione a posteriori (MODERATOR / ADMIN): gli articoli escono subito,
@@ -11,9 +13,8 @@ import { ArticleApiDto } from '../../models/article-api';
 @Component({
   selector: 'app-moderation',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, IconComponent],
   templateUrl: './moderation.component.html',
-  styleUrl: './moderation.component.css',
 })
 export class ModerationComponent implements OnInit {
   private articles = inject(ArticlesService);
@@ -52,6 +53,10 @@ export class ModerationComponent implements OnInit {
         this.loading = false;
       },
     });
+  }
+
+  when(date: string | null | undefined): string {
+    return timeAgo(date);
   }
 
   hide(id: number): void {

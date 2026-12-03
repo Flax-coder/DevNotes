@@ -18,7 +18,7 @@ import { LogoComponent } from '../../shared/logo/logo.component';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterModule, LogoComponent],
   templateUrl: './login.component.html',
-  styleUrl: './login.component.css',
+  styleUrl: '../../shared/auth-form.css',
 })
 export class LoginComponent {
   private destroyRef = inject(DestroyRef);

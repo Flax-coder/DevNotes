@@ -6,10 +6,13 @@ import { Router } from '@angular/router';
 import { ImageApiDto } from '../../../models/image-api';
 import { AdminImagesService } from '../../../services/admin-images.service';
 
+import { RouterLink } from '@angular/router';
+import { IconComponent } from '../../../shared/icon/icon.component';
+
 @Component({
   selector: 'app-admin-articles',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink, IconComponent],
   templateUrl: './admin-articles.component.html',
   styleUrl: './admin-articles.component.css',
 })
@@ -22,7 +25,7 @@ export class AdminArticlesComponent implements OnInit {
   imagesLoading = false;
   imagesError: string | null = null;
 
-constructor(private router: Router, private adminArticles: AdminArticlesService, private adminImages: AdminImagesService) {}
+  constructor(private router: Router, private adminArticles: AdminArticlesService, private adminImages: AdminImagesService) {}
 
   ngOnInit(): void {
     this.load();
@@ -48,7 +51,7 @@ constructor(private router: Router, private adminArticles: AdminArticlesService,
 
     this.adminArticles.deleteArticle(id).subscribe({
       next: () => this.articles = this.articles.filter(a => a.id !== id),
-      error: () => this.error = 'Errore nell’eliminazione articolo.',
+      error: (err) => (this.error = err?.error?.message || 'Errore nell’eliminazione dell’articolo.'),
     });
   }
 
@@ -90,7 +93,7 @@ constructor(private router: Router, private adminArticles: AdminArticlesService,
         this.images = this.images.filter((x) => x.id !== img.id);
       },
       error: () => {
-        alert('Errore eliminazione immagine.');
+        this.imagesError = "Errore durante l'eliminazione dell'immagine.";
       },
     });
   }

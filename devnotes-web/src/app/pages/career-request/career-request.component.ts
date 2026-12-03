@@ -1,21 +1,21 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
+import { IconComponent } from '../../shared/icon/icon.component';
 
 import { CareerRequestsService } from '../../services/career-requests.service';
 
 @Component({
   selector: 'app-career-request',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, IconComponent],
   templateUrl: './career-request.component.html',
   styleUrl: './career-request.component.css',
 })
 export class CareerRequestComponent {
   private fb = inject(FormBuilder);
   private api = inject(CareerRequestsService);
-  private router = inject(Router);
 
   saving = false;
   error: string | null = null;
@@ -40,8 +40,7 @@ export class CareerRequestComponent {
     this.api.create(payload).subscribe({
       next: () => {
         this.saving = false;
-        this.success = 'Candidatura inviata! Un admin la valuterà a breve.';
-        setTimeout(() => this.router.navigateByUrl('/'), 800);
+        this.success = 'Candidatura inviata.';
       },
       error: (err) => {
         this.saving = false;

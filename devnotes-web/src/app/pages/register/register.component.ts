@@ -23,13 +23,14 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 }
 
 import { LogoComponent } from '../../shared/logo/logo.component';
+import { IconComponent } from '../../shared/icon/icon.component';
 
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, LogoComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, LogoComponent, IconComponent],
   templateUrl: './register.component.html',
-  styleUrl: './register.component.css',
+  styleUrl: '../../shared/auth-form.css',
 })
 export class RegisterComponent {
   private destroyRef = inject(DestroyRef);

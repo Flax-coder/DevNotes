@@ -1,32 +1,45 @@
-<div class="container">
-  <h1 class="title">Diventa moderatore</h1>
+<div class="mgmt mgmt--narrow career">
+  <header>
+    <h1 class="page-head__title">Diventa moderatore</h1>
+    <p class="mgmt__intro">
+      Su DevNotes tutti possono pubblicare. I moderatori aiutano a tenere la community pulita:
+      nascondono gli articoli non adatti e, se serve, li ripristinano.
+    </p>
+  </header>
 
-  <p class="muted">
-    Su DevNotes tutti possono pubblicare. I moderatori aiutano a tenere la community pulita:
-    possono nascondere gli articoli non adatti e ripristinarli. Raccontaci perché vorresti farlo.
-  </p>
-
-  <form class="card" [formGroup]="form" (ngSubmit)="submit()">
-    <label class="label" for="careerBody">Motivazione</label>
-    <textarea
-      id="careerBody"
-      class="input textarea"
-      rows="6"
-      formControlName="body"
-      placeholder="Esempio: Frequento la community da... Mi piacerebbe aiutare a..."
-    ></textarea>
-
-    <div class="hint" *ngIf="form.controls.body.touched && form.controls.body.invalid">
-      Inserisci almeno 10 caratteri (max 1000).
+  @if (success) {
+    <div class="panel empty-state" role="status">
+      <strong>Candidatura inviata.</strong>
+      Un admin la valuterà a breve: se viene accettata, al prossimo accesso troverai la voce "Moderazione" nel menu.
+      <a class="btn-dn btn-dn--ghost done-link" routerLink="/">Torna alla home</a>
     </div>
+  } @else {
+    <form class="panel career__card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <ul class="career__points">
+        <li><app-icon name="shield" [size]="18" /> Nascondi i contenuti non adatti, senza cancellarli</li>
+        <li><app-icon name="users" [size]="18" /> Aiuti chi inizia a trovare contenuti di qualità</li>
+      </ul>
 
-    <p *ngIf="error" class="error">{{ error }}</p>
-    <p *ngIf="success" class="success">{{ success }}</p>
+      <div class="field">
+        <label class="field__label" for="careerBody">Perché vorresti farlo?</label>
+        <textarea id="careerBody" class="form-control" rows="6" formControlName="body" maxlength="1000"
+                  placeholder="Es. Seguo la community da… Mi piacerebbe aiutare a…"></textarea>
+        <div class="field__foot">
+          @if (form.controls.body.touched && form.controls.body.invalid) {
+            <small class="field__error">Scrivi almeno 10 caratteri.</small>
+          }
+          <small class="counter">{{ form.controls.body.value.length }}/1000</small>
+        </div>
+      </div>
 
-    <div class="actions">
-      <button class="btn" type="submit" [disabled]="saving">
-        {{ saving ? 'Invio...' : 'Invia richiesta' }}
-      </button>
-    </div>
-  </form>
+      <div class="career__actions">
+        @if (error) {
+          <p class="field__error" role="alert">{{ error }}</p>
+        }
+        <button class="btn-dn btn-dn--primary" type="submit" [disabled]="saving">
+          {{ saving ? 'Invio…' : 'Invia candidatura' }}
+        </button>
+      </div>
+    </form>
+  }
 </div>

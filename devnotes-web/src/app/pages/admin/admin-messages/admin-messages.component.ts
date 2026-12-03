@@ -1,6 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { AvatarComponent } from '../../../shared/avatar/avatar.component';
+import { IconComponent } from '../../../shared/icon/icon.component';
 import { NavbarService } from '../../../services/navbar.service';
 
 import {
@@ -11,7 +13,7 @@ import {
 @Component({
   selector: 'app-admin-messages',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AvatarComponent, IconComponent],
   templateUrl: './admin-messages.component.html',
   styleUrl: './admin-messages.component.css',
 })
@@ -43,6 +45,12 @@ export class AdminMessagesComponent implements OnInit {
         this.loading = false;
       },
     });
+  }
+
+  /** "ROLE_MODERATOR" → "Moderatore". */
+  roleLabel(name: string | null | undefined): string {
+    const role = (name ?? '').replace('ROLE_', '');
+    return ({ MODERATOR: 'Moderatore', ADMIN: 'Admin', USER: 'Utente' } as Record<string, string>)[role] ?? role;
   }
 
   search() {

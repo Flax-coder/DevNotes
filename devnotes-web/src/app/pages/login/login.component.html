@@ -1,61 +1,46 @@
-<section class="auth">
-  <div class="card">
-    <a class="auth-logo" routerLink="/" aria-label="DevNotes, home"><app-logo [size]="36" /></a>
-    <h1>Login</h1>
-    <p class="subtitle">Accedi per continuare</p>
-    <p class="success" *ngIf="success">{{ success }}</p>
+<div class="auth">
+  <section class="auth__pitch">
+    <a routerLink="/" aria-label="DevNotes, home"><app-logo [size]="40" /></a>
+    <h1 class="auth__headline">Cosa hai imparato <em>oggi</em>?</h1>
+    <p class="auth__lead">Riprendi da dove avevi lasciato: le tue note, le persone che segui, i commenti ai tuoi articoli.</p>
+  </section>
 
-    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+  <section class="panel auth__card" aria-labelledby="login-title">
+    <h2 id="login-title" class="auth__title">Accedi</h2>
+    @if (success) {
+      <p class="auth__notice" role="status">{{ success }}</p>
+    }
+
+    <form class="auth__form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
       <div class="field">
-        <label for="email">Email</label>
-        <input
-          id="email"
-          type="email"
-          formControlName="email"
-          autocomplete="email"
-          [class.invalid]="isInvalid('email')"
-          placeholder="nome@dominio.it"
-        />
-        <small class="error" *ngIf="showError('email','required')">Email obbligatoria</small>
-        <small class="error" *ngIf="showError('email','email')">Formato email non valido</small>
+        <label class="field__label" for="email">Email</label>
+        <input id="email" type="email" class="form-control" formControlName="email" autocomplete="email"
+               placeholder="nome@dominio.it" [class.is-invalid]="isInvalid('email')" />
+        @if (showError('email', 'required')) { <small class="field__error">Inserisci l'email.</small> }
+        @if (showError('email', 'email')) { <small class="field__error">Formato email non valido.</small> }
       </div>
 
       <div class="field">
-        <label for="password">Password</label>
-
-        <div class="password-row">
-          <input
-            id="password"
-            [type]="showPwd ? 'text' : 'password'"
-            formControlName="password"
-            autocomplete="current-password"
-            [class.invalid]="isInvalid('password')"
-            placeholder="••••••••"
-          />
-          <button type="button" class="ghost" (click)="showPwd = !showPwd">
-            {{ showPwd ? 'Nascondi' : 'Mostra' }}
-          </button>
+        <label class="field__label" for="password">Password</label>
+        <div class="pwd">
+          <input id="password" class="form-control" [type]="showPwd ? 'text' : 'password'" formControlName="password"
+                 autocomplete="current-password" [class.is-invalid]="isInvalid('password')" />
+          <button type="button" class="pwd__toggle" (click)="showPwd = !showPwd"
+                  [attr.aria-label]="showPwd ? 'Nascondi password' : 'Mostra password'">{{ showPwd ? 'Nascondi' : 'Mostra' }}</button>
         </div>
-
-        <small class="error" *ngIf="showError('password','required')">Password obbligatoria</small>
-        <small class="error" *ngIf="showError('password','minlength')">Minimo 8 caratteri</small>
+        @if (showError('password', 'required')) { <small class="field__error">Inserisci la password.</small> }
+        @if (showError('password', 'minlength')) { <small class="field__error">Almeno 8 caratteri.</small> }
       </div>
 
-      <button class="primary" type="submit" [disabled]="form.invalid || loading">
-        <span *ngIf="!loading">Entra</span>
-        <span *ngIf="loading">Accesso…</span>
+      @if (serverError) {
+        <p class="auth__error" role="alert">{{ serverError }}</p>
+      }
+
+      <button class="btn-dn btn-dn--primary auth__submit" type="submit" [disabled]="loading">
+        {{ loading ? 'Accesso…' : 'Entra' }}
       </button>
-
-      <div class="links">
-        <span>Non hai un account?
-          <a routerLink="/register">Registrati</a>
-        </span>
-        <span>
-          <a routerLink="/forgot-password">Password dimenticata?</a>
-        </span>        
-      </div>
-
-      <p class="server-error" *ngIf="serverError">{{ serverError }}</p>
     </form>
-  </div>
-</section>
+
+    <p class="auth__switch">Non hai un account? <a routerLink="/register">Registrati</a></p>
+  </section>
+</div>

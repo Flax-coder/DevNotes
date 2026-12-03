@@ -13,7 +13,6 @@ import { timeAgo } from '../../utils/time';
   standalone: true,
   imports: [CommonModule, RouterModule, IconComponent],
   templateUrl: './writer-articles.component.html',
-  styleUrl: './writer-articles.component.css',
 })
 export class WriterArticlesComponent implements OnInit {
   private articlesService = inject(ArticlesService);

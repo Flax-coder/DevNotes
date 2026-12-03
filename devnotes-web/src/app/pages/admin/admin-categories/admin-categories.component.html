@@ -1,82 +1,53 @@
-<section class="admin-page">
-  <header class="admin-header">
-    <h1>Admin · Categorie</h1>
-
-    <button class="btn btn--primary" type="button" (click)="openCreateCategory()">
-      + Aggiungi categoria
-    </button>
+<div class="mgmt mgmt--narrow">
+  <header class="mgmt__head">
+    <div>
+      <h1 class="page-head__title">Categorie</h1>
+      <p class="mgmt__intro">Le sezioni fisse in cui si pubblica (i tag invece li scelgono gli autori).</p>
+    </div>
   </header>
 
-  <p class="alert alert--error" *ngIf="error">{{ error }}</p>
-  <p class="alert alert--info" *ngIf="loading">Caricamento...</p>
+  <form class="mgmt__toolbar" (ngSubmit)="submitCreateCategory()">
+    <input class="form-control" type="text" name="newCategory" [(ngModel)]="newCategoryName" [disabled]="saving"
+           placeholder="Nuova categoria, es. DevOps" aria-label="Nome della nuova categoria" maxlength="50" />
+    <button class="btn-dn btn-dn--primary" type="submit" [disabled]="saving || !newCategoryName.trim()">
+      <app-icon name="plus" [size]="16" /> {{ saving ? 'Aggiungo…' : 'Aggiungi' }}
+    </button>
+  </form>
 
-  <table class="tbl" *ngIf="!loading && categories.length">
-    <thead>
-      <tr>
-        <th>Nome</th>
-        <th class="col-count">Articoli</th>
-        <th class="col-actions">Azioni</th>
-      </tr>
-    </thead>
+  @if (error) {
+    <p class="mgmt__error" role="alert">{{ error }}</p>
+  }
 
-    <tbody>
-      <tr *ngFor="let c of categories">
-        <td>{{ c.name }}</td>
-        <td class="col-count">{{ c.numberOfArticles ?? 0 }}</td>
-        <td class="col-actions">
-          <button class="btn btn--danger" type="button" (click)="deleteCategory(c.id, c.name)">
-            Elimina
-          </button>
-        </td>
-      </tr>
-    </tbody>
-  </table>
-
-  <p class="empty" *ngIf="!loading && !categories.length">Nessuna categoria.</p>
-
-  <div
-    class="modal-backdrop"
-    *ngIf="showCreateModal"
-    (click)="closeCreateCategory()"
-    (keydown)="onModalKeydown($event)"
-    tabindex="0"
-  >
-    <div class="cat-modal" (click)="$event.stopPropagation()">
-      <div class="modal__header">
-        <h2 class="modal__title">Aggiungi categoria</h2>
-        <button class="icon-btn" type="button" (click)="closeCreateCategory()" [disabled]="saving">
-          ✕
-        </button>
-      </div>
-
-      <div class="modal__body">
-        <label class="field">
-          <span class="field__label">Nome</span>
-          <input
-            class="field__input"
-            type="text"
-            placeholder="es. Tecnologia"
-            [(ngModel)]="newCategoryName"
-            [disabled]="saving"
-            (keydown.enter)="submitCreateCategory()"
-            autofocus
-          />
-        </label>
-      </div>
-
-      <div class="modal__footer">
-        <button class="btn" type="button" (click)="closeCreateCategory()" [disabled]="saving">
-          Annulla
-        </button>
-        <button
-          class="btn btn--primary"
-          type="button"
-          (click)="submitCreateCategory()"
-          [disabled]="saving || !newCategoryName.trim()"
-        >
-          {{ saving ? 'Salvataggio...' : 'Salva' }}
-        </button>
-      </div>
+  @if (loading) {
+    <div class="skeleton"></div>
+  } @else if (!categories.length) {
+    <div class="panel empty-state"><strong>Nessuna categoria.</strong> Aggiungine una qui sopra.</div>
+  } @else {
+    <div class="panel table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th class="num">Articoli</th>
+            <th class="end"><span class="visually-hidden">Azioni</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of categories; track c.id) {
+            <tr>
+              <td><strong>{{ c.name }}</strong></td>
+              <td class="num">{{ c.numberOfArticles ?? 0 }}</td>
+              <td class="end">
+                <button type="button" class="btn-dn btn-dn--danger-ghost" (click)="deleteCategory(c.id, c.name)"
+                        [disabled]="(c.numberOfArticles ?? 0) > 0"
+                        [title]="(c.numberOfArticles ?? 0) > 0 ? 'Contiene articoli: spostali prima di eliminarla' : 'Elimina'">
+                  Elimina
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
     </div>
-  </div>
-</section>
+  }
+</div>

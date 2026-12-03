@@ -1,0 +1,74 @@
+/* Stile comune di login e registrazione: presentazione a sinistra, modulo a destra. */
+:host { display: block; }
+
+.auth {
+  max-width: 940px;
+  margin: 8px auto 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+  gap: 40px;
+  align-items: center;
+}
+
+.auth__pitch { display: flex; flex-direction: column; gap: 16px; }
+.auth__headline {
+  margin: 0;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.auth__headline em { font-style: normal; color: var(--primary); }
+.auth__lead { margin: 0; color: var(--muted); line-height: 1.6; }
+.auth__points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.auth__points li { display: flex; gap: 10px; align-items: flex-start; font-size: 0.92rem; }
+.auth__points app-icon { color: var(--primary); margin-top: 2px; }
+
+.auth__card { padding: 26px 26px 22px; display: flex; flex-direction: column; gap: 16px; }
+.auth__title { margin: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
+.auth__subtitle { margin: -10px 0 0; color: var(--muted); font-size: 0.9rem; }
+
+.auth__notice {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--primary-soft);
+  color: var(--text);
+  font-size: 0.86rem;
+}
+
+.auth__form { display: flex; flex-direction: column; gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field__label { font-size: 0.84rem; font-weight: 600; }
+.field__hint { color: var(--muted); font-size: 0.76rem; }
+.field__error { color: var(--danger); font-size: 0.78rem; }
+.form-control.is-invalid { border-color: var(--danger); }
+
+/* Password con "Mostra" dentro il campo */
+.pwd { position: relative; }
+.pwd .form-control { padding-right: 76px; }
+.pwd__toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pwd__toggle:hover { color: var(--text); background: var(--card-2); }
+
+.auth__submit { width: 100%; height: 40px; margin-top: 4px; }
+.auth__error { margin: 0; color: var(--danger); font-size: 0.86rem; text-align: center; }
+.auth__switch { margin: 0; text-align: center; color: var(--muted); font-size: 0.88rem; }
+
+@media (max-width: 860px) {
+  .auth { grid-template-columns: 1fr; gap: 20px; max-width: 460px; }
+  .auth__pitch .auth__lead, .auth__points { display: none; }
+}

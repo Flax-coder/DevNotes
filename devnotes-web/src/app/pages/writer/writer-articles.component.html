@@ -1,5 +1,5 @@
-<div class="mine">
-  <header class="mine__head">
+<div class="mgmt mgmt--narrow">
+  <header class="mgmt__head">
     <div>
       <h1 class="page-head__title">I miei articoli</h1>
       @if (!loading && !error) {
@@ -20,12 +20,12 @@
     </div>
   } @else {
     @if (error) {
-      <p class="mine__error" role="alert">{{ error }}</p>
+      <p class="mgmt__error" role="alert">{{ error }}</p>
     }
     <ul class="panel rows">
       @for (a of items; track a.id) {
-        <li class="row">
-          <a class="row__thumb" [routerLink]="['/articles', a.id]" tabindex="-1" aria-hidden="true">
+        <li class="lrow">
+          <a class="lrow__thumb" [routerLink]="['/articles', a.id]" tabindex="-1" aria-hidden="true">
             @if (getCoverUrl(a); as cover) {
               <img [src]="cover" alt="" (error)="onCoverError($event)" />
             } @else {
@@ -33,9 +33,9 @@
             }
           </a>
 
-          <div class="row__main">
-            <a class="row__title" [routerLink]="['/articles', a.id]">{{ a.title }}</a>
-            <div class="row__meta">
+          <div class="lrow__main">
+            <a class="lrow__title" [routerLink]="['/articles', a.id]">{{ a.title }}</a>
+            <div class="lrow__meta">
               @if (a.status === 'HIDDEN') {
                 <span class="badge-dn badge-dn--warn" title="Nascosto da un moderatore: lo vedi solo tu">Nascosto</span>
               }
@@ -45,14 +45,14 @@
               @if (a.categoryName) {
                 <span>{{ a.categoryName }}</span>
               }
-              <span class="row__stat"><app-icon name="heart" [size]="13" /> {{ a.likesCount || 0 }}</span>
-              <span class="row__stat"><app-icon name="comment" [size]="13" /> {{ a.commentsCount || 0 }}</span>
+              <span class="lrow__stat"><app-icon name="heart" [size]="13" /> {{ a.likesCount || 0 }}</span>
+              <span class="lrow__stat"><app-icon name="comment" [size]="13" /> {{ a.commentsCount || 0 }}</span>
             </div>
           </div>
 
-          <div class="row__actions">
+          <div class="lrow__actions">
             @if (confirmingId === a.id) {
-              <span class="row__confirm">Eliminare?</span>
+              <span class="lrow__confirm">Eliminare?</span>
               <button type="button" class="btn-dn btn-dn--danger" [disabled]="deletingId === a.id" (click)="remove(a.id)">
                 {{ deletingId === a.id ? 'Elimino…' : 'Sì, elimina' }}
               </button>
@@ -61,7 +61,7 @@
               <a class="btn-dn btn-dn--ghost" [routerLink]="['/writer/articles', a.id, 'edit']">
                 <app-icon name="edit" [size]="15" /> Modifica
               </a>
-              <button type="button" class="btn-dn btn-dn--ghost btn-dn--icon row__delete" (click)="confirmingId = a.id"
+              <button type="button" class="btn-dn btn-dn--ghost btn-dn--icon lrow__delete" (click)="confirmingId = a.id"
                       [attr.aria-label]="'Elimina ' + a.title" title="Elimina">
                 <app-icon name="close" [size]="16" />
               </button>

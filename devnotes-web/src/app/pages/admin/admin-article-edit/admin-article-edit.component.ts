@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 
 import { AdminArticlesService } from '../../../services/admin-articles.service';
@@ -9,12 +9,15 @@ import { AdminCategoriesService } from '../../../services/admin-categories.servi
 import { AdminArticleDto, UpdateAdminArticleRequest } from '../../../models/admin-article-api';
 import { CategoryDto } from '../../../models/category.dto';
 
+import { MarkdownEditorComponent } from '../../../shared/markdown-editor/markdown-editor.component';
+import { IconComponent } from '../../../shared/icon/icon.component';
+
 @Component({
   selector: 'app-admin-article-edit',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, MarkdownEditorComponent, IconComponent],
   templateUrl: './admin-article-edit.component.html',
-  styleUrls: ['./admin-article-edit.component.css'],
+  styleUrl: '../../../shared/editor-form.css',
 })
 export class AdminArticleEditComponent implements OnInit {
   private fb = inject(FormBuilder);
@@ -33,8 +36,8 @@ export class AdminArticleEditComponent implements OnInit {
   categories: CategoryDto[] = [];
 
   form = this.fb.group({
-    title: ['', [Validators.required, Validators.maxLength(160)]],
-    subtitle: [''],
+    title: ['', [Validators.required, Validators.maxLength(100)]],
+    subtitle: ['', [Validators.maxLength(100)]],
     body: ['', [Validators.required]],
     status: ['PUBLISHED' as 'PUBLISHED' | 'HIDDEN'],
     categoryId: [null as number | null],
@@ -105,8 +108,8 @@ export class AdminArticleEditComponent implements OnInit {
         this.saving = false;
         this.router.navigate(['/admin', 'articles']);
       },
-      error: () => {
-        this.error = 'Errore nel salvataggio.';
+      error: (err) => {
+        this.error = err?.error?.message || 'Errore nel salvataggio.';
         this.saving = false;
       },
     });

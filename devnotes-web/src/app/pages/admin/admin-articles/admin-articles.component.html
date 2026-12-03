@@ -1,115 +1,95 @@
-<section class="admin-page">
-  <div class="header">
-    <h1>Admin · Articoli</h1>
-  </div>
+<div class="mgmt">
+  <header class="mgmt__head">
+    <div>
+      <h1 class="page-head__title">Tutti gli articoli</h1>
+      <p class="mgmt__intro">Modifica, nascondi o elimina qualsiasi articolo; gestisci le immagini.</p>
+    </div>
+  </header>
 
-  <p class="error" *ngIf="error">{{ error }}</p>
-  <p *ngIf="loading">Caricamento...</p>
+  @if (error) {
+    <p class="mgmt__error" role="alert">{{ error }}</p>
+  }
 
-  <table class="tbl" *ngIf="!loading && articles.length">
-    <thead>
-      <tr>
-        <th>Titolo</th>
-        <th>Status</th>
-        <th>Autore</th>
-        <th>Categoria</th>
-        <th class="col-images">Immagini</th>
-        <th class="actions">Azioni</th>
-      </tr>
-    </thead>
+  @if (loading) {
+    <div class="skeleton"></div>
+  } @else if (!articles.length) {
+    <div class="panel empty-state"><strong>Nessun articolo.</strong></div>
+  } @else {
+    <div class="panel table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Articolo</th>
+            <th>Stato</th>
+            <th>Categoria</th>
+            <th class="num">Immagini</th>
+            <th class="end"><span class="visually-hidden">Azioni</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (a of articles; track a.id) {
+            <tr>
+              <td>
+                <a class="title-link" [routerLink]="['/articles', a.id]">{{ a.title }}</a>
+                <span class="mono">{{ a.authorName ?? '—' }} · #{{ a.id }}</span>
+              </td>
+              <td>
+                @if (a.status === 'HIDDEN') {
+                  <span class="badge-dn badge-dn--warn">Nascosto</span>
+                } @else {
+                  <span class="badge-dn badge-dn--ok">Pubblicato</span>
+                }
+              </td>
+              <td>{{ a.categoryName ?? '—' }}</td>
+              <td class="num">
+                <button type="button" class="btn-dn btn-dn--ghost img-count" data-bs-toggle="modal" data-bs-target="#imagesModal"
+                        [disabled]="(a.imagesCount ?? 0) === 0" (click)="openImagesModal(a.id, a.title)"
+                        [attr.aria-label]="'Immagini di ' + a.title + ': ' + (a.imagesCount ?? 0)">
+                  {{ a.imagesCount ?? 0 }}
+                </button>
+              </td>
+              <td class="end">
+                <div class="cell-actions">
+                  <button type="button" class="btn-dn" (click)="editArticle(a.id)"><app-icon name="edit" [size]="14" /> Modifica</button>
+                  <button type="button" class="btn-dn btn-dn--danger-ghost" (click)="deleteArticle(a.id, a.title)">Elimina</button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
 
-    <tbody>
-      <tr *ngFor="let a of articles">
-        <td>{{ a.title }}</td>
-
-        <td>
-          <span class="badge approved" *ngIf="a.status === 'PUBLISHED'">PUBBLICATO</span>
-          <span class="badge pending" *ngIf="a.status === 'HIDDEN'">NASCOSTO</span>
-        </td>
-
-        <td>{{ a.authorName ?? '-' }}</td>
-        <td>{{ a.categoryName ?? '-' }}</td>
-
-        <td class="col-images">
-          <button
-            class="btn-images"
-            data-bs-toggle="modal"
-            data-bs-target="#imagesModal"
-            (click)="openImagesModal(a.id, a.title)"
-          >
-            <span class="btn-images__label">Images</span>
-            <span class="btn-images__badge" [class.is-zero]="(a.imagesCount ?? 0) === 0">
-              {{ a.imagesCount ?? 0 }}
-            </span>
-          </button>
-        </td>
-
-        <td class="actions">
-          <button class="btn-edit" (click)="editArticle(a.id)">Modifica</button>
-          <button class="danger" (click)="deleteArticle(a.id, a.title)">Elimina</button>
-        </td>
-      </tr>
-    </tbody>
-  </table>
-
-  <div
-    class="modal fade"
-    id="imagesModal"
-    tabindex="-1"
-    aria-labelledby="imagesModalLabel"
-    aria-hidden="true"
-  >
+  <!-- Immagini dell'articolo (modale Bootstrap) -->
+  <div class="modal fade" id="imagesModal" tabindex="-1" aria-labelledby="imagesModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title" id="imagesModalLabel">
-            Immagini articolo
-            <span class="small text-muted" *ngIf="selectedArticle">
-              — {{ selectedArticle.title }}
-            </span>
-          </h5>
-
-          <button
-            type="button"
-            class="btn-close"
-            data-bs-dismiss="modal"
-            aria-label="Close"
-            (click)="closeImagesModal()"
-          ></button>
+          <h2 class="modal-title fs-6" id="imagesModalLabel">
+            Immagini @if (selectedArticle) { <span class="muted">· {{ selectedArticle.title }}</span> }
+          </h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi" (click)="closeImagesModal()"></button>
         </div>
-
         <div class="modal-body">
-          <p class="error" *ngIf="imagesError">{{ imagesError }}</p>
-          <p *ngIf="imagesLoading">Caricamento...</p>
-
-          <div *ngIf="!imagesLoading && !imagesError">
-            <p *ngIf="!images.length" class="muted">Nessuna immagine.</p>
-
-            <div class="img-grid" *ngIf="images.length">
-              <div class="img-card" *ngFor="let img of images">
-                <img class="img-thumb" [src]="imageSrc(img)" alt="Immagine articolo" />
-
-                <div class="img-actions">
-                  <button class="danger" (click)="deleteImage(img)">Elimina</button>
-                </div>
-              </div>
+          @if (imagesError) {
+            <p class="mgmt__error">{{ imagesError }}</p>
+          } @else if (imagesLoading) {
+            <p class="muted">Caricamento…</p>
+          } @else if (!images.length) {
+            <p class="muted">Nessuna immagine.</p>
+          } @else {
+            <div class="img-grid">
+              @for (img of images; track img.id) {
+                <figure class="img-card">
+                  <img [src]="imageSrc(img)" alt="" />
+                  <button type="button" class="btn-dn btn-dn--danger-ghost" (click)="deleteImage(img)">Elimina</button>
+                </figure>
+              }
             </div>
-          </div>
-        </div>
-
-        <div class="modal-footer">
-          <button
-            type="button"
-            class="btn-edit"
-            data-bs-dismiss="modal"
-            (click)="closeImagesModal()"
-          >
-            Chiudi
-          </button>
+          }
         </div>
       </div>
     </div>
   </div>
-
-  <p *ngIf="!loading && !articles.length">Nessun articolo.</p>
-</section>
+</div>

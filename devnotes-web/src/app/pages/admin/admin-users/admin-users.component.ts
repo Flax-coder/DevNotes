@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { AvatarComponent } from '../../../shared/avatar/avatar.component';
+import { IconComponent } from '../../../shared/icon/icon.component';
 
 import {
   AdminUsersService,
@@ -18,7 +20,7 @@ type UiUser = AdminUserDto & {
 @Component({
   selector: 'app-admin-users',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AvatarComponent, IconComponent],
   templateUrl: './admin-users.component.html',
   styleUrl: './admin-users.component.css',
 })
@@ -58,6 +60,10 @@ export class AdminUsersComponent implements OnInit {
         this.loading = false;
       },
     });
+  }
+
+  roleLabel(role: RoleName): string {
+    return { USER: 'Utente', MODERATOR: 'Moderatore', ADMIN: 'Admin' }[role] ?? role;
   }
 
   hasRole(user: UiUser, role: RoleName): boolean {

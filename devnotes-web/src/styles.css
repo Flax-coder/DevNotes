@@ -447,6 +447,19 @@ body.dark-theme {
 }
 .tabs a:hover { color: var(--text); }
 .tabs .active { color: var(--text); border-bottom-color: var(--primary); }
+/* Schede che non cambiano pagina (pulsanti) */
+.tab-btn {
+  padding: 8px 12px;
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tab-btn:hover { color: var(--text); }
 
 /* Intestazione di una pagina-elenco (tag, ricerca) */
 .page-head { padding: 4px 2px 6px; }
@@ -509,3 +522,106 @@ body.dark-theme {
 .badge-dn--warn { color: #b45309; border-color: color-mix(in srgb, #f59e0b 45%, var(--border)); background: color-mix(in srgb, #f59e0b 12%, transparent); }
 body.dark-theme .badge-dn--warn { color: #fbbf24; }
 .badge-dn--danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, var(--border)); background: color-mix(in srgb, var(--danger) 10%, transparent); }
+
+/* =========================================================================
+   Pagine di gestione (I miei articoli, moderazione, admin)
+   ========================================================================= */
+.mgmt { max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.mgmt--narrow { max-width: 880px; }
+.mgmt__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.mgmt__intro { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; max-width: 640px; }
+.mgmt__error { margin: 0; color: var(--danger); font-size: 0.88rem; }
+
+.mgmt__toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
+.mgmt__toolbar .form-control { flex: 1; min-width: 200px; max-width: 420px; }
+
+/* Elenco a righe dentro un .panel */
+.rows { list-style: none; margin: 0; padding: 0; }
+.lrow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--border);
+}
+.lrow:first-child { border-top: 0; }
+
+.lrow__thumb {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 52px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--card-2);
+  color: var(--muted);
+  overflow: hidden;
+}
+.lrow__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.lrow__main { flex: 1; min-width: 0; }
+.lrow__title {
+  display: block;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lrow__title:hover { color: var(--primary); }
+.lrow__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.lrow__author { color: inherit; font-family: var(--font-mono); text-decoration: none; }
+.lrow__author:hover { color: var(--primary); }
+.lrow__stat { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-mono); }
+
+.lrow__actions { display: flex; align-items: center; gap: 6px; flex: none; }
+.lrow__actions .btn-dn { font-size: 0.84rem; }
+.lrow__delete:hover { color: var(--danger); }
+.lrow__confirm { font-size: 0.84rem; color: var(--danger); font-weight: 600; }
+
+@media (max-width: 640px) {
+  .lrow { flex-wrap: wrap; }
+  .lrow__thumb { display: none; }
+  .lrow__actions { width: 100%; justify-content: flex-end; }
+}
+
+/* Tabella dati dentro un .panel (scorre in orizzontale sugli schermi stretti) */
+.table-wrap { overflow-x: auto; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.data-table th {
+  padding: 10px 14px;
+  text-align: left;
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.data-table td { padding: 12px 14px; border-top: 1px solid var(--border); vertical-align: middle; }
+.data-table tbody tr:first-child td { border-top: 0; }
+.data-table tbody tr:hover { background: color-mix(in srgb, var(--card-2) 55%, transparent); }
+.data-table .num { text-align: right; font-family: var(--font-mono); }
+.data-table .end { text-align: right; white-space: nowrap; }
+.data-table .mono { font-family: var(--font-mono); color: var(--muted); font-size: 0.82rem; }
+.cell-actions { display: inline-flex; gap: 6px; align-items: center; justify-content: flex-end; }
+.cell-actions .btn-dn { font-size: 0.82rem; height: 32px; }
+.cell-msg { display: block; margin-top: 4px; font-size: 0.78rem; }
+.cell-msg--ok { color: var(--primary); }
+.cell-msg--error { color: var(--danger); }
+
+/* Pulsante "elimina" sobrio: rosso solo al passaggio */
+.btn-dn--danger-ghost { background: transparent; border-color: var(--border); color: var(--danger); }
+.btn-dn--danger-ghost:hover { background: color-mix(in srgb, var(--danger) 10%, transparent); color: var(--danger); }
+
