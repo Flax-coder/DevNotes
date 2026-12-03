@@ -49,8 +49,9 @@
   border-color: var(--border);
 }
 
+.emoji-slot { margin-left: auto; align-self: center; }
+
 .help-toggle {
-  margin-left: auto;
   border: none;
   background: transparent;
   color: var(--primary);

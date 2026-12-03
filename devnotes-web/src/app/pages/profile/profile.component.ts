@@ -8,6 +8,7 @@ import { HANDLE_PATTERN, HANDLE_RULES } from '../../utils/handle';
 import { AuthService } from '../../auth/auth.service';
 import { AvatarComponent } from '../../shared/avatar/avatar.component';
 import { AvatarCropperComponent } from '../../shared/avatar-cropper/avatar-cropper.component';
+import { EmojiPickerComponent } from '../../shared/emoji-picker/emoji-picker.component';
 import { AVATAR_MAX_INPUT_BYTES, AVATAR_TYPES } from '../../utils/image';
 
 type MeDto = {
@@ -25,7 +26,7 @@ type MeDto = {
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterLink, AvatarComponent, AvatarCropperComponent],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterLink, AvatarComponent, AvatarCropperComponent, EmojiPickerComponent],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.css'
 })

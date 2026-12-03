@@ -63,9 +63,12 @@
 
         <div class="field">
           <label class="field__label" for="bio">Bio</label>
-          <textarea id="bio" class="form-control" formControlName="bio" rows="4" maxlength="500"
+          <textarea #bioBox id="bio" class="form-control" formControlName="bio" rows="4" maxlength="500"
                     placeholder="Chi sei, cosa stai imparando, cosa cerchi."></textarea>
-          <small class="hint hint--right">{{ (form.value.bio || '').length }}/500</small>
+          <div class="bio-foot">
+            <app-emoji-picker [target]="bioBox" align="start" />
+            <small class="hint hint--right">{{ (form.value.bio || '').length }}/500</small>
+          </div>
         </div>
 
         <div class="grid-3">

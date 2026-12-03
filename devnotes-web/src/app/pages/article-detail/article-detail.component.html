@@ -121,9 +121,10 @@
           <div class="comment-form">
             <app-avatar [name]="auth.getDisplayName()" [seed]="auth.getHandle()" [src]="auth.getAvatarUrl()" [size]="34" />
             <div class="comment-form__body">
-              <textarea class="form-control" [(ngModel)]="commentBody" placeholder="Scrivi un commento…" rows="3"
+              <textarea #commentBox class="form-control" [(ngModel)]="commentBody" placeholder="Scrivi un commento…" rows="3"
                         maxlength="1000" aria-label="Il tuo commento" aria-describedby="comment-hint"></textarea>
               <div class="comment-form__foot">
+                <app-emoji-picker [target]="commentBox" align="start" />
                 <small id="comment-hint" class="muted">
                   Markdown: **grassetto**, *corsivo*, [link](https://…), `codice`, blocchi ```
                 </small>

@@ -8,12 +8,16 @@
             [attr.aria-selected]="tab === 'preview'" (click)="tab = 'preview'">
       Anteprima
     </button>
+    @if (tab === 'write' && !disabled) {
+      <app-emoji-picker class="emoji-slot" (picked)="insertEmoji($event)" />
+    }
     <button type="button" class="help-toggle" (click)="showHelp = !showHelp" [attr.aria-expanded]="showHelp">
       Guida Markdown
     </button>
   </div>
 
   <textarea
+    #ta
     *ngIf="tab === 'write'"
     [id]="inputId"
     [rows]="rows"

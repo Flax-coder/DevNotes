@@ -16,6 +16,7 @@ import { MarkdownComponent } from '../../shared/markdown/markdown.component';
 import { AvatarComponent } from '../../shared/avatar/avatar.component';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { FollowButtonComponent } from '../../shared/follow-button/follow-button.component';
+import { EmojiPickerComponent } from '../../shared/emoji-picker/emoji-picker.component';
 import { UsersService } from '../../services/users.service';
 import { PublicProfileDto } from '../../models/public-profile';
 import { FollowState } from '../../models/user-summary';
@@ -24,7 +25,7 @@ import { readingMinutes, timeAgo } from '../../utils/time';
 @Component({
   selector: 'app-article-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, MarkdownComponent, AvatarComponent, IconComponent, FollowButtonComponent],
+  imports: [CommonModule, RouterLink, FormsModule, MarkdownComponent, AvatarComponent, IconComponent, FollowButtonComponent, EmojiPickerComponent],
   templateUrl: './article-detail.component.html',
   styleUrls: ['./article-detail.component.css'],
 })

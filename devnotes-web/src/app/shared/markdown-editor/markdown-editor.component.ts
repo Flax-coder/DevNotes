@@ -1,7 +1,9 @@
-import { Component, forwardRef, Input } from '@angular/core';
+import { Component, ElementRef, forwardRef, Input, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { MarkdownComponent } from '../markdown/markdown.component';
+import { EmojiPickerComponent } from '../emoji-picker/emoji-picker.component';
+import { insertAtCursor } from '../emoji-picker/emoji-data';
 
 let nextId = 0;
 
@@ -12,7 +14,7 @@ let nextId = 0;
 @Component({
   selector: 'app-markdown-editor',
   standalone: true,
-  imports: [CommonModule, MarkdownComponent],
+  imports: [CommonModule, MarkdownComponent, EmojiPickerComponent],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => MarkdownEditorComponent), multi: true }],
   templateUrl: './markdown-editor.component.html',
   styleUrl: './markdown-editor.component.css',
@@ -29,6 +31,8 @@ export class MarkdownEditorComponent implements ControlValueAccessor {
   value = '';
   disabled = false;
   showHelp = false;
+
+  @ViewChild('ta') private textarea?: ElementRef<HTMLTextAreaElement>;
 
   private onChange: (value: string) => void = () => {};
   private onTouched: () => void = () => {};
@@ -49,6 +53,12 @@ export class MarkdownEditorComponent implements ControlValueAccessor {
   onInput(value: string): void {
     this.value = value;
     this.onChange(value);
+  }
+
+  /** Emoji dal selettore: va nel punto del cursore (l'evento input aggiorna il valore del form). */
+  insertEmoji(emoji: string): void {
+    const el = this.textarea?.nativeElement;
+    if (el) insertAtCursor(el, emoji);
   }
 
   onBlur(): void {

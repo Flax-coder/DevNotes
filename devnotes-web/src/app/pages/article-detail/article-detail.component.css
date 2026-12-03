@@ -125,7 +125,7 @@ a.byline__author:hover .byline__name { color: var(--primary); }
   gap: 12px;
   margin-top: 8px;
 }
-.comment-form__foot small { font-size: 0.76rem; }
+.comment-form__foot small { font-size: 0.76rem; margin-right: auto; }
 
 .comments__login { margin: 0 0 14px; }
 .comments__error { color: var(--danger); font-size: 0.88rem; }
