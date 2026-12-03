@@ -1,85 +1,78 @@
-<section class="page">
-  <div class="container">
-    <div class="panel">
-      <h1 class="page-title">Crea articolo</h1>
-      <p class="page-subtitle">Compila i campi e pubblica quando sei pronto</p>
+<div class="editor">
+  <a class="back" routerLink="/writer/articles"><app-icon name="arrowLeft" [size]="16" /> I miei articoli</a>
+  <h1 class="editor__heading">Nuova nota</h1>
 
-      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="form-grid">
-
-        <div class="field">
-          <label for="title">Titolo</label>
-          <input id="title" type="text" formControlName="title" placeholder="Titolo articolo"
-            [class.invalid]="isInvalid('title')" />
-          <small class="error" *ngIf="showError('title','required')">Titolo obbligatorio</small>
-          <small class="error" *ngIf="showError('title','maxlength')">Massimo 160 caratteri</small>
-        </div>
-
-        <div class="field">
-          <label for="subtitle">Sottotitolo</label>
-          <input id="subtitle" type="text" formControlName="subtitle" placeholder="Una breve descrizione…" />
-        </div>
-
-        <div class="field">
-          <label for="category">Categoria</label>
-        <select
-          id="category"
-          formControlName="categoryId"
-          [disabled]="categoriesLoading"
-          [class.invalid]="isInvalid('categoryId')"
-        >
-          <option value="">{{ categoriesLoading ? 'Caricamento…' : 'Seleziona…' }}</option>
-          <option *ngFor="let c of categories" [ngValue]="c.id">{{ c.name }}</option>
-        </select>
-          <small class="error" *ngIf="showError('categoryId','required')">Categoria obbligatoria</small>
-        </div>
-
-        <div class="field">
-          <label for="body">Contenuto</label>
-          <app-markdown-editor inputId="body" formControlName="body"
-            [invalid]="isInvalid('body')"></app-markdown-editor>
-          <small class="error" *ngIf="showError('body','required')">Contenuto obbligatorio</small>
-        </div>
-
-        <div class="field">
-          <label for="articleTags">Tag (opzionali)</label>
-          <app-tag-input inputId="articleTags" formControlName="tags"></app-tag-input>
-        </div>
-
-        <label class="form-label" for="articleImages">Immagini (opzionale)</label>
-        <div class="file-upload">
-          <label for="articleImages" class="file-upload__button">Scegli file</label>
-
-          <span class="file-upload__name">
-            {{ selectedFilesLabel }}
-          </span>
-
-          <input
-            id="articleImages"
-            type="file"
-            multiple
-            accept="image/*"
-            (change)="onFilesSelected($event)"
-            hidden
-          />
-        </div>
-
-        <div class="form-text" *ngIf="selectedFiles.length">
-          {{ selectedFiles.length }} file selezionat{{ selectedFiles.length === 1 ? 'o' : 'i' }}
-        </div>
-
-        <div class="form-actions">
-          <button class="btn btn-primary" type="submit" [disabled]="form.invalid || loading">
-            <span *ngIf="!loading">Pubblica</span>
-            <span *ngIf="loading">Salvataggio…</span>
-          </button>
-
-          <button class="btn btn-ghost" type="button" (click)="cancel()">Annulla</button>
-        </div>
-
-        <p class="server-error" *ngIf="serverError">{{ serverError }}</p>
-
-      </form>
+  <form class="panel editor__card" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <div class="editor__heads">
+      <input class="editor__title" formControlName="title" placeholder="Titolo" maxlength="100"
+             aria-label="Titolo" [attr.aria-invalid]="isInvalid('title')" />
+      @if (isInvalid('title')) {
+        <small class="field__error">Scrivi un titolo (almeno 3 caratteri).</small>
+      }
+      <input class="editor__subtitle" formControlName="subtitle" maxlength="100"
+             placeholder="Di cosa parla, in una riga" aria-label="Sottotitolo"
+             [attr.aria-invalid]="isInvalid('subtitle')" />
+      @if (isInvalid('subtitle')) {
+        <small class="field__error">Aggiungi una riga di descrizione: compare nelle card.</small>
+      }
     </div>
-  </div>
-</section>
 
+    <div class="field">
+      <label class="visually-hidden" for="body">Contenuto</label>
+      <app-markdown-editor inputId="body" formControlName="body" [invalid]="isInvalid('body')"
+                           placeholder="Cosa hai imparato? Markdown supportato: titoli, liste, codice…" />
+      @if (isInvalid('body')) {
+        <small class="field__error">Il contenuto è obbligatorio.</small>
+      }
+    </div>
+
+    <div class="editor__meta">
+      <div class="field">
+        <label class="field__label" for="category">Categoria</label>
+        <select id="category" class="form-select" formControlName="categoryId" [class.is-invalid]="isInvalid('categoryId')">
+          <option [ngValue]="null" disabled>{{ categoriesLoading ? 'Caricamento…' : 'Scegli…' }}</option>
+          @for (c of categories; track c.id) {
+            <option [ngValue]="c.id">{{ c.name }}</option>
+          }
+        </select>
+        @if (isInvalid('categoryId')) {
+          <small class="field__error">Scegli una categoria.</small>
+        }
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="articleTags">Tag <span class="field__hint">· fino a 5</span></label>
+        <app-tag-input inputId="articleTags" formControlName="tags" />
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="field__label">Immagini <span class="field__hint">· JPEG, PNG o WebP, max 5 MB ciascuna</span></span>
+      <div class="images">
+        @for (f of selected; track f.url; let i = $index) {
+          <div class="image">
+            <img [src]="f.url" [alt]="f.file.name" />
+            <button type="button" class="image__remove" (click)="removeFile(i)" [attr.aria-label]="'Togli ' + f.file.name">
+              <app-icon name="close" [size]="14" />
+            </button>
+          </div>
+        }
+        <label class="image-add">
+          <app-icon name="plus" [size]="20" /> Aggiungi
+          <input type="file" class="visually-hidden" multiple accept="image/jpeg,image/png,image/webp"
+                 (change)="onFilesSelected($event)" />
+        </label>
+      </div>
+    </div>
+
+    <footer class="editor__actions">
+      @if (serverError) {
+        <p class="editor__error" role="alert">{{ serverError }}</p>
+      }
+      <button class="btn-dn btn-dn--ghost" type="button" (click)="cancel()">Annulla</button>
+      <button class="btn-dn btn-dn--primary" type="submit" [disabled]="loading">
+        {{ loading ? 'Pubblicazione…' : 'Pubblica' }}
+      </button>
+    </footer>
+  </form>
+</div>

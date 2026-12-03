@@ -20,9 +20,6 @@ type MeDto = {
   githubUrl?: string;
   linkedinUrl?: string;
   portfolioUrl?: string;
-  articlesCount?: number;
-  likesReceivedCount?: number;
-  commentsReceivedCount?: number;
 };
 
 @Component({
@@ -36,9 +33,6 @@ export class ProfileComponent implements OnInit {
   loading = false;
   saving = false;
   deleting = false;
-  articlesCount = 0;
-  likesReceivedCount = 0;
-  commentsReceivedCount = 0;
 
   error: string | null = null;
   success: string | null = null;
@@ -118,9 +112,6 @@ export class ProfileComponent implements OnInit {
         // Allinea anche l'header (es. sessione iniziata prima di caricare la foto).
         this.auth.updateAvatar(me.avatarUrl);
         this.originalEmail = me.email ?? '';
-        this.articlesCount = me.articlesCount ?? 0;
-        this.likesReceivedCount = me.likesReceivedCount ?? 0;
-        this.commentsReceivedCount = me.commentsReceivedCount ?? 0;
         this.loading = false;
       },
       error: () => {
@@ -188,7 +179,7 @@ export class ProfileComponent implements OnInit {
           return;
         }
 
-        this.success = 'Profilo aggiornato ✅';
+        this.success = 'Modifiche salvate.';
         this.form.patchValue({ password: '', currentPassword: '' });
         // Nome e handle aggiornati anche nel menu utente (link al profilo pubblico).
         this.auth.updateIdentity(payload.username, payload.handle);

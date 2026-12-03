@@ -1,20 +1,25 @@
-import { TagInputComponent } from '../../shared/tag-input/tag-input.component';
-import { MarkdownEditorComponent } from '../../shared/markdown-editor/markdown-editor.component';
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+
+import { TagInputComponent } from '../../shared/tag-input/tag-input.component';
+import { MarkdownEditorComponent } from '../../shared/markdown-editor/markdown-editor.component';
+import { IconComponent } from '../../shared/icon/icon.component';
 import { ArticlesService, CreateArticlePayload } from '../../services/articles.service';
 import { CategoryDto } from '../../models/category.dto';
+
+const MAX_IMAGE_MB = 5;
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 @Component({
   selector: 'app-article-create',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, TagInputComponent, MarkdownEditorComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, TagInputComponent, MarkdownEditorComponent, IconComponent],
   templateUrl: './article-create.html',
-  styleUrl: './article-create.css',
+  styleUrl: '../../shared/editor-form.css',
 })
-export class ArticleCreateComponent implements OnInit {
+export class ArticleCreateComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private articlesService = inject(ArticlesService);
   private router = inject(Router);
@@ -23,15 +28,15 @@ export class ArticleCreateComponent implements OnInit {
   serverError = '';
   submitted = false;
 
-  selectedFiles: File[] = [];
-  selectedFilesLabel = 'Nessun file selezionato';
+  /** Immagini scelte, con l'URL locale per l'anteprima (liberato quando non serve più). */
+  selected: { file: File; url: string }[] = [];
 
   categories: CategoryDto[] = [];
   categoriesLoading = false;
 
   form = this.fb.nonNullable.group({
-    title: ['', [Validators.required, Validators.minLength(3)]],
-    subtitle: ['', [Validators.required, Validators.minLength(3)]],
+    title: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100)]],
+    subtitle: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100)]],
     categoryId: [null as number | null, Validators.required],
     body: ['', [Validators.required, Validators.maxLength(50000)]],
     tags: [[] as string[]],
@@ -41,49 +46,43 @@ export class ArticleCreateComponent implements OnInit {
     this.categoriesLoading = true;
     this.articlesService.getCategories().subscribe({
       next: (cats) => (this.categories = cats ?? []),
-      error: () => (this.serverError = 'Errore nel caricamento categorie'),
+      error: () => (this.serverError = 'Errore nel caricamento delle categorie'),
       complete: () => (this.categoriesLoading = false),
     });
   }
 
+  ngOnDestroy(): void {
+    this.selected.forEach((f) => URL.revokeObjectURL(f.url));
+  }
+
   onFilesSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
+    const files = Array.from(input.files ?? []);
+    input.value = ''; // così si può riscegliere lo stesso file
 
-    if (!input.files || input.files.length === 0) {
-      this.selectedFiles = [];
-      this.selectedFilesLabel = 'Nessun file selezionato';
-      return;
-    }
+    const ok = files.filter((f) => IMAGE_TYPES.includes(f.type) && f.size <= MAX_IMAGE_MB * 1024 * 1024);
+    this.selected = [...this.selected, ...ok.map((file) => ({ file, url: URL.createObjectURL(file) }))];
 
-    const files = Array.from(input.files);
-
-    const MAX_MB = 5;
-    const MAX_BYTES = MAX_MB * 1024 * 1024;
-
-    const ok = files.filter(f => f.size <= MAX_BYTES);
     const discarded = files.length - ok.length;
+    this.serverError = discarded > 0
+      ? `${discarded} file scartat${discarded === 1 ? 'o' : 'i'}: servono JPEG, PNG o WebP fino a ${MAX_IMAGE_MB} MB.`
+      : '';
+  }
 
-    this.selectedFiles = ok;
-
-    if (ok.length === 0) {
-      this.selectedFilesLabel = 'Nessun file selezionato';
-    } else if (ok.length === 1) {
-      this.selectedFilesLabel = ok[0].name;
-    } else {
-      this.selectedFilesLabel = `${ok.length} file selezionati`;
-    }
-
-    if (discarded > 0) {
-      this.serverError = `${discarded} file superano ${MAX_MB}MB e sono stati scartati.`;
-    } else {
-      this.serverError = '';
-    }
+  removeFile(index: number): void {
+    URL.revokeObjectURL(this.selected[index].url);
+    this.selected = this.selected.filter((_, i) => i !== index);
   }
 
   onSubmit(): void {
     this.submitted = true;
     this.serverError = '';
-    if (this.form.invalid || this.loading) return;
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      this.serverError = 'Controlla i campi evidenziati.';
+      return;
+    }
+    if (this.loading) return;
 
     this.loading = true;
 
@@ -95,31 +94,25 @@ export class ArticleCreateComponent implements OnInit {
       tags: this.form.controls.tags.value,
     };
 
-    this.articlesService.createWithImages(payload, this.selectedFiles).subscribe({
-      next: () => {
+    this.articlesService.createWithImages(payload, this.selected.map((f) => f.file)).subscribe({
+      next: (created) => {
         this.loading = false;
-        this.router.navigateByUrl('/articles');
+        // Si apre l'articolo appena pubblicato
+        this.router.navigate(created?.id ? ['/articles', created.id] : ['/']);
       },
       error: (err) => {
         this.loading = false;
-        this.serverError = err?.error?.message || 'Errore durante la creazione';
-        console.error(err);
+        this.serverError = err?.error?.message || 'Errore durante la pubblicazione';
       },
     });
   }
 
   cancel(): void {
-    this.router.navigateByUrl('/articles');
+    this.router.navigateByUrl('/writer/articles');
   }
 
   isInvalid(name: keyof typeof this.form.controls): boolean {
     const c = this.form.controls[name];
     return c.invalid && (c.touched || this.submitted);
   }
-
-  showError(name: keyof typeof this.form.controls, errorKey: string): boolean {
-    const c = this.form.controls[name];
-    return c.hasError(errorKey) && (c.touched || this.submitted);
-  }
-
 }

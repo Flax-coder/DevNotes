@@ -1,23 +1,30 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterModule } from '@angular/router';
+import { RouterModule } from '@angular/router';
+
 import { ArticlesService } from '../../services/articles.service';
 import { ArticleApiDto } from '../../models/article-api';
+import { IconComponent } from '../../shared/icon/icon.component';
+import { timeAgo } from '../../utils/time';
 
+/** /writer/articles: i propri articoli, con modifica ed eliminazione (conferma nella riga). */
 @Component({
   selector: 'app-writer-articles',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, IconComponent],
   templateUrl: './writer-articles.component.html',
   styleUrl: './writer-articles.component.css',
 })
 export class WriterArticlesComponent implements OnInit {
   private articlesService = inject(ArticlesService);
-  private router = inject(Router);
 
   loading = false;
   error = '';
   items: ArticleApiDto[] = [];
+
+  /** Riga in cui si sta chiedendo conferma dell'eliminazione. */
+  confirmingId: number | null = null;
+  deletingId: number | null = null;
 
   ngOnInit(): void {
     this.load();
@@ -28,49 +35,43 @@ export class WriterArticlesComponent implements OnInit {
     this.error = '';
 
     this.articlesService.getMine().subscribe({
-      next: (res) => (this.items = res ?? []),
-      error: (err) => {
-        console.error(err);
+      next: (res) => {
+        this.items = res ?? [];
+        this.loading = false;
+      },
+      error: () => {
         this.error = 'Errore nel caricamento dei tuoi articoli';
         this.loading = false;
       },
-      complete: () => (this.loading = false),
     });
   }
 
-  goCreate(): void {
-    this.router.navigateByUrl('/articles/create');
-  }
-
-  edit(id: number): void {
-    this.router.navigateByUrl(`/articles/${id}`);
-  }
-
   remove(id: number): void {
-    const ok = confirm('Vuoi davvero cancellare questo articolo?');
-    if (!ok) return;
+    this.deletingId = id;
+    this.error = '';
 
     this.articlesService.delete(id).subscribe({
-      next: () => this.load(),
-      error: (err: any) => {
-        console.error(err);
-        this.error = 'Errore durante la cancellazione';
+      next: () => {
+        this.items = this.items.filter((a) => a.id !== id);
+        this.deletingId = null;
+        this.confirmingId = null;
+      },
+      error: () => {
+        this.error = "Errore durante l'eliminazione";
+        this.deletingId = null;
       },
     });
   }
 
-  trackById(_: number, a: ArticleApiDto) {
-    return (a as any).id;
+  when(date: string | null | undefined): string {
+    return timeAgo(date);
   }
 
-  getCoverUrl(a: any): string | null {
-    const images = a?.images ?? [];
-    const path = images.find((img: any) => (img?.path ?? '').trim().length > 0)?.path?.trim();
-    return path && path.length ? path : null;
+  getCoverUrl(a: ArticleApiDto): string | null {
+    return a.images?.map((img) => img?.path?.trim()).find((p) => !!p) ?? null;
   }
 
   onCoverError(ev: Event) {
-    const img = ev.target as HTMLImageElement;
-    img.style.display = 'none';
+    (ev.target as HTMLImageElement).style.display = 'none';
   }
 }

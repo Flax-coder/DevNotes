@@ -1,203 +1,160 @@
-<div class="container py-4 profile-page">
-  <h1 class="mb-3">Profilo</h1>
-  <p class="text-muted">Gestisci la tua identità pubblica e le impostazioni del tuo account.</p>
+<div class="settings">
+  <header class="settings__head">
+    <h1 class="page-head__title">Impostazioni</h1>
+    @if (auth.getHandle(); as myHandle) {
+      <a class="btn-dn btn-dn--ghost" [routerLink]="['/u', myHandle]">Vedi profilo pubblico</a>
+    }
+  </header>
 
-  <div *ngIf="loading" class="alert alert-secondary">Caricamento...</div>
-  <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
-  <div *ngIf="success" class="alert alert-success">{{ success }}</div>
+  @if (loading) {
+    <div class="skeleton" style="height: 360px"></div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="save()" class="settings__form" novalidate>
+      <section class="panel section" aria-labelledby="s-profile">
+        <h2 id="s-profile" class="section__title">Profilo pubblico</h2>
+        <p class="section__intro">Quello che vede chi visita il tuo profilo, recruiter compresi.</p>
 
-  <ng-container *ngIf="!loading">
-    <section class="card p-3 profile-preview mb-4">
-      <div class="profile-header">
-        <div class="avatar-edit">
-          <app-avatar [name]="form.value.username" [seed]="auth.getHandle()" [src]="avatarUrl()" [size]="96" />
-          <div class="avatar-actions">
-            <label class="btn-dn btn-dn--ghost avatar-btn" [class.is-disabled]="avatarBusy()">
-              {{ avatarBusy() ? 'Attendi…' : (avatarUrl() ? 'Cambia foto' : 'Carica foto') }}
-              <input type="file" class="visually-hidden" [accept]="avatarAccept"
-                     [disabled]="avatarBusy()" (change)="onAvatarSelected($event)" />
-            </label>
-            @if (avatarUrl()) {
-              <button type="button" class="btn-dn btn-dn--ghost avatar-btn avatar-btn--remove"
-                      [disabled]="avatarBusy()" (click)="removeAvatar()">Rimuovi</button>
+        <div class="avatar-row">
+          <app-avatar [name]="form.value.username" [seed]="auth.getHandle()" [src]="avatarUrl()" [size]="72" />
+          <div class="avatar-row__side">
+            <div class="avatar-row__actions">
+              <label class="btn-dn btn-dn--ghost avatar-btn" [class.is-disabled]="avatarBusy()">
+                {{ avatarBusy() ? 'Attendi…' : (avatarUrl() ? 'Cambia foto' : 'Carica foto') }}
+                <input type="file" class="visually-hidden" [accept]="avatarAccept"
+                       [disabled]="avatarBusy()" (change)="onAvatarSelected($event)" />
+              </label>
+              @if (avatarUrl()) {
+                <button type="button" class="btn-dn btn-dn--ghost avatar-btn avatar-btn--remove"
+                        [disabled]="avatarBusy()" (click)="removeAvatar()">Rimuovi</button>
+              }
+            </div>
+            @if (avatarError()) {
+              <p class="avatar-error" role="alert">{{ avatarError() }}</p>
+            } @else {
+              <p class="hint">JPEG, PNG o WebP. Dopo averla scelta potrai inquadrarla.</p>
             }
           </div>
         </div>
 
-        <div>
-          <h2>{{ form.value.username || 'Utente' }}</h2>
-          <p class="profile-handle" *ngIf="auth.getHandle() as myHandle">
-            <a [routerLink]="['/u', myHandle]">&#64;{{ myHandle }} · vedi profilo pubblico</a>
-          </p>
-          <p class="profile-role">
-            {{ form.value.roleTitle || 'Fullstack Developer' }}
-          </p>
+        <div class="grid-2">
+          <div class="field">
+            <label class="field__label" for="username">Nome</label>
+            <input id="username" class="form-control" formControlName="username" autocomplete="name" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="profileHandle">Handle</label>
+            <div class="input-group">
+              <span class="input-group-text">&#64;</span>
+              <input id="profileHandle" class="form-control" formControlName="handle" autocomplete="username"
+                     aria-describedby="handle-hint" />
+            </div>
+            @if (form.controls['handle'].touched && form.controls['handle'].invalid) {
+              <small class="field__error">Formato non valido.</small>
+            }
+          </div>
         </div>
-      </div>
+        <p id="handle-hint" class="hint">{{ handleRules }} Se lo cambi, i vecchi link al tuo profilo smettono di funzionare.</p>
 
-      @if (avatarError()) {
-        <p class="avatar-error" role="alert">{{ avatarError() }}</p>
-      } @else {
-        <p class="avatar-hint">JPEG, PNG o WebP. Dopo averla scelta potrai inquadrarla.</p>
-      }
-
-      <p class="profile-bio">
-        {{ form.value.bio || 'Aggiungi una breve bio per presentarti alla community di DevNotes.' }}
-      </p>
-
-      <div class="profile-links">
-        <a *ngIf="form.value.githubUrl" [href]="form.value.githubUrl" target="_blank">GitHub</a>
-        <a *ngIf="form.value.linkedinUrl" [href]="form.value.linkedinUrl" target="_blank">LinkedIn</a>
-        <a *ngIf="form.value.portfolioUrl" [href]="form.value.portfolioUrl" target="_blank">Portfolio</a>
-      </div>
-
-      <div class="profile-stats">
-        <div>
-          <strong>{{ articlesCount }}</strong>
-          <span>Articoli</span>
-        </div>
-        <div>
-          <strong>{{ likesReceivedCount }}</strong>
-          <span>Like ricevuti</span>
-        </div>
-        <div>
-          <strong>{{ commentsReceivedCount }}</strong>
-          <span>Commenti</span>
-        </div>
-      </div>
-    </section>
-
-    <form [formGroup]="form" (ngSubmit)="save()" class="card p-3">
-      <h2 class="settings-title">Impostazioni account</h2>
-
-      <div class="mb-3">
-        <label class="form-label">Nome</label>
-        <input class="form-control" formControlName="username" />
-      </div>
-
-      <div class="mb-3">
-        <label class="form-label" for="profileHandle">Handle pubblico</label>
-        <div class="input-group">
-          <span class="input-group-text">&#64;</span>
-          <input id="profileHandle" class="form-control" formControlName="handle" autocomplete="username" />
-        </div>
-        <div class="form-text">
-          {{ handleRules }} Se lo cambi, i vecchi link al tuo profilo smettono di funzionare.
-        </div>
-        <div class="text-danger small" *ngIf="form.controls['handle'].touched && form.controls['handle'].invalid">
-          Formato non valido.
-        </div>
-      </div>
-
-      <div class="mb-3">
-        <label class="form-label">Titolo professionale</label>
-        <input
-          class="form-control"
-          formControlName="roleTitle"
-          placeholder="Es. Fullstack Developer | Spring Boot | Angular"
-        />
-      </div>
-
-      <div class="mb-3">
-        <label class="form-label">Bio</label>
-        <textarea
-          class="form-control textarea-control"
-          formControlName="bio"
-          rows="4"
-          placeholder="Scrivi una breve presentazione..."
-        ></textarea>
-        <div class="form-text">Massimo 500 caratteri.</div>
-      </div>
-
-      <div class="links-grid">
-        <div class="mb-3">
-          <label class="form-label">GitHub</label>
-          <input class="form-control" formControlName="githubUrl" placeholder="https://github.com/..." />
+        <div class="field">
+          <label class="field__label" for="roleTitle">Titolo professionale</label>
+          <input id="roleTitle" class="form-control" formControlName="roleTitle"
+                 placeholder="Es. Junior Full-Stack Developer · Java · Angular" />
         </div>
 
-        <div class="mb-3">
-          <label class="form-label">LinkedIn</label>
-          <input class="form-control" formControlName="linkedinUrl" placeholder="https://linkedin.com/in/..." />
+        <div class="field">
+          <label class="field__label" for="bio">Bio</label>
+          <textarea id="bio" class="form-control" formControlName="bio" rows="4" maxlength="500"
+                    placeholder="Chi sei, cosa stai imparando, cosa cerchi."></textarea>
+          <small class="hint hint--right">{{ (form.value.bio || '').length }}/500</small>
         </div>
 
-        <div class="mb-3">
-          <label class="form-label">Portfolio</label>
-          <input class="form-control" formControlName="portfolioUrl" placeholder="https://..." />
+        <div class="grid-3">
+          <div class="field">
+            <label class="field__label" for="githubUrl">GitHub</label>
+            <input id="githubUrl" class="form-control" formControlName="githubUrl" placeholder="https://github.com/…" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="linkedinUrl">LinkedIn</label>
+            <input id="linkedinUrl" class="form-control" formControlName="linkedinUrl" placeholder="https://linkedin.com/in/…" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="portfolioUrl">Portfolio</label>
+            <input id="portfolioUrl" class="form-control" formControlName="portfolioUrl" placeholder="https://…" />
+          </div>
         </div>
-      </div>
+      </section>
 
-      <hr />
+      <section class="panel section" aria-labelledby="s-account">
+        <h2 id="s-account" class="section__title">Account</h2>
+        <p class="section__intro">Visibili solo a te.</p>
 
-      <div class="mb-3">
-        <label class="form-label">Email</label>
-        <input class="form-control" formControlName="email" />
-      </div>
-
-      <div class="mb-3">
-        <label class="form-label">Nuova password</label>
-        <input type="password" class="form-control" formControlName="password" autocomplete="new-password" />
-        <div class="form-text">Lascia vuoto se non vuoi modificarla. Minimo 8 caratteri.</div>
-      </div>
-
-      <!-- Compare solo quando si cambiano email o password -->
-      <div class="mb-3" *ngIf="changesCredentials()">
-        <label class="form-label">Password attuale</label>
-        <input
-          type="password"
-          class="form-control"
-          formControlName="currentPassword"
-          autocomplete="current-password"
-        />
-        <div class="form-text">
-          Necessaria per cambiare email o password. Se cambi email dovrai rifare il login.
+        <div class="grid-2">
+          <div class="field">
+            <label class="field__label" for="email">Email</label>
+            <input id="email" type="email" class="form-control" formControlName="email" autocomplete="email" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="password">Nuova password</label>
+            <input id="password" type="password" class="form-control" formControlName="password"
+                   autocomplete="new-password" placeholder="Lascia vuoto per non cambiarla" />
+            @if (form.controls['password'].touched && form.controls['password'].invalid) {
+              <small class="field__error">Almeno 8 caratteri.</small>
+            }
+          </div>
         </div>
-      </div>
 
-      <div class="d-flex gap-2">
-        <button class="btn btn-primary" [disabled]="saving || form.invalid">
-          {{ saving ? 'Salvataggio...' : 'Salva' }}
-        </button>
+        <!-- Compare solo quando si cambiano email o password -->
+        @if (changesCredentials()) {
+          <div class="field confirm-box">
+            <label class="field__label" for="currentPassword">Password attuale</label>
+            <input id="currentPassword" type="password" class="form-control" formControlName="currentPassword"
+                   autocomplete="current-password" />
+            <small class="hint">Serve per cambiare email o password. Se cambi email dovrai rifare il login.</small>
+          </div>
+        }
+      </section>
 
-        <button
-          *ngIf="!confirmingDelete"
-          type="button"
-          class="btn btn-outline-danger ms-auto"
-          (click)="startDelete()"
-        >
-          Elimina account
+      <div class="savebar">
+        @if (error) {
+          <p class="savebar__msg savebar__msg--error" role="alert">{{ error }}</p>
+        } @else if (success) {
+          <p class="savebar__msg savebar__msg--ok" role="status">{{ success }}</p>
+        }
+        <button class="btn-dn btn-dn--primary" type="submit" [disabled]="saving">
+          {{ saving ? 'Salvataggio…' : 'Salva modifiche' }}
         </button>
       </div>
     </form>
 
-    <!-- Conferma eliminazione: chiede la password invece del confirm() del browser -->
-    <section *ngIf="confirmingDelete" class="card p-3 mt-3 border-danger">
-      <h2 class="settings-title text-danger">Elimina account</h2>
-      <p>
-        Verranno eliminati definitivamente il tuo account, i tuoi articoli, i commenti e i like.
-        L'operazione non è reversibile.
-      </p>
-
-      <label class="form-label" for="deletePassword">Password attuale</label>
-      <input
-        id="deletePassword"
-        type="password"
-        class="form-control mb-2"
-        [(ngModel)]="deletePassword"
-        autocomplete="current-password"
-      />
-
-      <div *ngIf="deleteError" class="alert alert-danger py-2">{{ deleteError }}</div>
-
-      <div class="d-flex gap-2">
-        <button type="button" class="btn btn-danger" [disabled]="deleting" (click)="deleteAccount()">
-          {{ deleting ? 'Eliminazione...' : 'Elimina definitivamente' }}
-        </button>
-        <button type="button" class="btn btn-outline-secondary" [disabled]="deleting" (click)="cancelDelete()">
-          Annulla
-        </button>
-      </div>
+    <section class="panel section danger" aria-labelledby="s-danger">
+      <h2 id="s-danger" class="section__title">Elimina account</h2>
+      @if (!confirmingDelete) {
+        <div class="danger__row">
+          <p class="section__intro">Cancella per sempre account, articoli, commenti e mi piace.</p>
+          <button type="button" class="btn-dn danger__btn" (click)="startDelete()">Elimina account</button>
+        </div>
+      } @else {
+        <p class="section__intro">
+          Verranno eliminati definitivamente il tuo account, i tuoi articoli, i commenti e i mi piace.
+          L'operazione non è reversibile.
+        </p>
+        <div class="field">
+          <label class="field__label" for="deletePassword">Password attuale</label>
+          <input id="deletePassword" type="password" class="form-control" [(ngModel)]="deletePassword"
+                 autocomplete="current-password" />
+        </div>
+        @if (deleteError) {
+          <p class="field__error" role="alert">{{ deleteError }}</p>
+        }
+        <div class="danger__actions">
+          <button type="button" class="btn-dn btn-dn--ghost" [disabled]="deleting" (click)="cancelDelete()">Annulla</button>
+          <button type="button" class="btn-dn btn-dn--danger" [disabled]="deleting" (click)="deleteAccount()">
+            {{ deleting ? 'Eliminazione…' : 'Elimina definitivamente' }}
+          </button>
+        </div>
+      }
     </section>
-  </ng-container>
+  }
 </div>
 
 @if (pendingAvatar(); as file) {

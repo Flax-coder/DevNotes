@@ -2,6 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { IconComponent } from '../../../shared/icon/icon.component';
+import { ArticleApiDto } from '../../../models/article-api';
 
 import { TagInputComponent } from '../../../shared/tag-input/tag-input.component';
 import { MarkdownEditorComponent } from '../../../shared/markdown-editor/markdown-editor.component';
@@ -13,9 +15,9 @@ import { forkJoin } from 'rxjs';
 @Component({
   selector: 'app-article-edit',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, TagInputComponent, MarkdownEditorComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, TagInputComponent, MarkdownEditorComponent, IconComponent],
   templateUrl: './article-edit.component.html',
-  styleUrls: ['./article-edit.component.css'],
+  styleUrl: '../../../shared/editor-form.css',
 })
 export class ArticleEditComponent {
   id!: number;
@@ -31,12 +33,12 @@ export class ArticleEditComponent {
 
   images: ImageApiDto[] = [];
 
-  newFiles: File[] = [];
-
   form: FormGroup;
 
+  /** Articolo caricato (per il link "Vedi articolo"). */
+  article: ArticleApiDto | null = null;
+
   private initialValueJson = '';
-  imagesDirty = false;
 
   constructor(
     private fb: FormBuilder,
@@ -45,8 +47,8 @@ export class ArticleEditComponent {
     private articles: ArticlesService
   ) {
     this.form = this.fb.group({
-      title: ['', [Validators.required, Validators.maxLength(160)]],
-      subtitle: ['', [Validators.required]],
+      title: ['', [Validators.required, Validators.maxLength(100)]],
+      subtitle: ['', [Validators.required, Validators.maxLength(100)]],
       content: ['', [Validators.required]],
       categoryId: [null as number | null, [Validators.required]],
       tags: [[] as string[]],
@@ -63,6 +65,7 @@ export class ArticleEditComponent {
       art: this.articles.getWriterArticleById(this.id),
     }).subscribe({
       next: ({ cats, art }) => {
+        this.article = art;
         const categories = cats ?? [];
         this.categories = categories;
 
@@ -81,9 +84,11 @@ export class ArticleEditComponent {
 
         this.form.markAsPristine();
         this.initialValueJson = JSON.stringify(this.form.getRawValue());
-        this.imagesDirty = false;
-
         this.refreshImages();
+        this.loading = false;
+      },
+      error: () => {
+        this.error = 'Articolo non trovato, oppure non puoi modificarlo.';
         this.loading = false;
       },
     });
@@ -103,47 +108,25 @@ export class ArticleEditComponent {
     });
   }
 
+  /** Le immagini scelte si caricano subito: non serve "Salva modifiche". */
   onNewFilesChange(ev: Event): void {
     const input = ev.target as HTMLInputElement;
-
-    if (!input.files) {
-      this.newFiles = [];
-      this.imagesDirty = false; // ✅
-      return;
-    }
-
-    const files = Array.from(input.files);
-
-    const MAX_MB = 5;
-    const MAX_BYTES = MAX_MB * 1024 * 1024;
-
-    this.newFiles = files.filter(f => f.size <= MAX_BYTES);
-
-    if (this.newFiles.length !== files.length) {
-      this.error = `Alcuni file superano ${MAX_MB}MB e sono stati scartati.`;
-    } else {
-      this.error = null;
-    }
-
-    this.imagesDirty = this.newFiles.length > 0;
-
+    const files = Array.from(input.files ?? []);
     input.value = '';
-  }
 
-  uploadNewImages(): void {
-    if (!this.newFiles.length) return;
+    const MAX_BYTES = 5 * 1024 * 1024;
+    const ok = files.filter((f) => ['image/jpeg', 'image/png', 'image/webp'].includes(f.type) && f.size <= MAX_BYTES);
+    this.error = ok.length !== files.length ? 'Alcuni file sono stati scartati: servono JPEG, PNG o WebP fino a 5 MB.' : null;
+    if (!ok.length) return;
 
     this.uploading = true;
-    this.error = null;
-
-    this.articles.uploadImages(this.id, this.newFiles).subscribe({
+    this.articles.uploadImages(this.id, ok).subscribe({
       next: () => {
-        this.newFiles = [];
         this.uploading = false;
         this.refreshImages();
       },
       error: () => {
-        this.error = 'Errore durante il caricamento immagini.';
+        this.error = 'Errore durante il caricamento delle immagini.';
         this.uploading = false;
       },
     });
@@ -159,7 +142,6 @@ export class ArticleEditComponent {
       next: () => {
         this.images = this.images.filter(x => x.id !== img.id);
         this.deleting.delete(img.id);
-        this.imagesDirty = true;
       },
 
       error: () => {
@@ -170,7 +152,11 @@ export class ArticleEditComponent {
   }
 
   save(): void {
-    if (this.form.invalid) return;
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      this.error = 'Controlla i campi evidenziati.';
+      return;
+    }
 
     this.saving = true;
     this.error = null;
@@ -204,20 +190,14 @@ export class ArticleEditComponent {
     this.router.navigateByUrl('/writer/articles');
   }
 
+  /** Attivo solo se qualcosa è cambiato (le immagini si salvano già da sole). */
   canSave(): boolean {
-    const now = JSON.stringify(this.form.getRawValue());
-    const formDirty = now !== this.initialValueJson;
-
-    console.log('invalid?', this.form.invalid, this.form.errors, this.form.get('categoryId')?.errors, {
-      now,
-      initial: this.initialValueJson,
-      imagesDirty: this.imagesDirty,
-      formDirty
-    });
-
     if (this.saving) return false;
-    if (this.form.invalid) return false;
+    return JSON.stringify(this.form.getRawValue()) !== this.initialValueJson;
+  }
 
-    return formDirty || this.imagesDirty;
+  isInvalid(name: string): boolean {
+    const c = this.form.get(name);
+    return !!c && c.invalid && c.touched;
   }
 }
