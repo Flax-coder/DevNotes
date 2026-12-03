@@ -6,8 +6,10 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import io.github.flaxcoder.devnotes.dtos.api.DeleteMeRequest;
 import io.github.flaxcoder.devnotes.dtos.api.UpdateMeRequest;
@@ -17,6 +19,7 @@ import io.github.flaxcoder.devnotes.repositories.CommentRepository;
 import io.github.flaxcoder.devnotes.repositories.PostLikeRepository;
 import io.github.flaxcoder.devnotes.repositories.UserRepository;
 import io.github.flaxcoder.devnotes.services.AccountService;
+import io.github.flaxcoder.devnotes.services.AvatarService;
 import jakarta.validation.Valid;
 
 @RestController
@@ -28,17 +31,20 @@ public class UserMeRestController {
     private final PostLikeRepository postLikeRepository;
     private final CommentRepository commentRepository;
     private final AccountService accountService;
+    private final AvatarService avatarService;
 
     public UserMeRestController(UserRepository userRepository,
                                 ArticleRepository articleRepository,
                                 PostLikeRepository postLikeRepository,
                                 CommentRepository commentRepository,
-                                AccountService accountService) {
+                                AccountService accountService,
+                                AvatarService avatarService) {
         this.userRepository = userRepository;
         this.articleRepository = articleRepository;
         this.postLikeRepository = postLikeRepository;
         this.commentRepository = commentRepository;
         this.accountService = accountService;
+        this.avatarService = avatarService;
     }
 
     @GetMapping
@@ -84,6 +90,19 @@ public class UserMeRestController {
     @DeleteMapping
     public ResponseEntity<Void> delete(@Valid @RequestBody DeleteMeRequest dto, Principal principal) {
         accountService.deleteMe(principal.getName(), dto.currentPassword());
+        return ResponseEntity.noContent().build();
+    }
+
+    /** Carica o sostituisce la foto profilo (JPEG, PNG o WebP, max 2 MB). */
+    @PostMapping(path = "/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public Map<String, String> uploadAvatar(@RequestParam("file") MultipartFile file, Principal principal) {
+        return Map.of("avatarUrl", avatarService.upload(principal.getName(), file));
+    }
+
+    /** Rimuove la foto profilo. */
+    @DeleteMapping("/avatar")
+    public ResponseEntity<Void> deleteAvatar(Principal principal) {
+        avatarService.remove(principal.getName());
         return ResponseEntity.noContent().build();
     }
 }

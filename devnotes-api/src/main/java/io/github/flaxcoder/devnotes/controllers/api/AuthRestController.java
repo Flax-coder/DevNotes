@@ -104,7 +104,7 @@ public class AuthRestController {
                 .map(GrantedAuthority::getAuthority)
                 .toList();
 
-        // L'handle serve al frontend per il link "Il mio profilo pubblico".
+        // Handle e foto servono al frontend per il menu utente (link al profilo pubblico, avatar).
         User loggedUser = userRepository.findByEmail(userDetails.getUsername());
 
         return ResponseEntity.ok(Map.of(
@@ -113,7 +113,8 @@ public class AuthRestController {
                 "email", userDetails.getUsername(),
                 "fullname", userDetails.getFullname(),
                 "id", userDetails.getId(),
-                "handle", loggedUser != null ? loggedUser.getHandle() : ""
+                "handle", loggedUser != null ? loggedUser.getHandle() : "",
+                "avatarUrl", loggedUser != null && loggedUser.getAvatarUrl() != null ? loggedUser.getAvatarUrl() : ""
         ));
     }
 

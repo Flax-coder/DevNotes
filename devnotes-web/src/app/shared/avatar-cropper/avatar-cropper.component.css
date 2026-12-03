@@ -1,0 +1,111 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgb(0 0 0 / 0.55);
+}
+
+.cropper {
+  position: fixed;
+  z-index: 101;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(360px, calc(100vw - 32px));
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 20px 50px rgb(0 0 0 / 0.35);
+}
+
+.cropper__title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0;
+  align-self: flex-start;
+}
+
+.cropper__hint {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin: -6px 0 0;
+  align-self: flex-start;
+}
+
+.viewport {
+  position: relative;
+  width: min(280px, 100%);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--card-2);
+  cursor: grab;
+  touch-action: none; /* il trascinamento sposta la foto, non la pagina */
+  user-select: none;
+}
+
+.viewport:active { cursor: grabbing; }
+
+.viewport:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.viewport__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Fuori dal cerchio la foto è scurita: si vede cosa resterà nell'avatar */
+.viewport__mask {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 9999px rgb(0 0 0 / 0.5);
+  outline: 2px solid rgb(255 255 255 / 0.8);
+  pointer-events: none;
+}
+
+.viewport__status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.cropper__error {
+  color: var(--danger);
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.zoom {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(280px, 100%);
+}
+
+.zoom input {
+  flex: 1;
+  accent-color: var(--primary);
+}
+
+.zoom__sign {
+  color: var(--muted);
+  font-weight: 700;
+  width: 1ch;
+  text-align: center;
+}
+
+.cropper__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  align-self: stretch;
+}

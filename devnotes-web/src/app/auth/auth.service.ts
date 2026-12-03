@@ -11,6 +11,8 @@ type AuthState = {
   fullname?: string;
   /** Handle pubblico dell'utente loggato (link a /u/{handle}). */
   handle?: string;
+  /** Foto profilo dell'utente loggato, per l'avatar nell'header. */
+  avatarUrl?: string;
   id?: number;
   /** Scadenza del token in millisecondi (dal campo "exp" del JWT). */
   expiresAt?: number;
@@ -61,6 +63,7 @@ export class AuthService {
             email: res.email ?? '',
             fullname: res.fullname ?? '',
             handle: res.handle || undefined,
+            avatarUrl: res.avatarUrl || undefined,
             id: res.id ?? 0,
             expiresAt: readTokenExpiry(res.token),
           };
@@ -131,6 +134,7 @@ export class AuthService {
         email: parsed.email ?? undefined,
         fullname: parsed.fullname ?? undefined,
         handle: parsed.handle ?? undefined,
+        avatarUrl: parsed.avatarUrl ?? undefined,
         id: parsed.id ?? undefined,
         expiresAt: readTokenExpiry(token),
       };
@@ -150,6 +154,17 @@ export class AuthService {
   /** Dopo una modifica dal profilo: aggiorna nome e handle mostrati senza rifare il login. */
   updateIdentity(fullname: string, handle: string): void {
     const next: AuthState = { ...this.state$.value, fullname, handle };
+    this.state$.next(next);
+    sessionStorage.setItem(LS_KEY, JSON.stringify(next));
+  }
+
+  getAvatarUrl(): string | undefined {
+    return this.state$.value.avatarUrl;
+  }
+
+  /** Dopo il caricamento o la rimozione della foto: aggiorna l'avatar nell'header. */
+  updateAvatar(avatarUrl: string | null | undefined): void {
+    const next: AuthState = { ...this.state$.value, avatarUrl: avatarUrl || undefined };
     this.state$.next(next);
     sessionStorage.setItem(LS_KEY, JSON.stringify(next));
   }

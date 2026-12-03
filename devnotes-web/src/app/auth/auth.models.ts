@@ -10,6 +10,8 @@ export interface AuthResponse {
   fullname?: string;
   /** Handle pubblico, per il link al proprio profilo (/u/{handle}). */
   handle?: string;
+  /** URL della foto profilo ("" se non c'è). */
+  avatarUrl?: string;
   roles?: string[];
 }
 

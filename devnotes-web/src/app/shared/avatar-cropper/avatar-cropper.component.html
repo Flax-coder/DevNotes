@@ -1,0 +1,40 @@
+<div class="backdrop" (click)="cancelled.emit()" aria-hidden="true"></div>
+
+<div class="cropper panel" role="dialog" aria-modal="true" aria-labelledby="cropper-title"
+     (keydown.escape)="cancelled.emit()">
+  <h2 id="cropper-title" class="cropper__title">Inquadra la foto</h2>
+  <p class="cropper__hint">Trascina per spostarla, usa lo zoom per avvicinarti.</p>
+
+  <div #viewport class="viewport" tabindex="0"
+       aria-label="Area di ritaglio: frecce per spostare la foto, più e meno per lo zoom, Invio per salvare"
+       (pointerdown)="onPointerDown($event)"
+       (pointermove)="onPointerMove($event)"
+       (pointerup)="onPointerUp($event)"
+       (pointercancel)="onPointerUp($event)"
+       (wheel)="onWheel($event)"
+       (keydown)="onKeydown($event)">
+    <canvas #canvas class="viewport__canvas"></canvas>
+    <div class="viewport__mask" aria-hidden="true"></div>
+    @if (!bitmap() && !error()) {
+      <span class="viewport__status">Caricamento…</span>
+    }
+  </div>
+
+  @if (error()) {
+    <p class="cropper__error" role="alert">{{ error() }}</p>
+  }
+
+  <label class="zoom">
+    <span class="zoom__sign" aria-hidden="true">−</span>
+    <input type="range" min="1" [max]="maxZoom" step="0.01" aria-label="Zoom"
+           [value]="view().zoom" [disabled]="!bitmap()" (input)="onSlider($event)" />
+    <span class="zoom__sign" aria-hidden="true">+</span>
+  </label>
+
+  <div class="cropper__actions">
+    <button type="button" class="btn-dn btn-dn--ghost" (click)="cancelled.emit()">Annulla</button>
+    <button type="button" class="btn-dn btn-dn--primary" [disabled]="!bitmap() || saving()" (click)="save()">
+      {{ saving() ? 'Salvataggio…' : 'Salva' }}
+    </button>
+  </div>
+</div>

@@ -76,7 +76,6 @@ public class AccountService {
         u.setUsername(dto.username.trim());
         u.setEmail(newEmail);
         u.setBio(dto.bio);
-        u.setAvatarUrl(dto.avatarUrl);
         u.setRoleTitle(dto.roleTitle);
         u.setGithubUrl(dto.githubUrl);
         u.setLinkedinUrl(dto.linkedinUrl);

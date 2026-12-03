@@ -33,7 +33,7 @@
         <div class="dropdown">
           <button type="button" class="user-btn" data-bs-toggle="dropdown" aria-expanded="false"
                   [attr.aria-label]="'Menu di ' + auth.getDisplayName()">
-            <app-avatar [name]="auth.getDisplayName()" [seed]="auth.getHandle()" [size]="32" />
+            <app-avatar [name]="auth.getDisplayName()" [seed]="auth.getHandle()" [src]="auth.getAvatarUrl()" [size]="32" />
           </button>
           <ul class="dropdown-menu dropdown-menu-end">
             <li class="user-head">

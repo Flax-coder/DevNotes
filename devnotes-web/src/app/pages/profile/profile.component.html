@@ -9,16 +9,20 @@
   <ng-container *ngIf="!loading">
     <section class="card p-3 profile-preview mb-4">
       <div class="profile-header">
-        <div class="profile-avatar" *ngIf="!form.value.avatarUrl">
-          {{ (form.value.username || 'U').charAt(0).toUpperCase() }}
+        <div class="avatar-edit">
+          <app-avatar [name]="form.value.username" [seed]="auth.getHandle()" [src]="avatarUrl()" [size]="96" />
+          <div class="avatar-actions">
+            <label class="btn-dn btn-dn--ghost avatar-btn" [class.is-disabled]="avatarBusy()">
+              {{ avatarBusy() ? 'Attendi…' : (avatarUrl() ? 'Cambia foto' : 'Carica foto') }}
+              <input type="file" class="visually-hidden" [accept]="avatarAccept"
+                     [disabled]="avatarBusy()" (change)="onAvatarSelected($event)" />
+            </label>
+            @if (avatarUrl()) {
+              <button type="button" class="btn-dn btn-dn--ghost avatar-btn avatar-btn--remove"
+                      [disabled]="avatarBusy()" (click)="removeAvatar()">Rimuovi</button>
+            }
+          </div>
         </div>
-
-        <img
-          *ngIf="form.value.avatarUrl"
-          class="profile-avatar-img"
-          [src]="form.value.avatarUrl"
-          alt="Avatar profilo"
-        />
 
         <div>
           <h2>{{ form.value.username || 'Utente' }}</h2>
@@ -30,6 +34,12 @@
           </p>
         </div>
       </div>
+
+      @if (avatarError()) {
+        <p class="avatar-error" role="alert">{{ avatarError() }}</p>
+      } @else {
+        <p class="avatar-hint">JPEG, PNG o WebP. Dopo averla scelta potrai inquadrarla.</p>
+      }
 
       <p class="profile-bio">
         {{ form.value.bio || 'Aggiungi una breve bio per presentarti alla community di DevNotes.' }}
@@ -97,15 +107,6 @@
           placeholder="Scrivi una breve presentazione..."
         ></textarea>
         <div class="form-text">Massimo 500 caratteri.</div>
-      </div>
-
-      <div class="mb-3">
-        <label class="form-label">Avatar URL</label>
-        <input
-          class="form-control"
-          formControlName="avatarUrl"
-          placeholder="https://..."
-        />
       </div>
 
       <div class="links-grid">
@@ -198,3 +199,7 @@
     </section>
   </ng-container>
 </div>
+
+@if (pendingAvatar(); as file) {
+  <app-avatar-cropper [file]="file" (saved)="onAvatarCropped($event)" (cancelled)="pendingAvatar.set(null)" />
+}

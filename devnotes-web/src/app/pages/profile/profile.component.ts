@@ -1,11 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, NgZone, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
 import { ProfileService } from '../../services/profile.service';
 import { HANDLE_PATTERN, HANDLE_RULES } from '../../utils/handle';
 import { AuthService } from '../../auth/auth.service';
+import { AvatarComponent } from '../../shared/avatar/avatar.component';
+import { AvatarCropperComponent } from '../../shared/avatar-cropper/avatar-cropper.component';
+import { AVATAR_MAX_INPUT_BYTES, AVATAR_TYPES } from '../../utils/image';
 
 type MeDto = {
   username: string;
@@ -25,7 +28,7 @@ type MeDto = {
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterLink, AvatarComponent, AvatarCropperComponent],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.css'
 })
@@ -50,6 +53,20 @@ export class ProfileComponent implements OnInit {
   deletePassword = '';
   deleteError: string | null = null;
 
+  /**
+   * Foto profilo: si cambia con i pulsanti, non con il form.
+   * Signal perché vengono aggiornati anche dopo un await, che sfugge al rilevamento
+   * automatico dei cambiamenti di zone.js.
+   */
+  readonly avatarUrl = signal<string | null>(null);
+  readonly avatarBusy = signal(false);
+  readonly avatarError = signal<string | null>(null);
+  /** File scelto e in attesa di essere inquadrato nella finestra di ritaglio. */
+  readonly pendingAvatar = signal<File | null>(null);
+  readonly avatarAccept = AVATAR_TYPES.join(',');
+
+  private zone = inject(NgZone);
+
   form: FormGroup;
 
   constructor(
@@ -66,7 +83,6 @@ export class ProfileComponent implements OnInit {
       currentPassword: [''],
 
       bio: ['', [Validators.maxLength(500)]],
-      avatarUrl: [''],
       roleTitle: ['', [Validators.maxLength(100)]],
       githubUrl: [''],
       linkedinUrl: [''],
@@ -93,12 +109,14 @@ export class ProfileComponent implements OnInit {
           currentPassword: '',
 
           bio: me.bio ?? '',
-          avatarUrl: me.avatarUrl ?? '',
           roleTitle: me.roleTitle ?? '',
           githubUrl: me.githubUrl ?? '',
           linkedinUrl: me.linkedinUrl ?? '',
           portfolioUrl: me.portfolioUrl ?? '',
         });
+        this.avatarUrl.set(me.avatarUrl || null);
+        // Allinea anche l'header (es. sessione iniziata prima di caricare la foto).
+        this.auth.updateAvatar(me.avatarUrl);
         this.originalEmail = me.email ?? '';
         this.articlesCount = me.articlesCount ?? 0;
         this.likesReceivedCount = me.likesReceivedCount ?? 0;
@@ -129,7 +147,6 @@ export class ProfileComponent implements OnInit {
       password?: string;
       currentPassword?: string;
       bio?: string;
-      avatarUrl?: string;
       roleTitle?: string;
       githubUrl?: string;
       linkedinUrl?: string;
@@ -152,7 +169,6 @@ export class ProfileComponent implements OnInit {
       handle: raw.handle?.trim().toLowerCase(),
       email: raw.email?.trim(),
       bio: raw.bio?.trim(),
-      avatarUrl: raw.avatarUrl?.trim(),
       roleTitle: raw.roleTitle?.trim(),
       githubUrl: raw.githubUrl?.trim(),
       linkedinUrl: raw.linkedinUrl?.trim(),
@@ -181,6 +197,64 @@ export class ProfileComponent implements OnInit {
         this.saving = false;
         // Il backend spiega il motivo (password errata, email già usata, ...).
         this.error = err?.error?.message || 'Errore aggiornamento profilo.';
+      },
+    });
+  }
+
+  /** File scelto: si apre la finestra per inquadrarlo. */
+  onAvatarSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = ''; // così si può riscegliere lo stesso file
+    if (!file) return;
+
+    this.avatarError.set(null);
+    if (!AVATAR_TYPES.includes(file.type)) {
+      this.avatarError.set('Formato non supportato: usa JPEG, PNG o WebP.');
+      return;
+    }
+    if (file.size > AVATAR_MAX_INPUT_BYTES) {
+      this.avatarError.set('Il file è troppo grande (massimo 15 MB).');
+      return;
+    }
+
+    this.pendingAvatar.set(file);
+  }
+
+  /** Foto inquadrata (256×256): si carica. */
+  onAvatarCropped(image: Blob): void {
+    this.pendingAvatar.set(null);
+    this.avatarBusy.set(true);
+    // Il ritaglio arriva dopo un await, fuori da zone.js: si rientra, così anche l'header si aggiorna subito.
+    this.zone.run(() => this.uploadAvatar(image));
+  }
+
+  private uploadAvatar(image: Blob): void {
+    this.profile.uploadAvatar(image).subscribe({
+      next: (res) => {
+        this.avatarBusy.set(false);
+        this.avatarUrl.set(res.avatarUrl);
+        this.auth.updateAvatar(res.avatarUrl);
+      },
+      error: (err) => {
+        this.avatarBusy.set(false);
+        this.avatarError.set(err?.error?.message || 'Caricamento non riuscito.');
+      },
+    });
+  }
+
+  removeAvatar(): void {
+    this.avatarError.set(null);
+    this.avatarBusy.set(true);
+    this.profile.deleteAvatar().subscribe({
+      next: () => {
+        this.avatarBusy.set(false);
+        this.avatarUrl.set(null);
+        this.auth.updateAvatar(null);
+      },
+      error: (err) => {
+        this.avatarBusy.set(false);
+        this.avatarError.set(err?.error?.message || 'Rimozione non riuscita.');
       },
     });
   }

@@ -36,6 +36,17 @@ export class ProfileService {
     return this.http.put<UpdateMeResponse>(this.baseUrl, payload);
   }
 
+  /** Carica o sostituisce la foto profilo; risponde con il suo URL pubblico. */
+  uploadAvatar(image: Blob) {
+    const form = new FormData();
+    form.append('file', image, 'avatar');
+    return this.http.post<{ avatarUrl: string }>(`${this.baseUrl}/avatar`, form);
+  }
+
+  deleteAvatar() {
+    return this.http.delete<void>(`${this.baseUrl}/avatar`);
+  }
+
   deleteMe(currentPassword: string) {
     return this.http.delete<void>(this.baseUrl, { body: { currentPassword } });
   }

@@ -9,9 +9,9 @@ import { ChangeDetectionStrategy, Component, computed, input, signal } from '@an
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (src() && !broken()) {
+    @if (src() && src() !== brokenSrc()) {
       <img class="avatar" [src]="src()" alt="" [style.width.px]="size()" [style.height.px]="size()"
-           (error)="broken.set(true)" />
+           (error)="brokenSrc.set(src())" />
     } @else {
       <span class="avatar" aria-hidden="true"
             [style.width.px]="size()" [style.height.px]="size()"
@@ -27,7 +27,8 @@ export class AvatarComponent {
   readonly src = input<string | null | undefined>(null);
   readonly size = input(36);
 
-  readonly broken = signal(false);
+  /** Ultimo URL che non si è caricato: se la foto cambia, si riprova con quella nuova. */
+  readonly brokenSrc = signal<string | null | undefined>(null);
 
   readonly initial = computed(() => (this.name() || '?').trim().charAt(0).toUpperCase() || '?');
 

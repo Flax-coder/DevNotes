@@ -30,9 +30,6 @@ public class UpdateMeRequest {
     public String bio;
 
     @Size(max = 255)
-    public String avatarUrl;
-
-    @Size(max = 255)
     public String roleTitle;
 
     @Size(max = 255)
