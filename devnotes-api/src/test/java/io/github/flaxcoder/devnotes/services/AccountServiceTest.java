@@ -34,7 +34,7 @@ import io.github.flaxcoder.devnotes.repositories.ArticleRepository;
 import io.github.flaxcoder.devnotes.repositories.CareerRequestRepository;
 import io.github.flaxcoder.devnotes.repositories.CommentRepository;
 import io.github.flaxcoder.devnotes.repositories.ImageRepository;
-import io.github.flaxcoder.devnotes.repositories.PostLikeRepository;
+import io.github.flaxcoder.devnotes.repositories.ArticleReactionRepository;
 import io.github.flaxcoder.devnotes.repositories.UserRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -46,7 +46,7 @@ class AccountServiceTest {
     @Mock UserRepository userRepository;
     @Mock ArticleRepository articleRepository;
     @Mock CommentRepository commentRepository;
-    @Mock PostLikeRepository postLikeRepository;
+    @Mock ArticleReactionRepository reactionRepository;
     @Mock ImageRepository imageRepository;
     @Mock CareerRequestRepository careerRequestRepository;
 
@@ -57,7 +57,7 @@ class AccountServiceTest {
     @BeforeEach
     void setUp() {
         service = new AccountService(userRepository, articleRepository, commentRepository,
-                postLikeRepository, imageRepository, careerRequestRepository, encoder);
+                reactionRepository, imageRepository, careerRequestRepository, encoder);
 
         user = new User();
         user.setId(7L);
@@ -246,9 +246,9 @@ class AccountServiceTest {
             service.deleteMe(EMAIL, PASSWORD);
 
             // Prima ciò che punta agli articoli, poi gli articoli, poi l'utente.
-            InOrder order = inOrder(postLikeRepository, commentRepository, imageRepository,
+            InOrder order = inOrder(reactionRepository, commentRepository, imageRepository,
                     articleRepository, careerRequestRepository, userRepository);
-            order.verify(postLikeRepository).deleteAllInvolvingUser(7L);
+            order.verify(reactionRepository).deleteAllInvolvingUser(7L);
             order.verify(commentRepository).deleteAllInvolvingUser(7L);
             order.verify(imageRepository).deleteAllOnArticlesOf(7L);
             order.verify(articleRepository).deleteAllByAuthor(7L);

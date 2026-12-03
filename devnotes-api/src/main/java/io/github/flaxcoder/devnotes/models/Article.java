@@ -90,9 +90,8 @@ public class Article {
     @JsonIgnoreProperties({"article"})
     private List<Comment> comments = new ArrayList<>();
 
-    @OneToMany(mappedBy = "article", cascade = CascadeType.ALL, orphanRemoval = true)
-    @JsonIgnoreProperties({"article"})
-    private List<PostLike> likes = new ArrayList<>();
+    // Le reazioni (ArticleReaction) non sono mappate qui: le cancella il database insieme
+    // all'articolo (ON DELETE CASCADE, V7), senza caricarle tutte in memoria.
 
     /** Tag liberi (massimo Tags.MAX_PER_ARTICLE). Caricati a blocchi grazie a default_batch_fetch_size. */
     @ManyToMany

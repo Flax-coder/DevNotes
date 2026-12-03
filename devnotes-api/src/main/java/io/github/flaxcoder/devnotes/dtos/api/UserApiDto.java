@@ -35,7 +35,7 @@ public class UserApiDto {
 
     private long articlesCount;
 
-    private long likesReceivedCount;
+    private long reactionsReceivedCount;
     
     private long commentsReceivedCount;
 }

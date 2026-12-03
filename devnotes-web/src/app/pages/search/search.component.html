@@ -21,7 +21,7 @@
       <div class="panel empty-state" role="alert"><strong>{{ error }}</strong></div>
     } @else {
       @for (a of items; track a.id) {
-        <app-post-card [article]="a" [likeable]="auth.isLoggedIn()" (like)="toggleLike($event)" />
+        <app-post-card [article]="a" />
       } @empty {
         <div class="panel empty-state">
           <strong>Nessun risultato.</strong>

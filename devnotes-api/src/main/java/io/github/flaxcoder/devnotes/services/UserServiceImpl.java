@@ -50,7 +50,7 @@ public class UserServiceImpl implements UserService {
         .collect(Collectors.toList());
     
     long articlesCount = 0L;
-    long likesReceivedCount = 0L;
+    long reactionsReceivedCount = 0L;
     long commentsReceivedCount = 0L;
 
     return new UserApiDto(
@@ -65,7 +65,7 @@ public class UserServiceImpl implements UserService {
         user.getLinkedinUrl(),
         user.getPortfolioUrl(),
         articlesCount,
-        likesReceivedCount,
+        reactionsReceivedCount,
         commentsReceivedCount
     );
   }

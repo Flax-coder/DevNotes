@@ -27,7 +27,7 @@ Full-stack project built with **Spring Boot** (REST API) and **Angular** (SPA).
 - Publish articles instantly, written in **Markdown** with a *Write / Preview* editor and highlighted code blocks
 - Up to 5 **tags** per article, with autocomplete from existing tags
 - **Follow** other developers and read a **personal feed** (your posts + people you follow)
-- Like and comment (comments support a safe subset of Markdown)
+- React to articles (❤️ 🔥 🤯 🙌 💡) and comment (comments support a safe subset of Markdown)
 - Public profile with bio, links (GitHub, LinkedIn, portfolio), followers / following
 - Account settings: change handle, email or password (the last two require the current password), delete account
 
@@ -224,7 +224,7 @@ DevNotes started as the final project of a Java full-stack bootcamp: a role-base
 
 - Public deployment (a managed Kubernetes cluster or a small VPS with the same images)
 - Admin tools for tags and moderation reports
-- Notifications (new followers, likes, comments)
+- Notifications (new followers, reactions, comments)
 
 ---
 

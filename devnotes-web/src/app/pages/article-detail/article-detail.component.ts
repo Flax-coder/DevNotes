@@ -5,7 +5,6 @@ import { EMPTY, switchMap, finalize } from 'rxjs';
 
 import { ArticlesService } from '../../services/articles.service';
 import { CommentsService } from '../../services/comments.service';
-import { PostLikesService } from '../../services/post-likes.service';
 
 import { ArticleApiDto } from '../../models/article-api';
 import { ImageApiDto } from '../../models/image-api';
@@ -17,6 +16,7 @@ import { AvatarComponent } from '../../shared/avatar/avatar.component';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { FollowButtonComponent } from '../../shared/follow-button/follow-button.component';
 import { EmojiPickerComponent } from '../../shared/emoji-picker/emoji-picker.component';
+import { ReactionBarComponent } from '../../shared/reaction-bar/reaction-bar.component';
 import { UsersService } from '../../services/users.service';
 import { PublicProfileDto } from '../../models/public-profile';
 import { FollowState } from '../../models/user-summary';
@@ -25,7 +25,7 @@ import { readingMinutes, timeAgo } from '../../utils/time';
 @Component({
   selector: 'app-article-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, MarkdownComponent, AvatarComponent, IconComponent, FollowButtonComponent, EmojiPickerComponent],
+  imports: [CommonModule, RouterLink, FormsModule, MarkdownComponent, AvatarComponent, IconComponent, FollowButtonComponent, EmojiPickerComponent, ReactionBarComponent],
   templateUrl: './article-detail.component.html',
   styleUrls: ['./article-detail.component.css'],
 })
@@ -40,12 +40,8 @@ export class ArticleDetailComponent {
   comments: CommentApiDto[] = [];
   commentBody = '';
 
-  likesCount = 0;
-  liked = false;
-
   loading = true;
   commentsLoading = false;
-  liking = false;
   submittingComment = false;
 
   error = '';
@@ -55,7 +51,6 @@ export class ArticleDetailComponent {
     private route: ActivatedRoute,
     private articlesService: ArticlesService,
     private commentsService: CommentsService,
-    private postLikesService: PostLikesService,
     private cdr: ChangeDetectorRef,
     public auth: AuthService
   ) {}
@@ -69,8 +64,6 @@ export class ArticleDetailComponent {
           this.article = undefined;
           this.author = null;
           this.comments = [];
-          this.likesCount = 0;
-          this.liked = false;
           this.cdr.detectChanges();
 
           const idParam = params.get('id');
@@ -93,7 +86,6 @@ export class ArticleDetailComponent {
       .subscribe({
         next: (data) => {
           this.article = data;
-          this.loadLikes(data.id);
           this.loadComments(data.id);
           this.loadAuthor(data.authorHandle);
         },
@@ -103,36 +95,6 @@ export class ArticleDetailComponent {
           this.loading = false;
         },
       });
-  }
-
-  loadLikes(articleId: number) {
-    this.postLikesService.getState(articleId).subscribe({
-      next: (state) => {
-        this.likesCount = state.likesCount;
-        this.liked = state.liked;
-      },
-      error: (err) => {
-        console.error('LIKES ERROR:', err);
-      },
-    });
-  }
-
-  toggleLike() {
-    if (!this.article || this.liking || !this.auth.isLoggedIn()) return;
-
-    this.liking = true;
-
-    this.postLikesService.toggle(this.article.id).subscribe({
-      next: (res) => {
-        this.liked = res.liked;
-        this.likesCount = res.likesCount;
-        this.liking = false;
-      },
-      error: (err) => {
-        console.error('LIKE ERROR:', err);
-        this.liking = false;
-      },
-    });
   }
 
   loadComments(articleId: number) {

@@ -4,6 +4,7 @@ import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -123,17 +124,18 @@ class ApiErrorResponsesTest {
 
     @Test
     void azioneRiservataSenzaLogin401() throws Exception {
-        mvc.perform(post("/api/articles/{id}/like", articleId))
+        mvc.perform(put("/api/articles/{id}/reactions/HEART", articleId))
                 .andExpect(status().isUnauthorized());
     }
 
     @Test
     void tokenNonValidoTrattatoComeAnonimoNon500() throws Exception {
         // Su una rotta pubblica un token falso non deve rompere nulla...
-        mvc.perform(get("/api/articles/{id}/likes", articleId)
+        mvc.perform(get("/api/articles/{id}/reactions", articleId)
                         .header("Authorization", "Bearer token.falso.davvero"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.liked").value(false));
+                .andExpect(jsonPath("$[0].type").value("HEART"))
+                .andExpect(jsonPath("$[0].reacted").value(false));
 
         // ...e su una rotta privata deve dare 401, non 500.
         mvc.perform(get("/api/users/me")

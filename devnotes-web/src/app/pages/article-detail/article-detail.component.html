@@ -95,19 +95,8 @@
         <!-- Testo dell'articolo in Markdown, convertito in HTML sicuro -->
         <app-markdown class="article__body" [source]="article.body" />
 
-        <footer class="article__actions">
-          @if (auth.isLoggedIn()) {
-            <button type="button" class="action" [class.action--liked]="liked" [attr.aria-pressed]="liked"
-                    [disabled]="liking" (click)="toggleLike()">
-              <app-icon name="heart" [size]="18" />
-              {{ liked ? 'Ti piace' : 'Mi piace' }}
-              <span class="action__count">{{ likesCount }}</span>
-            </button>
-          } @else {
-            <a class="action" routerLink="/login" title="Accedi per mettere mi piace">
-              <app-icon name="heart" [size]="18" /> Mi piace <span class="action__count">{{ likesCount }}</span>
-            </a>
-          }
+        <footer class="article__actions" id="reazioni">
+          <app-reaction-bar [articleId]="article.id" [canReact]="auth.isLoggedIn()" />
           <button type="button" class="action" (click)="scrollToComments()">
             <app-icon name="comment" [size]="18" /> Commenti <span class="action__count">{{ comments.length }}</span>
           </button>

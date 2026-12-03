@@ -11,7 +11,7 @@ import io.github.flaxcoder.devnotes.models.ArticleStatus;
 import io.github.flaxcoder.devnotes.models.User;
 import io.github.flaxcoder.devnotes.repositories.ArticleRepository;
 import io.github.flaxcoder.devnotes.repositories.FollowRepository;
-import io.github.flaxcoder.devnotes.repositories.PostLikeRepository;
+import io.github.flaxcoder.devnotes.repositories.ArticleReactionRepository;
 import io.github.flaxcoder.devnotes.repositories.UserRepository;
 import io.github.flaxcoder.devnotes.utils.Handles;
 
@@ -20,18 +20,18 @@ public class PublicProfileService {
 
     private final UserRepository userRepository;
     private final ArticleRepository articleRepository;
-    private final PostLikeRepository postLikeRepository;
+    private final ArticleReactionRepository reactionRepository;
     private final FollowRepository followRepository;
     private final ArticleService articleService;
 
     public PublicProfileService(UserRepository userRepository,
                                 ArticleRepository articleRepository,
-                                PostLikeRepository postLikeRepository,
+                                ArticleReactionRepository reactionRepository,
                                 FollowRepository followRepository,
                                 ArticleService articleService) {
         this.userRepository = userRepository;
         this.articleRepository = articleRepository;
-        this.postLikeRepository = postLikeRepository;
+        this.reactionRepository = reactionRepository;
         this.followRepository = followRepository;
         this.articleService = articleService;
     }
@@ -51,7 +51,7 @@ public class PublicProfileService {
                 u.getPortfolioUrl(),
                 u.getCreatedAt() != null ? u.getCreatedAt().toLocalDate() : null,
                 articleRepository.countByUserIdAndStatus(u.getId(), ArticleStatus.PUBLISHED),
-                postLikeRepository.countByArticleUserId(u.getId()),
+                reactionRepository.countByArticleUserId(u.getId()),
                 followRepository.countByFollowedId(u.getId()),
                 followRepository.countByFollowerId(u.getId()),
                 followedByMe(u, principal),

@@ -49,7 +49,7 @@ public class SecurityConfig {
             .requestMatchers(HttpMethod.GET, "/api/articles/search").permitAll()
             .requestMatchers(HttpMethod.GET, "/api/articles/{id:\\d+}").permitAll()
             .requestMatchers(HttpMethod.GET, "/api/articles/*/comments").permitAll()
-            .requestMatchers(HttpMethod.GET, "/api/articles/*/likes").permitAll()
+            .requestMatchers(HttpMethod.GET, "/api/articles/*/reactions").permitAll()
             .requestMatchers("/api/moderation/**").hasAnyRole("MODERATOR", "ADMIN")
             // Profilo privato (prima della regola pubblica qui sotto, che altrimenti lo includerebbe)
             .requestMatchers("/api/users/me", "/api/users/me/**").authenticated()

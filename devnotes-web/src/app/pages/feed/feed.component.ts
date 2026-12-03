@@ -51,17 +51,6 @@ export class FeedComponent implements OnInit {
     this.loadPage();
   }
 
-  toggleLike(article: ArticleApiDto): void {
-    this.articlesService.toggleLike(article.id).subscribe({
-      next: (res) => {
-        const update = (list: ArticleApiDto[]) =>
-          list.map((a) => (a.id === article.id ? { ...a, likedByCurrentUser: res.liked, likesCount: res.likesCount } : a));
-        this.articles = update(this.articles);
-        this.recent = update(this.recent);
-      },
-    });
-  }
-
   private loadPage(): void {
     this.errorMessage = '';
 

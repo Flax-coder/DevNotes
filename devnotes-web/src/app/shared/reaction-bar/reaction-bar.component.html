@@ -1,0 +1,54 @@
+<div class="bar" role="group" [attr.aria-label]="'Reazioni: ' + total()">
+  @for (r of shown(); track r.type) {
+    @if (canReact()) {
+      <button type="button" class="pill" [class.pill--on]="r.reacted" [attr.aria-pressed]="r.reacted"
+              [title]="label(r.type)" [attr.aria-label]="label(r.type) + ', ' + r.count" (click)="toggle(r.type)">
+        <span class="pill__emoji" aria-hidden="true">{{ emoji(r.type) }}</span>
+        <span class="pill__count">{{ r.count }}</span>
+      </button>
+    } @else {
+      <span class="pill pill--static" [title]="label(r.type)" [attr.aria-label]="label(r.type) + ', ' + r.count">
+        <span class="pill__emoji" aria-hidden="true">{{ emoji(r.type) }}</span>
+        <span class="pill__count">{{ r.count }}</span>
+      </span>
+    }
+  }
+
+  @if (canReact()) {
+    <div class="add">
+      <button type="button" class="add__btn" [class.add__btn--open]="menuOpen()" (click)="menuOpen.set(!menuOpen())"
+              aria-haspopup="menu" [attr.aria-expanded]="menuOpen()" aria-label="Aggiungi una reazione" title="Reagisci">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" aria-hidden="true">
+          <path d="M20.3 11a8.5 8.5 0 1 1-7.3-7.3" />
+          <path d="M8.5 14.5a4.5 4.5 0 0 0 7 0" />
+          <path d="M9.5 9.5h.01M14.5 9.5h.01" stroke-width="2.6" />
+          <path d="M19 2.5v5M16.5 5h5" />
+        </svg>
+        @if (!shown().length) { <span>Reagisci</span> }
+      </button>
+
+      @if (menuOpen()) {
+        <div class="menu" role="menu" aria-label="Reazioni">
+          @for (r of all; track r.type) {
+            <button type="button" class="menu__item" [class.menu__item--on]="isOn(r.type)" role="menuitemcheckbox"
+                    [attr.aria-checked]="isOn(r.type)" [title]="r.label" [attr.aria-label]="r.label"
+                    (click)="pickFromMenu(r.type)">
+              <span aria-hidden="true">{{ r.emoji }}</span>
+            </button>
+          }
+        </div>
+      }
+    </div>
+  } @else {
+    <a class="add__btn" routerLink="/login" title="Accedi per reagire">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"
+           stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="M8.5 14.5a4.5 4.5 0 0 0 7 0" />
+        <path d="M9.5 9.5h.01M14.5 9.5h.01" stroke-width="2.6" />
+      </svg>
+      <span>Reagisci</span>
+    </a>
+  }
+</div>

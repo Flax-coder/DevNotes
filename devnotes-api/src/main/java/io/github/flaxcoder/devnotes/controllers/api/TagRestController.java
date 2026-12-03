@@ -1,6 +1,5 @@
 package io.github.flaxcoder.devnotes.controllers.api;
 
-import java.security.Principal;
 import java.util.List;
 
 import org.springframework.web.bind.annotation.*;
@@ -41,8 +40,7 @@ public class TagRestController {
     @GetMapping("/{name}/articles")
     public PageDto<ArticleApiDto> articles(@PathVariable String name,
                                            @RequestParam(defaultValue = "0") int page,
-                                           @RequestParam(defaultValue = "10") int size,
-                                           Principal principal) {
-        return articleService.readByTagPage(name, page, size, principal);
+                                           @RequestParam(defaultValue = "10") int size) {
+        return articleService.readByTagPage(name, page, size);
     }
 }

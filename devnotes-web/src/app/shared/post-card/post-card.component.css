@@ -82,7 +82,8 @@ a.author:hover .author__name { color: var(--primary); }
 }
 .stat--btn { cursor: pointer; }
 .stat--btn:hover { background: var(--card-2); color: var(--text); }
-.stat--active, .stat--active:hover { color: #e11d48; }
+.stat__emoji { display: inline-flex; font-size: 0.95rem; line-height: 1; }
+.stat__emoji span + span { margin-left: -3px; }
 .stat--end { margin-left: auto; }
 
 @media (max-width: 560px) {

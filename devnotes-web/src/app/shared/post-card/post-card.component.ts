@@ -1,14 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { ArticleApiDto } from '../../models/article-api';
+import { reactionEmoji } from '../../models/reaction';
 import { readingMinutes, timeAgo } from '../../utils/time';
 import { AvatarComponent } from '../avatar/avatar.component';
 import { IconComponent } from '../icon/icon.component';
 
 /**
  * Un articolo in una lista (home, feed, tag, profilo): autore, titolo, tag, contatori.
- * Il like è un pulsante solo se il genitore lo gestisce ([likeable]); altrimenti è un contatore.
+ * Le reazioni si vedono come riepilogo (emoji più usate + totale): per reagire si apre l'articolo.
  */
 @Component({
   selector: 'app-post-card',
@@ -20,10 +21,8 @@ import { IconComponent } from '../icon/icon.component';
 })
 export class PostCardComponent {
   readonly article = input.required<ArticleApiDto>();
-  /** Mostra il like come pulsante (serve un utente loggato e un genitore che gestisca l'evento). */
-  readonly likeable = input(false);
-  readonly like = output<ArticleApiDto>();
 
+  readonly topEmoji = computed(() => (this.article().topReactions ?? []).map(reactionEmoji));
   readonly when = computed(() => timeAgo(this.article().publishDate));
   readonly minutes = computed(() => readingMinutes(this.article().body));
   readonly cover = computed(() =>

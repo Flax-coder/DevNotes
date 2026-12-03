@@ -18,7 +18,7 @@ public record PublicProfileDto(
         String portfolioUrl,
         LocalDate joinedAt,
         long articlesCount,
-        long likesReceivedCount,
+        long reactionsReceivedCount,
         long followersCount,
         long followingCount,
         /** Lo segui già? null per i visitatori e quando guardi il tuo profilo. */

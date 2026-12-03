@@ -17,7 +17,7 @@
       </div>
     } @else {
       @for (a of articles; track a.id) {
-        <app-post-card [article]="a" [likeable]="true" (like)="toggleLike($event)" />
+        <app-post-card [article]="a" />
       } @empty {
         <div class="panel empty-state">
           <strong>Qui vedrai i tuoi articoli e quelli di chi segui.</strong>
@@ -27,7 +27,7 @@
         @if (recent.length) {
           <h2 class="panel-title recent-title">Intanto, gli articoli più recenti</h2>
           @for (a of recent; track a.id) {
-            <app-post-card [article]="a" [likeable]="true" (like)="toggleLike($event)" />
+            <app-post-card [article]="a" />
           }
         }
       }

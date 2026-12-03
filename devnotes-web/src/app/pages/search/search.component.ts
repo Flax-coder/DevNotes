@@ -6,7 +6,6 @@ import { HttpErrorResponse } from '@angular/common/http';
 
 import { ArticlesService } from '../../services/articles.service';
 import { ArticleApiDto } from '../../models/article-api';
-import { AuthService } from '../../auth/auth.service';
 import { PostCardComponent } from '../../shared/post-card/post-card.component';
 import { SidePanelComponent } from '../../shared/side-panel/side-panel.component';
 
@@ -19,7 +18,6 @@ import { SidePanelComponent } from '../../shared/side-panel/side-panel.component
 export class SearchComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private articlesService = inject(ArticlesService);
-  readonly auth = inject(AuthService);
 
   loading = false;
   error: string | null = null;
@@ -60,17 +58,6 @@ export class SearchComponent implements OnInit, OnDestroy {
             ? (err.error?.message ?? err.message)
             : 'Errore durante la ricerca.';
         this.loading = false;
-      },
-    });
-  }
-
-  /** Mi piace dalla card: aggiorna solo l'articolo toccato. */
-  toggleLike(article: ArticleApiDto): void {
-    this.articlesService.toggleLike(article.id).subscribe({
-      next: (res) => {
-        this.items = this.items.map((a) =>
-          a.id === article.id ? { ...a, likedByCurrentUser: res.liked, likesCount: res.likesCount } : a,
-        );
       },
     });
   }

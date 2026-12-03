@@ -116,13 +116,6 @@ export class ArticlesService {
     return this.http.get<Page<ArticleApiDto>>(`${this.articlesUrl}/feed`, { params });
   }
 
-  toggleLike(articleId: number) {
-    return this.http.post<{ liked: boolean; likesCount: number }>(
-      `${this.articlesUrl}/${articleId}/like`,
-      {}
-    );
-  }
-
   getImages(articleId: number): Observable<ImageApiDto[]> {
     return this.http.get<ImageApiDto[]>(`${this.articlesUrl}/${articleId}/images`);
   }

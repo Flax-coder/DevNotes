@@ -12,7 +12,7 @@ import io.github.flaxcoder.devnotes.repositories.ArticleRepository;
 import io.github.flaxcoder.devnotes.repositories.CareerRequestRepository;
 import io.github.flaxcoder.devnotes.repositories.CommentRepository;
 import io.github.flaxcoder.devnotes.repositories.ImageRepository;
-import io.github.flaxcoder.devnotes.repositories.PostLikeRepository;
+import io.github.flaxcoder.devnotes.repositories.ArticleReactionRepository;
 import io.github.flaxcoder.devnotes.repositories.UserRepository;
 import io.github.flaxcoder.devnotes.utils.Handles;
 
@@ -26,7 +26,7 @@ public class AccountService {
     private final UserRepository userRepository;
     private final ArticleRepository articleRepository;
     private final CommentRepository commentRepository;
-    private final PostLikeRepository postLikeRepository;
+    private final ArticleReactionRepository reactionRepository;
     private final ImageRepository imageRepository;
     private final CareerRequestRepository careerRequestRepository;
     private final PasswordEncoder passwordEncoder;
@@ -34,14 +34,14 @@ public class AccountService {
     public AccountService(UserRepository userRepository,
                           ArticleRepository articleRepository,
                           CommentRepository commentRepository,
-                          PostLikeRepository postLikeRepository,
+                          ArticleReactionRepository reactionRepository,
                           ImageRepository imageRepository,
                           CareerRequestRepository careerRequestRepository,
                           PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.articleRepository = articleRepository;
         this.commentRepository = commentRepository;
-        this.postLikeRepository = postLikeRepository;
+        this.reactionRepository = reactionRepository;
         this.imageRepository = imageRepository;
         this.careerRequestRepository = careerRequestRepository;
         this.passwordEncoder = passwordEncoder;
@@ -110,7 +110,7 @@ public class AccountService {
 
     /**
      * Elimina l'utente e tutto ciò che lo riguarda, nell'ordine imposto dalle chiavi esterne:
-     * like e commenti (suoi e sui suoi articoli), immagini dei suoi articoli, articoli,
+     * reazioni e commenti (suoi e sui suoi articoli), immagini dei suoi articoli, articoli,
      * richieste di ruolo, infine l'utente (users_roles si svuota in automatico).
      * Usato anche dal pannello admin.
      *
@@ -120,7 +120,7 @@ public class AccountService {
     public void deleteUserAndContent(User u) {
         Long id = u.getId();
 
-        postLikeRepository.deleteAllInvolvingUser(id);
+        reactionRepository.deleteAllInvolvingUser(id);
         commentRepository.deleteAllInvolvingUser(id);
         imageRepository.deleteAllOnArticlesOf(id);
         articleRepository.deleteAllByAuthor(id);

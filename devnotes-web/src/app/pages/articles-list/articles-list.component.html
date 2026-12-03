@@ -20,7 +20,7 @@
       </div>
     } @else {
       @for (a of articles; track a.id) {
-        <app-post-card [article]="a" [likeable]="auth.isLoggedIn()" (like)="toggleLike($event)" />
+        <app-post-card [article]="a" />
       } @empty {
         <div class="panel empty-state">
           <strong>Ancora nessun articolo.</strong>

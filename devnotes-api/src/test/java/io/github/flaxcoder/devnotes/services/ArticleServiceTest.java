@@ -25,10 +25,11 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 
 import io.github.flaxcoder.devnotes.models.Article;
 import io.github.flaxcoder.devnotes.models.ArticleStatus;
+import io.github.flaxcoder.devnotes.models.ReactionType;
 import io.github.flaxcoder.devnotes.models.User;
 import io.github.flaxcoder.devnotes.repositories.ArticleRepository;
 import io.github.flaxcoder.devnotes.repositories.CommentRepository;
-import io.github.flaxcoder.devnotes.repositories.PostLikeRepository;
+import io.github.flaxcoder.devnotes.repositories.ArticleReactionRepository;
 import io.github.flaxcoder.devnotes.repositories.UserRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -37,7 +38,7 @@ class ArticleServiceTest {
     @Mock UserRepository userRepository;
     @Mock ArticleRepository articleRepository;
     @Mock ImageService imageService;
-    @Mock PostLikeRepository postLikeRepository;
+    @Mock ArticleReactionRepository reactionRepository;
     @Mock CommentRepository commentRepository;
     @Mock TagService tagService;
 
@@ -49,7 +50,7 @@ class ArticleServiceTest {
     @BeforeEach
     void setUp() {
         service = new ArticleService(userRepository, articleRepository, imageService,
-                postLikeRepository, commentRepository, tagService);
+                reactionRepository, commentRepository, tagService);
 
         autore = new User();
         autore.setId(1L);
@@ -83,7 +84,7 @@ class ArticleServiceTest {
     }
 
     @Test
-    void feedAggiungeConteggiEStatoLikeDaQueryAggregate() {
+    void feedAggiungeReazioniECommentiDaQueryAggregate() {
         Article a1 = new Article();
         a1.setId(10L);
         a1.setStatus(ArticleStatus.PUBLISHED);
@@ -93,21 +94,22 @@ class ArticleServiceTest {
 
         when(articleRepository.findFeed(any(), any()))
                 .thenReturn(new PageImpl<>(List.of(a1, a2), PageRequest.of(0, 10), 2));
-        when(postLikeRepository.countByArticleIds(List.of(10L, 11L)))
-                .thenReturn(List.<Object[]>of(new Object[] { 10L, 3L }));
+        when(reactionRepository.countByArticleIdsAndType(List.of(10L, 11L)))
+                .thenReturn(List.<Object[]>of(
+                        new Object[] { 10L, ReactionType.HEART, 1L },
+                        new Object[] { 10L, ReactionType.FIRE, 2L }));
         when(commentRepository.countByArticleIds(List.of(10L, 11L)))
                 .thenReturn(List.<Object[]>of(new Object[] { 11L, 2L }));
-        when(postLikeRepository.findLikedArticleIds(1L, List.of(10L, 11L))).thenReturn(List.of(10L));
 
         var page = service.readFeedPage(autore, 0, 10);
 
         assertEquals(2, page.items().size());
-        assertEquals(3, page.items().get(0).getLikesCount());
+        assertEquals(3, page.items().get(0).getReactionsCount());
+        assertEquals(List.of(ReactionType.FIRE, ReactionType.HEART), page.items().get(0).getTopReactions());
         assertEquals(0, page.items().get(0).getCommentsCount());
-        assertEquals(true, page.items().get(0).isLikedByCurrentUser());
-        assertEquals(0, page.items().get(1).getLikesCount());
+        assertEquals(0, page.items().get(1).getReactionsCount());
+        assertEquals(List.of(), page.items().get(1).getTopReactions());
         assertEquals(2, page.items().get(1).getCommentsCount());
-        assertEquals(false, page.items().get(1).isLikedByCurrentUser());
         assertEquals(false, page.hasNext());
     }
 

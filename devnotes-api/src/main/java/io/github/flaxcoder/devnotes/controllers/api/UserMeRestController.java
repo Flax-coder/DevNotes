@@ -16,7 +16,7 @@ import io.github.flaxcoder.devnotes.dtos.api.UpdateMeRequest;
 import io.github.flaxcoder.devnotes.models.User;
 import io.github.flaxcoder.devnotes.repositories.ArticleRepository;
 import io.github.flaxcoder.devnotes.repositories.CommentRepository;
-import io.github.flaxcoder.devnotes.repositories.PostLikeRepository;
+import io.github.flaxcoder.devnotes.repositories.ArticleReactionRepository;
 import io.github.flaxcoder.devnotes.repositories.UserRepository;
 import io.github.flaxcoder.devnotes.services.AccountService;
 import io.github.flaxcoder.devnotes.services.AvatarService;
@@ -28,20 +28,20 @@ public class UserMeRestController {
 
     private final UserRepository userRepository;
     private final ArticleRepository articleRepository;
-    private final PostLikeRepository postLikeRepository;
+    private final ArticleReactionRepository reactionRepository;
     private final CommentRepository commentRepository;
     private final AccountService accountService;
     private final AvatarService avatarService;
 
     public UserMeRestController(UserRepository userRepository,
                                 ArticleRepository articleRepository,
-                                PostLikeRepository postLikeRepository,
+                                ArticleReactionRepository reactionRepository,
                                 CommentRepository commentRepository,
                                 AccountService accountService,
                                 AvatarService avatarService) {
         this.userRepository = userRepository;
         this.articleRepository = articleRepository;
-        this.postLikeRepository = postLikeRepository;
+        this.reactionRepository = reactionRepository;
         this.commentRepository = commentRepository;
         this.accountService = accountService;
         this.avatarService = avatarService;
@@ -70,7 +70,7 @@ public class UserMeRestController {
         res.put("linkedinUrl", u.getLinkedinUrl());
         res.put("portfolioUrl", u.getPortfolioUrl());
         res.put("articlesCount", articleRepository.countByUserId(u.getId()));
-        res.put("likesReceivedCount", postLikeRepository.countByArticleUserId(u.getId()));
+        res.put("reactionsReceivedCount", reactionRepository.countByArticleUserId(u.getId()));
         res.put("commentsReceivedCount", commentRepository.countByArticleUserId(u.getId()));
 
         return ResponseEntity.ok(res);

@@ -1,11 +1,11 @@
 package io.github.flaxcoder.devnotes.services;
 
 import java.security.Principal;
+import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -22,11 +22,12 @@ import io.github.flaxcoder.devnotes.dtos.api.PageDto;
 import io.github.flaxcoder.devnotes.models.Article;
 import io.github.flaxcoder.devnotes.models.ArticleStatus;
 import io.github.flaxcoder.devnotes.models.Image;
+import io.github.flaxcoder.devnotes.models.ReactionType;
 import io.github.flaxcoder.devnotes.models.Tag;
 import io.github.flaxcoder.devnotes.models.User;
 import io.github.flaxcoder.devnotes.repositories.ArticleRepository;
 import io.github.flaxcoder.devnotes.repositories.CommentRepository;
-import io.github.flaxcoder.devnotes.repositories.PostLikeRepository;
+import io.github.flaxcoder.devnotes.repositories.ArticleReactionRepository;
 import io.github.flaxcoder.devnotes.repositories.UserRepository;
 import io.github.flaxcoder.devnotes.utils.SecurityUtils;
 import io.github.flaxcoder.devnotes.utils.Tags;
@@ -37,20 +38,20 @@ public class ArticleService {
     private final UserRepository userRepository;
     private final ArticleRepository articleRepository;
     private final ImageService imageService;
-    private final PostLikeRepository postLikeRepository;
+    private final ArticleReactionRepository reactionRepository;
     private final CommentRepository commentRepository;
     private final TagService tagService;
 
     public ArticleService(UserRepository userRepository,
                           ArticleRepository articleRepository,
                           ImageService imageService,
-                          PostLikeRepository postLikeRepository,
+                          ArticleReactionRepository reactionRepository,
                           CommentRepository commentRepository,
                           TagService tagService) {
         this.userRepository = userRepository;
         this.articleRepository = articleRepository;
         this.imageService = imageService;
-        this.postLikeRepository = postLikeRepository;
+        this.reactionRepository = reactionRepository;
         this.commentRepository = commentRepository;
         this.tagService = tagService;
     }
@@ -123,10 +124,7 @@ public class ArticleService {
 
         User user = getUser(principal);
 
-        return articleRepository.findByUser(user)
-                .stream()
-                .map(this::toApiDto)
-                .toList();
+        return withCounts(articleRepository.findByUser(user));
     }
 
     public ArticleApiDto readMineOneApi(Long id, Principal principal) {
@@ -240,11 +238,8 @@ public class ArticleService {
 
     /** Profilo pubblico: articoli pubblicati di un autore, dal più recente. */
     public List<ArticleApiDto> readPublishedByAuthor(Long userId) {
-        return articleRepository
-                .findByUserIdAndStatusOrderByCreatedAtDescIdDesc(userId, ArticleStatus.PUBLISHED)
-                .stream()
-                .map(this::toApiDto)
-                .toList();
+        return withCounts(articleRepository
+                .findByUserIdAndStatusOrderByCreatedAtDescIdDesc(userId, ArticleStatus.PUBLISHED));
     }
 
     /** Moderazione: articoli in un certo stato, dal più recente. */
@@ -267,57 +262,65 @@ public class ArticleService {
     /** Massimo numero di articoli per pagina, qualunque cosa chieda il client. */
     public static final int MAX_PAGE_SIZE = 50;
 
-    /** Home: articoli pubblicati di tutti, una pagina alla volta (con like e commenti). */
-    public PageDto<ArticleApiDto> readPublishedPage(int page, int size, Principal principal) {
+    /** Home: articoli pubblicati di tutti, una pagina alla volta (con reazioni e commenti). */
+    public PageDto<ArticleApiDto> readPublishedPage(int page, int size) {
         Page<Article> result = articleRepository
                 .findByStatusOrderByCreatedAtDescIdDesc(ArticleStatus.PUBLISHED, pageRequest(page, size));
-        return PageDto.of(result, withCounts(result.getContent(), currentUserIdOrNull(principal)));
+        return PageDto.of(result, withCounts(result.getContent()));
     }
 
     /** Pagina /tag/{nome}: articoli pubblicati con quel tag, una pagina alla volta. */
-    public PageDto<ArticleApiDto> readByTagPage(String tagName, int page, int size, Principal principal) {
+    public PageDto<ArticleApiDto> readByTagPage(String tagName, int page, int size) {
         Page<Article> result = articleRepository
                 .findPublishedByTag(Tags.normalize(tagName), pageRequest(page, size));
-        return PageDto.of(result, withCounts(result.getContent(), currentUserIdOrNull(principal)));
+        return PageDto.of(result, withCounts(result.getContent()));
     }
 
-    /** Feed: articoli dell'utente e di chi segue, una pagina alla volta (con like e commenti). */
+    /** Feed: articoli dell'utente e di chi segue, una pagina alla volta (con reazioni e commenti). */
     public PageDto<ArticleApiDto> readFeedPage(User user, int page, int size) {
         Page<Article> result = articleRepository.findFeed(user.getId(), pageRequest(page, size));
-        return PageDto.of(result, withCounts(result.getContent(), user.getId()));
+        return PageDto.of(result, withCounts(result.getContent()));
     }
 
     private static Pageable pageRequest(int page, int size) {
         return PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), MAX_PAGE_SIZE));
     }
 
-    private Long currentUserIdOrNull(Principal principal) {
-        if (principal == null) return null;
-        User u = userRepository.findByEmail(principal.getName());
-        return u != null ? u.getId() : null;
-    }
-
     /**
-     * Aggiunge like, commenti e "ti piace?" a una pagina di articoli con 3 query in tutto,
+     * Aggiunge reazioni e commenti a una pagina di articoli con 2 query in tutto,
      * qualunque sia il numero di articoli (prima: una lista di like e una di commenti PER articolo).
+     * Le card mostrano solo il totale e i tipi più usati: chi vuole reagire apre l'articolo.
      */
-    private List<ArticleApiDto> withCounts(List<Article> articles, Long currentUserId) {
+    private List<ArticleApiDto> withCounts(List<Article> articles) {
         if (articles.isEmpty()) return List.of();
 
         List<Long> ids = articles.stream().map(Article::getId).toList();
-        Map<Long, Long> likes = toCountMap(postLikeRepository.countByArticleIds(ids));
+        Map<Long, Map<ReactionType, Long>> reactions = new HashMap<>();
+        for (Object[] row : reactionRepository.countByArticleIdsAndType(ids)) {
+            reactions.computeIfAbsent((Long) row[0], k -> new EnumMap<>(ReactionType.class))
+                     .put((ReactionType) row[1], (Long) row[2]);
+        }
         Map<Long, Long> comments = toCountMap(commentRepository.countByArticleIds(ids));
-        Set<Long> likedByMe = currentUserId == null
-                ? Set.of()
-                : new HashSet<>(postLikeRepository.findLikedArticleIds(currentUserId, ids));
 
         return articles.stream().map(a -> {
             ArticleApiDto dto = toApiDto(a);
-            dto.setLikesCount(likes.getOrDefault(a.getId(), 0L).intValue());
+            Map<ReactionType, Long> mine = reactions.getOrDefault(a.getId(), Map.of());
+            dto.setReactionsCount((int) mine.values().stream().mapToLong(Long::longValue).sum());
+            dto.setTopReactions(topReactions(mine));
             dto.setCommentsCount(comments.getOrDefault(a.getId(), 0L).intValue());
-            dto.setLikedByCurrentUser(likedByMe.contains(a.getId()));
             return dto;
         }).toList();
+    }
+
+    /** I 3 tipi più usati, dal più frequente; a parità vale l'ordine dell'enum (❤️ prima). */
+    static List<ReactionType> topReactions(Map<ReactionType, Long> counts) {
+        return counts.entrySet().stream()
+                .filter(e -> e.getValue() > 0)
+                .sorted(Comparator.comparing(Map.Entry<ReactionType, Long>::getValue).reversed()
+                        .thenComparing(Map.Entry::getKey))
+                .limit(3)
+                .map(Map.Entry::getKey)
+                .toList();
     }
 
     /** Righe [articleId, count] delle query aggregate -> mappa articleId -> count. */

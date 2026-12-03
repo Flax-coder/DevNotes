@@ -36,17 +36,6 @@ export class ArticlesListComponent implements OnInit {
     this.loadPage();
   }
 
-  /** Aggiorna like e contatore con la risposta del server. */
-  toggleLike(article: ArticleApiDto): void {
-    this.articlesService.toggleLike(article.id).subscribe({
-      next: (res) => {
-        this.articles = this.articles.map((a) =>
-          a.id === article.id ? { ...a, likedByCurrentUser: res.liked, likesCount: res.likesCount } : a,
-        );
-      },
-    });
-  }
-
   private loadPage(): void {
     if (this.nextPage === 0) this.loading = true; else this.loadingMore = true;
 

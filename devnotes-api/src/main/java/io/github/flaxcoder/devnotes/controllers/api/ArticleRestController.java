@@ -48,10 +48,9 @@ public class ArticleRestController {
     @GetMapping
     public PageDto<ArticleApiDto> list(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
-            Principal principal
+            @RequestParam(defaultValue = "10") int size
     ) {
-        return articleService.readPublishedPage(page, size, principal);
+        return articleService.readPublishedPage(page, size);
     }
 
     @GetMapping("/mine")

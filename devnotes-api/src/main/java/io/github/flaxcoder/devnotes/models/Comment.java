@@ -40,12 +40,12 @@ public class Comment {
 
     @ManyToOne
     @JoinColumn(name = "article_id")
-    @JsonIgnoreProperties({"comments", "likes"})
+    @JsonIgnoreProperties({"comments"})
     private Article article;
 
     @ManyToOne
     @JoinColumn(name = "user_id")
-    @JsonIgnoreProperties({"articles", "comments", "likes"})
+    @JsonIgnoreProperties({"articles", "comments"})
     private User user;
 
     @PrePersist

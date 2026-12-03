@@ -1,3 +1,4 @@
+import { ReactionType } from './reaction';
 import { ImageApiDto } from './image-api';
 
 export type ArticleApiDto = {
@@ -23,7 +24,8 @@ export type ArticleApiDto = {
   imageUrl?: string | null;
   images?: ImageApiDto[];
 
-  likesCount?: number;
+  /** Reazioni ricevute in tutto e i (massimo 3) tipi più usati, dal più frequente. */
+  reactionsCount?: number;
+  topReactions?: ReactionType[];
   commentsCount?: number;
-  likedByCurrentUser?: boolean;
 };

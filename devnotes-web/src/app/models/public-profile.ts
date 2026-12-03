@@ -12,7 +12,7 @@ export type PublicProfileDto = {
   portfolioUrl: string | null;
   joinedAt: string | null;
   articlesCount: number;
-  likesReceivedCount: number;
+  reactionsReceivedCount: number;
   followersCount: number;
   followingCount: number;
   /** Lo segui già? null per i visitatori e sul tuo stesso profilo. */

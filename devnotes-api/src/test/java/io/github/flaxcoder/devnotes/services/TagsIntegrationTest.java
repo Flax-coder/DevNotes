@@ -79,7 +79,7 @@ class TagsIntegrationTest {
     }
 
     private List<String> titlesWithTag(String tag) {
-        return articleService.readByTagPage(tag, 0, 50, null).items().stream().map(ArticleApiDto::getTitle).toList();
+        return articleService.readByTagPage(tag, 0, 50).items().stream().map(ArticleApiDto::getTitle).toList();
     }
 
     @Test

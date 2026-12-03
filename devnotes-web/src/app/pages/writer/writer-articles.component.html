@@ -45,7 +45,7 @@
               @if (a.categoryName) {
                 <span>{{ a.categoryName }}</span>
               }
-              <span class="lrow__stat"><app-icon name="heart" [size]="13" /> {{ a.likesCount || 0 }}</span>
+              <span class="lrow__stat" title="Reazioni"><app-icon name="heart" [size]="13" /> {{ a.reactionsCount || 0 }}</span>
               <span class="lrow__stat"><app-icon name="comment" [size]="13" /> {{ a.commentsCount || 0 }}</span>
             </div>
           </div>

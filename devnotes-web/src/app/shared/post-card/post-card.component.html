@@ -44,18 +44,17 @@
   </div>
 
   <footer class="post__stats">
-    @if (likeable()) {
-      <button type="button" class="stat stat--btn" [class.stat--active]="a.likedByCurrentUser"
-              [attr.aria-pressed]="!!a.likedByCurrentUser"
-              [attr.aria-label]="(a.likedByCurrentUser ? 'Togli mi piace' : 'Mi piace') + ', ' + (a.likesCount || 0)"
-              (click)="like.emit(a)">
-        <app-icon name="heart" [size]="16" /> {{ a.likesCount || 0 }}
-      </button>
-    } @else {
-      <span class="stat" [attr.aria-label]="(a.likesCount || 0) + ' mi piace'">
-        <app-icon name="heart" [size]="16" /> {{ a.likesCount || 0 }}
-      </span>
-    }
+    <a class="stat stat--btn" [routerLink]="['/articles', a.id]" fragment="reazioni"
+       [attr.aria-label]="(a.reactionsCount || 0) + ' reazioni'">
+      @if (topEmoji().length) {
+        <span class="stat__emoji" aria-hidden="true">
+          @for (e of topEmoji(); track e) { <span>{{ e }}</span> }
+        </span>
+      } @else {
+        <app-icon name="heart" [size]="16" />
+      }
+      {{ a.reactionsCount || 0 }}
+    </a>
     <a class="stat stat--btn" [routerLink]="['/articles', a.id]" fragment="commenti"
        [attr.aria-label]="(a.commentsCount || 0) + ' commenti'">
       <app-icon name="comment" [size]="16" /> {{ a.commentsCount || 0 }}
