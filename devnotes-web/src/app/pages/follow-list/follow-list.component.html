@@ -1,30 +1,49 @@
-<section class="follow-list">
-  <a class="back" [routerLink]="['/u', handle]">← &#64;{{ handle }}</a>
+<div class="stream">
+  <section class="stream__list" aria-labelledby="follow-title">
+    <a class="back" [routerLink]="['/u', handle]"><app-icon name="arrowLeft" [size]="16" /> &#64;{{ handle }}</a>
 
-  <h1>{{ title() }} <span class="muted" *ngIf="!loading && !notFound">({{ total }})</span></h1>
+    <nav class="tabs" aria-label="Follower e seguiti">
+      <a [routerLink]="['/u', handle, 'followers']" [class.active]="kind === 'followers'"
+         [attr.aria-current]="kind === 'followers' ? 'page' : null">Follower</a>
+      <a [routerLink]="['/u', handle, 'following']" [class.active]="kind === 'following'"
+         [attr.aria-current]="kind === 'following' ? 'page' : null">Seguiti</a>
+    </nav>
+    <h1 id="follow-title" class="visually-hidden">{{ title() }} di &#64;{{ handle }}</h1>
 
-  <p *ngIf="loading" class="muted">Caricamento…</p>
-  <p *ngIf="notFound" class="muted">Utente non trovato.</p>
-  <p *ngIf="error" class="error">{{ error }}</p>
+    @if (loading) {
+      <div class="skeleton"></div>
+    } @else if (notFound) {
+      <div class="panel empty-state"><strong>Utente non trovato.</strong></div>
+    } @else if (error) {
+      <div class="panel empty-state" role="alert"><strong>{{ error }}</strong></div>
+    } @else if (people.length === 0) {
+      <div class="panel empty-state">{{ emptyMessage() }}</div>
+    } @else {
+      <ul class="panel people">
+        @for (p of people; track p.handle) {
+          <li class="person">
+            <a class="person__link" [routerLink]="['/u', p.handle]">
+              <app-avatar [name]="p.displayName" [seed]="p.handle" [src]="p.avatarUrl" [size]="42" />
+              <span class="person__text">
+                <span class="person__name">{{ p.displayName }}</span>
+                <span class="person__meta">&#64;{{ p.handle }}@if (p.roleTitle) { · {{ p.roleTitle }} }</span>
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
 
-  <p *ngIf="!loading && !notFound && !error && people.length === 0" class="muted">{{ emptyMessage() }}</p>
+      @if (hasNext) {
+        <div class="load-more-wrap">
+          <button type="button" class="load-more" [disabled]="loadingMore" (click)="loadMore()">
+            {{ loadingMore ? 'Caricamento…' : 'Carica altri' }}
+          </button>
+        </div>
+      }
+    }
+  </section>
 
-  <ul class="people" *ngIf="people.length > 0">
-    <li *ngFor="let p of people">
-      <a class="person" [routerLink]="['/u', p.handle]">
-        <img *ngIf="p.avatarUrl; else initialAvatar" class="avatar" [src]="p.avatarUrl" alt="" />
-        <ng-template #initialAvatar><span class="avatar avatar-initial" aria-hidden="true">{{ initial(p.displayName) }}</span></ng-template>
-        <span class="who">
-          <strong>{{ p.displayName }}</strong>
-          <span class="muted">&#64;{{ p.handle }}<ng-container *ngIf="p.roleTitle"> · {{ p.roleTitle }}</ng-container></span>
-        </span>
-      </a>
-    </li>
-  </ul>
-
-  <div class="load-more-wrap" *ngIf="hasNext">
-    <button type="button" class="load-more" [disabled]="loadingMore" (click)="loadMore()">
-      {{ loadingMore ? 'Caricamento…' : 'Carica altri' }}
-    </button>
-  </div>
-</section>
+  <aside class="stream__aside">
+    <app-side-panel />
+  </aside>
+</div>

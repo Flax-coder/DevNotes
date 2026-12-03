@@ -9,12 +9,16 @@ import { AuthService } from '../../auth/auth.service';
 import { PublicProfileDto } from '../../models/public-profile';
 import { FollowState } from '../../models/user-summary';
 import { FollowButtonComponent } from '../../shared/follow-button/follow-button.component';
+import { AvatarComponent } from '../../shared/avatar/avatar.component';
+import { IconComponent } from '../../shared/icon/icon.component';
+import { PostCardComponent } from '../../shared/post-card/post-card.component';
+import { monthYear } from '../../utils/time';
 
 /** Profilo pubblico di un utente: /u/:handle */
 @Component({
   selector: 'app-public-profile',
   standalone: true,
-  imports: [CommonModule, RouterLink, FollowButtonComponent],
+  imports: [CommonModule, RouterLink, FollowButtonComponent, AvatarComponent, IconComponent, PostCardComponent],
   templateUrl: './public-profile.component.html',
   styleUrl: './public-profile.component.css',
 })
@@ -66,7 +70,20 @@ export class PublicProfileComponent implements OnInit {
     this.profile = { ...this.profile, followedByMe: state.following, followersCount: state.followersCount };
   }
 
-  initial(): string {
-    return (this.profile?.displayName || this.profile?.handle || '?').charAt(0).toUpperCase();
+  readonly monthYear = monthYear;
+
+  /**
+   * Argomenti di cui scrive: i tag dei suoi articoli, dal più usato.
+   * Per chi visita il profilo (anche un recruiter) è un riassunto delle sue competenze.
+   */
+  topics(): { name: string; count: number }[] {
+    const counts = new Map<string, number>();
+    for (const a of this.profile?.articles ?? []) {
+      for (const t of a.tags ?? []) counts.set(t, (counts.get(t) ?? 0) + 1);
+    }
+    return [...counts.entries()]
+      .map(([name, count]) => ({ name, count }))
+      .sort((x, y) => y.count - x.count || x.name.localeCompare(y.name))
+      .slice(0, 12);
   }
 }

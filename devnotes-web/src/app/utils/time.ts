@@ -33,3 +33,11 @@ export function readingMinutes(body: string | null | undefined): number {
   const words = (body ?? '').trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 200));
 }
+
+/** "marzo 2026": mese e anno in italiano (es. "Su DevNotes da marzo 2026"). */
+export function monthYear(value: string | null | undefined): string {
+  if (!value) return '';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+}

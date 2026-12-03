@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ChangeDetectorRef } from '@angular/core';
+import { Component, ChangeDetectorRef, ElementRef, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { EMPTY, switchMap, finalize } from 'rxjs';
 
@@ -13,16 +13,28 @@ import { CommentApiDto } from '../../models/comment-api';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../auth/auth.service';
 import { MarkdownComponent } from '../../shared/markdown/markdown.component';
+import { AvatarComponent } from '../../shared/avatar/avatar.component';
+import { IconComponent } from '../../shared/icon/icon.component';
+import { FollowButtonComponent } from '../../shared/follow-button/follow-button.component';
+import { UsersService } from '../../services/users.service';
+import { PublicProfileDto } from '../../models/public-profile';
+import { FollowState } from '../../models/user-summary';
+import { readingMinutes, timeAgo } from '../../utils/time';
 
 @Component({
   selector: 'app-article-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, MarkdownComponent],
+  imports: [CommonModule, RouterLink, FormsModule, MarkdownComponent, AvatarComponent, IconComponent, FollowButtonComponent],
   templateUrl: './article-detail.component.html',
   styleUrls: ['./article-detail.component.css'],
 })
 export class ArticleDetailComponent {
   article?: ArticleApiDto;
+  /** Profilo pubblico dell'autore, per la scheda "Sull'autore" nella colonna laterale. */
+  author: PublicProfileDto | null = null;
+
+  private users = inject(UsersService);
+  private host = inject(ElementRef<HTMLElement>);
 
   comments: CommentApiDto[] = [];
   commentBody = '';
@@ -54,6 +66,7 @@ export class ArticleDetailComponent {
           this.loading = true;
           this.error = '';
           this.article = undefined;
+          this.author = null;
           this.comments = [];
           this.likesCount = 0;
           this.liked = false;
@@ -81,6 +94,7 @@ export class ArticleDetailComponent {
           this.article = data;
           this.loadLikes(data.id);
           this.loadComments(data.id);
+          this.loadAuthor(data.authorHandle);
         },
         error: (err) => {
           console.error('DETAIL ERROR:', err);
@@ -128,6 +142,7 @@ export class ArticleDetailComponent {
       next: (comments) => {
         this.comments = comments ?? [];
         this.commentsLoading = false;
+        this.scrollToFragment();
       },
       error: (err) => {
         console.error('COMMENTS ERROR:', err);
@@ -161,17 +176,47 @@ export class ArticleDetailComponent {
     });
   }
 
+  /** La scheda dell'autore è un di più: se non arriva, la pagina funziona lo stesso. */
+  private loadAuthor(handle: string | null | undefined) {
+    if (!handle) return;
+    this.users.getPublicProfile(handle).subscribe({
+      next: (p) => (this.author = p),
+      error: () => (this.author = null),
+    });
+  }
+
+  /**
+   * Link "commenti" dalle card (/articles/1#commenti): la sezione esiste solo dopo il caricamento,
+   * quindi lo scroll automatico del router arriverebbe troppo presto.
+   */
+  private scrollToFragment() {
+    if (this.route.snapshot.fragment === 'commenti') setTimeout(() => this.scrollToComments());
+  }
+
+  scrollToComments() {
+    this.host.nativeElement.querySelector('#commenti')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  onFollowChanged(state: FollowState) {
+    if (!this.author) return;
+    this.author = { ...this.author, followedByMe: state.following, followersCount: state.followersCount };
+  }
+
+  isMine(): boolean {
+    return !!this.article?.authorHandle && this.auth.isLoggedIn() && this.article.authorHandle === this.auth.getHandle();
+  }
+
+  when(date: string | null | undefined): string {
+    return timeAgo(date);
+  }
+
+  minutes(): number {
+    return readingMinutes(this.article?.body);
+  }
+
   validImages(a: ArticleApiDto | undefined): ImageApiDto[] {
     const imgs = a?.images ?? [];
     return imgs.filter((i) => (i?.path ?? '').trim().length > 0);
-  }
-
-  trackImageById(_: number, img: ImageApiDto) {
-    return img.id;
-  }
-
-  trackCommentById(_: number, comment: CommentApiDto) {
-    return comment.id;
   }
 
   onImgError(ev: Event) {

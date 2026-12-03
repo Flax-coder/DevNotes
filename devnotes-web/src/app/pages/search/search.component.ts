@@ -1,23 +1,25 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 
 import { ArticlesService } from '../../services/articles.service';
 import { ArticleApiDto } from '../../models/article-api';
-import { ImageApiDto } from '../../models/image-api';
+import { AuthService } from '../../auth/auth.service';
+import { PostCardComponent } from '../../shared/post-card/post-card.component';
+import { SidePanelComponent } from '../../shared/side-panel/side-panel.component';
 
 @Component({
   selector: 'app-search',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, PostCardComponent, SidePanelComponent],
   templateUrl: './search.component.html',
-  styleUrl: './search.component.css',
 })
 export class SearchComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private articlesService = inject(ArticlesService);
+  readonly auth = inject(AuthService);
 
   loading = false;
   error: string | null = null;
@@ -39,6 +41,11 @@ export class SearchComponent implements OnInit, OnDestroy {
   }
 
   load() {
+    if (!this.q) {
+      this.items = [];
+      this.loading = false;
+      return;
+    }
     this.loading = true;
     this.error = null;
 
@@ -57,13 +64,14 @@ export class SearchComponent implements OnInit, OnDestroy {
     });
   }
 
-  coverSrc(a: ArticleApiDto): string | null {
-    if (a.imageUrl) return a.imageUrl;
-    const first = a.images?.[0];
-    return first?.path ?? null;
-  }
-
-  imageSrc(img: ImageApiDto): string {
-    return img.path;
+  /** Mi piace dalla card: aggiorna solo l'articolo toccato. */
+  toggleLike(article: ArticleApiDto): void {
+    this.articlesService.toggleLike(article.id).subscribe({
+      next: (res) => {
+        this.items = this.items.map((a) =>
+          a.id === article.id ? { ...a, likedByCurrentUser: res.liked, likesCount: res.likesCount } : a,
+        );
+      },
+    });
   }
 }

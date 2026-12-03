@@ -1,43 +1,37 @@
-<div class="container py-4">
-  <h1 class="mb-1">Risultati</h1>
-  <p *ngIf="q">Ricerca: <strong>{{ q }}</strong></p>
+<div class="stream">
+  <section class="stream__list" aria-labelledby="search-title">
+    <header class="page-head">
+      <h1 id="search-title" class="page-head__title">
+        @if (q) { Risultati per “{{ q }}” } @else { Cerca }
+      </h1>
+      @if (!loading && !error && q) {
+        <p class="page-head__sub">{{ items.length }} {{ items.length === 1 ? 'articolo' : 'articoli' }} tra titoli, autori, categorie e tag</p>
+      }
+    </header>
 
-  <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
-  <div *ngIf="loading">Caricamento...</div>
-
-  <div *ngIf="!loading && !error && items.length === 0" class="text-muted">
-    Nessun risultato.
-  </div>
-
-  <div class="list" *ngIf="!loading && !error && items.length">
-    <a
-      class="cardx"
-      *ngFor="let a of items"
-      [routerLink]="['/articles', a.id]"
-    >
-      <div class="title">{{ a.title }}</div>
-
-      <ng-container *ngIf="coverSrc(a) as cover">
-        <img
-          class="result-cover"
-          [src]="cover"
-          [alt]="a.title"
-          loading="lazy"
-        />
-      </ng-container>
-
-      <div class="meta">
-        <span *ngIf="a.categoryName" class="chip">{{ a.categoryName }}</span>
-        <span *ngIf="a.authorName" class="chip">{{ a.authorName }}</span>
-        <span *ngIf="a.publishDate" class="chip">{{ a.publishDate | date }}</span>
+    @if (!q) {
+      <div class="panel empty-state">
+        <strong>Cosa stai cercando?</strong>
+        Scrivi una parola nella barra in alto: un argomento, un tag, il nome di una persona.
       </div>
+    } @else if (loading) {
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+    } @else if (error) {
+      <div class="panel empty-state" role="alert"><strong>{{ error }}</strong></div>
+    } @else {
+      @for (a of items; track a.id) {
+        <app-post-card [article]="a" [likeable]="auth.isLoggedIn()" (like)="toggleLike($event)" />
+      } @empty {
+        <div class="panel empty-state">
+          <strong>Nessun risultato.</strong>
+          Prova con una parola diversa o più generica.
+        </div>
+      }
+    }
+  </section>
 
-      <div class="subtitle" *ngIf="a.subtitle">{{ a.subtitle }}</div>
-
-      <!-- Qui l'intera card è già un link: i tag sono testo, non link annidati -->
-      <div class="tag-chips" *ngIf="a.tags?.length">
-        <span *ngFor="let t of a.tags" class="tag-chip">#{{ t }}</span>
-      </div>
-    </a>
-  </div>
+  <aside class="stream__aside">
+    <app-side-panel />
+  </aside>
 </div>

@@ -1,4 +1,4 @@
-import { readingMinutes, timeAgo } from './time';
+import { monthYear, readingMinutes, timeAgo } from './time';
 
 describe('timeAgo', () => {
   const now = new Date(2026, 11, 3, 15, 30); // 3 dicembre 2026, pomeriggio
@@ -35,5 +35,16 @@ describe('readingMinutes', () => {
 
   it('circa 200 parole al minuto', () => {
     expect(readingMinutes(Array(1000).fill('parola').join(' '))).toBe(5);
+  });
+});
+
+describe('monthYear', () => {
+  it('mese e anno in italiano', () => {
+    expect(monthYear('2026-03-02T10:00:00')).toBe('marzo 2026');
+  });
+
+  it('valore mancante o non valido: stringa vuota', () => {
+    expect(monthYear(null)).toBe('');
+    expect(monthYear('non-una-data')).toBe('');
   });
 });

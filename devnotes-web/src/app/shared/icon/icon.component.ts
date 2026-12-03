@@ -32,6 +32,10 @@ const ICONS = {
   logout: ['M14 4h5v16h-5', 'M10 8l-4 4 4 4M6 12h10'],
   plus: ['M12 5v14M5 12h14'],
   arrowRight: ['M5 12h14M13 6l6 6-6 6'],
+  arrowLeft: ['M19 12H5M11 6l-6 6 6 6'],
+  calendar: ['M4 6h16v15H4z', 'M4 10h16M8 3v4M16 3v4'],
+  link: ['M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1', 'M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'],
+  edit: ['M4 20h4L19 9l-4-4L4 16z'],
 } satisfies Record<string, readonly Shape[]>;
 
 export type IconName = keyof typeof ICONS;

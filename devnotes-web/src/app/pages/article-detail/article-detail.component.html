@@ -1,178 +1,205 @@
-<a routerLink="/" class="back">← Torna agli articoli</a>
+<div class="stream">
+  <div class="stream__list">
+    <a routerLink="/" class="back"><app-icon name="arrowLeft" [size]="16" /> Articoli</a>
 
-<p *ngIf="loading">Caricamento...</p>
-<p *ngIf="error">{{ error }}</p>
-
-<div *ngIf="!loading && !error && article" class="detail">
-  <h1 class="title">{{ article.title }}</h1>
-
-  <div class="meta">
-    <ng-container *ngIf="article.authorName">
-      <a *ngIf="article.authorHandle; else authorText" class="author-link" [routerLink]="['/u', article.authorHandle]">👤 {{ article.authorName }}</a>
-      <ng-template #authorText><span>👤 {{ article.authorName }}</span></ng-template>
-    </ng-container>
-    <span *ngIf="article.categoryName">🏷️ {{ article.categoryName }}</span>
-    <span *ngIf="article.publishDate">🗓️ {{ article.publishDate }}</span>
-  </div>
-
-  <div class="tag-chips" *ngIf="article.tags?.length">
-    <a *ngFor="let t of article.tags" class="tag-chip" [routerLink]="['/tag', t]">#{{ t }}</a>
-  </div>
-
-  <div class="carousel-wrap" *ngIf="validImages(article).length > 0">
-    <div id="articleCarousel" class="carousel slide" data-bs-ride="carousel">
-      <div class="carousel-indicators" *ngIf="validImages(article).length > 1">
-        <button
-          *ngFor="let _ of validImages(article); let i = index"
-          type="button"
-          data-bs-target="#articleCarousel"
-          [attr.data-bs-slide-to]="i"
-          [class.active]="i === 0"
-          [attr.aria-current]="i === 0 ? 'true' : null"
-          [attr.aria-label]="'Slide ' + (i + 1)"
-        ></button>
+    @if (loading) {
+      <div class="skeleton skeleton--tall"></div>
+    } @else if (error) {
+      <div class="panel empty-state" role="alert">
+        <strong>{{ error }}</strong>
+        L'articolo potrebbe essere stato rimosso o nascosto.
       </div>
+    } @else if (article) {
+      <article class="panel article">
+        <header class="article__head">
+          @if (article.tags?.length) {
+            <div class="tag-chips">
+              @for (t of article.tags; track t) {
+                <a class="tag-chip" [routerLink]="['/tag', t]">#{{ t }}</a>
+              }
+            </div>
+          }
 
-      <div class="carousel-inner">
-        <div
-          *ngFor="let img of validImages(article); let i = index; trackBy: trackImageById"
-          class="carousel-item"
-          [class.active]="i === 0"
-        >
-          <img
-            class="d-block w-100 hero"
-            [src]="img.path"
-            (error)="onImgError($event)"
-            alt="Immagine articolo"
-          />
-        </div>
-      </div>
+          <h1 class="article__title">{{ article.title }}</h1>
+          @if (article.subtitle) {
+            <p class="article__subtitle">{{ article.subtitle }}</p>
+          }
 
-      <button
-        *ngIf="validImages(article).length > 1"
-        class="carousel-control-prev"
-        type="button"
-        data-bs-target="#articleCarousel"
-        data-bs-slide="prev"
-      >
-        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-        <span class="visually-hidden">Precedente</span>
-      </button>
+          <div class="byline">
+            @if (article.authorHandle) {
+              <a class="byline__author" [routerLink]="['/u', article.authorHandle]">
+                <app-avatar [name]="article.authorName" [seed]="article.authorHandle" [src]="article.authorAvatarUrl" [size]="40" />
+                <span class="byline__name">{{ article.authorName }}</span>
+              </a>
+            } @else {
+              <span class="byline__author">
+                <app-avatar [name]="article.authorName" [size]="40" />
+                <span class="byline__name">{{ article.authorName || 'Autore' }}</span>
+              </span>
+            }
+            <span class="byline__meta">
+              @if (article.publishDate) {
+                <time [attr.datetime]="article.publishDate">{{ when(article.publishDate) }}</time>
+              }
+              <span><app-icon name="clock" [size]="14" /> {{ minutes() }} min di lettura</span>
+              @if (article.categoryName) {
+                <span><app-icon name="folder" [size]="14" /> {{ article.categoryName }}</span>
+              }
+            </span>
+            @if (isMine()) {
+              <a class="btn-dn btn-dn--ghost byline__edit" [routerLink]="['/writer/articles', article.id, 'edit']">
+                <app-icon name="edit" [size]="15" /> Modifica
+              </a>
+            }
+          </div>
+        </header>
 
-      <button
-        *ngIf="validImages(article).length > 1"
-        class="carousel-control-next"
-        type="button"
-        data-bs-target="#articleCarousel"
-        data-bs-slide="next"
-      >
-        <span class="carousel-control-next-icon" aria-hidden="true"></span>
-        <span class="visually-hidden">Successivo</span>
-      </button>
-    </div>
-  </div>
+        @if (validImages(article); as images) {
+          @if (images.length) {
+            <div class="gallery-wrap">
+              <div id="articleCarousel" class="carousel slide">
+                <div class="carousel-inner">
+                  @for (img of images; track img.id; let i = $index) {
+                    <div class="carousel-item" [class.active]="i === 0">
+                      <img class="hero" [src]="img.path" (error)="onImgError($event)"
+                           [alt]="'Immagine ' + (i + 1) + ' dell\'articolo'" />
+                    </div>
+                  }
+                </div>
+                @if (images.length > 1) {
+                  <button class="carousel-control-prev" type="button" data-bs-target="#articleCarousel" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Immagine precedente</span>
+                  </button>
+                  <button class="carousel-control-next" type="button" data-bs-target="#articleCarousel" data-bs-slide="next">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Immagine successiva</span>
+                  </button>
+                }
+              </div>
 
-  <div class="gallery" *ngIf="validImages(article).length > 0">
-    <button
-      type="button"
-      class="thumb-btn"
-      *ngFor="let img of validImages(article); let i = index; trackBy: trackImageById"
-      data-bs-target="#articleCarousel"
-      [attr.data-bs-slide-to]="i"
-      [attr.aria-label]="'Vai a immagine ' + (i + 1)"
-    >
-      <img
-        class="thumb"
-        [src]="img.path"
-        (error)="onImgError($event)"
-        alt="Immagine articolo"
-      />
-    </button>
-  </div>
+              @if (images.length > 1) {
+                <div class="thumbs">
+                  @for (img of images; track img.id; let i = $index) {
+                    <button type="button" class="thumb" data-bs-target="#articleCarousel" [attr.data-bs-slide-to]="i"
+                            [attr.aria-label]="'Mostra immagine ' + (i + 1)">
+                      <img [src]="img.path" alt="" (error)="onImgError($event)" />
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+          }
+        }
 
-  <h3 class="subtitle" *ngIf="article.subtitle">{{ article.subtitle }}</h3>
+        <!-- Testo dell'articolo in Markdown, convertito in HTML sicuro -->
+        <app-markdown class="article__body" [source]="article.body" />
 
-  <!-- Testo dell'articolo in Markdown, convertito in HTML sicuro -->
-  <app-markdown class="body" [source]="article.body"></app-markdown>
-
-  <section class="article-actions">
-    <button
-      *ngIf="auth.isLoggedIn(); else likeLogin"
-      type="button"
-      class="like-btn"
-      [class.active]="liked"
-      [attr.aria-pressed]="liked"
-      [disabled]="liking"
-      (click)="toggleLike()"
-    >
-      {{ liked ? '👍 Ti piace' : '👍 Like' }}
-    </button>
-
-    <ng-template #likeLogin>
-      <a class="like-btn" routerLink="/login">👍 Accedi per mettere like</a>
-    </ng-template>
-
-    <span class="action-count">{{ likesCount }} like</span>
-    <span class="action-count">💬 {{ comments.length }} commenti</span>
-  </section>
-
-  <section class="comments-section">
-    <h2>Commenti</h2>
-
-    <p *ngIf="!auth.isLoggedIn()" class="comments-muted">
-      <a routerLink="/login">Accedi</a> o <a routerLink="/register">registrati</a> per commentare.
-    </p>
-
-    <div class="comment-form" *ngIf="auth.isLoggedIn()">
-      <textarea
-        [(ngModel)]="commentBody"
-        placeholder="Scrivi un commento..."
-        rows="3"
-        maxlength="1000"
-        aria-describedby="comment-markdown-hint"
-      ></textarea>
-      <small id="comment-markdown-hint" class="comments-muted">
-        Puoi usare **grassetto**, *corsivo*, [link](https://…), `codice` e blocchi ``` di codice.
-      </small>
-
-      <button
-        type="button"
-        class="comment-submit"
-        [disabled]="submittingComment || !commentBody.trim()"
-        (click)="submitComment()"
-      >
-        {{ submittingComment ? 'Pubblicazione...' : 'Pubblica commento' }}
-      </button>
-    </div>
-
-    <p *ngIf="commentsLoading" class="comments-muted">
-      Caricamento commenti...
-    </p>
-
-    <p *ngIf="commentsError" class="comments-error">
-      {{ commentsError }}
-    </p>
-
-    <div *ngIf="!commentsLoading && comments.length === 0" class="comments-empty">
-      Nessun commento ancora. Sii il primo a commentare.
-    </div>
-
-    <div class="comments-list" *ngIf="comments.length > 0">
-      <article
-        class="comment-card"
-        *ngFor="let comment of comments; trackBy: trackCommentById"
-      >
-        <div class="comment-header">
-          <a *ngIf="comment.authorHandle; else commentAuthorText" class="author-link" [routerLink]="['/u', comment.authorHandle]">
-            <strong>{{ comment.authorName || 'Utente' }}</strong>
-          </a>
-          <ng-template #commentAuthorText><strong>{{ comment.authorName || 'Utente' }}</strong></ng-template>
-          <span *ngIf="comment.createdAt">{{ comment.createdAt }}</span>
-        </div>
-
-        <!-- Commenti: Markdown ridotto (niente titoli, immagini, tabelle) -->
-        <app-markdown [source]="comment.body" mode="basic"></app-markdown>
+        <footer class="article__actions">
+          @if (auth.isLoggedIn()) {
+            <button type="button" class="action" [class.action--liked]="liked" [attr.aria-pressed]="liked"
+                    [disabled]="liking" (click)="toggleLike()">
+              <app-icon name="heart" [size]="18" />
+              {{ liked ? 'Ti piace' : 'Mi piace' }}
+              <span class="action__count">{{ likesCount }}</span>
+            </button>
+          } @else {
+            <a class="action" routerLink="/login" title="Accedi per mettere mi piace">
+              <app-icon name="heart" [size]="18" /> Mi piace <span class="action__count">{{ likesCount }}</span>
+            </a>
+          }
+          <button type="button" class="action" (click)="scrollToComments()">
+            <app-icon name="comment" [size]="18" /> Commenti <span class="action__count">{{ comments.length }}</span>
+          </button>
+        </footer>
       </article>
-    </div>
-  </section>
+
+      <section id="commenti" class="panel comments" aria-labelledby="comments-title">
+        <h2 id="comments-title" class="panel-title">Commenti · {{ comments.length }}</h2>
+
+        @if (auth.isLoggedIn()) {
+          <div class="comment-form">
+            <app-avatar [name]="auth.getDisplayName()" [seed]="auth.getHandle()" [src]="auth.getAvatarUrl()" [size]="34" />
+            <div class="comment-form__body">
+              <textarea class="form-control" [(ngModel)]="commentBody" placeholder="Scrivi un commento…" rows="3"
+                        maxlength="1000" aria-label="Il tuo commento" aria-describedby="comment-hint"></textarea>
+              <div class="comment-form__foot">
+                <small id="comment-hint" class="muted">
+                  Markdown: **grassetto**, *corsivo*, [link](https://…), `codice`, blocchi ```
+                </small>
+                <button type="button" class="btn-dn btn-dn--primary"
+                        [disabled]="submittingComment || !commentBody.trim()" (click)="submitComment()">
+                  {{ submittingComment ? 'Pubblicazione…' : 'Commenta' }}
+                </button>
+              </div>
+            </div>
+          </div>
+        } @else {
+          <p class="muted comments__login">
+            <a routerLink="/login">Accedi</a> o <a routerLink="/register">registrati</a> per commentare.
+          </p>
+        }
+
+        @if (commentsError) {
+          <p class="comments__error" role="alert">{{ commentsError }}</p>
+        }
+
+        @if (commentsLoading) {
+          <p class="muted">Caricamento commenti…</p>
+        } @else {
+          <ul class="comment-list">
+            @for (c of comments; track c.id) {
+              <li class="comment">
+                <app-avatar [name]="c.authorName" [seed]="c.authorHandle" [src]="c.authorAvatarUrl" [size]="34" />
+                <div class="comment__body">
+                  <div class="comment__head">
+                    @if (c.authorHandle) {
+                      <a class="comment__author" [routerLink]="['/u', c.authorHandle]">{{ c.authorName || 'Utente' }}</a>
+                    } @else {
+                      <span class="comment__author">{{ c.authorName || 'Utente' }}</span>
+                    }
+                    @if (c.createdAt) {
+                      <span class="muted">· {{ when(c.createdAt) }}</span>
+                    }
+                  </div>
+                  <!-- Commenti: Markdown ridotto (niente titoli, immagini, tabelle) -->
+                  <app-markdown [source]="c.body" mode="basic" />
+                </div>
+              </li>
+            } @empty {
+              <li class="comments__empty muted">Nessun commento ancora. Inizia tu la discussione.</li>
+            }
+          </ul>
+        }
+      </section>
+    }
+  </div>
+
+  <aside class="stream__aside">
+    @if (author; as p) {
+      <section class="panel author-card" aria-label="Sull'autore">
+        <a class="author-card__head" [routerLink]="['/u', p.handle]">
+          <app-avatar [name]="p.displayName" [seed]="p.handle" [src]="p.avatarUrl" [size]="52" />
+          <span class="author-card__id">
+            <span class="author-card__name">{{ p.displayName }}</span>
+            <span class="muted">&#64;{{ p.handle }}</span>
+          </span>
+        </a>
+        @if (p.roleTitle) {
+          <p class="author-card__role">{{ p.roleTitle }}</p>
+        }
+        @if (p.bio) {
+          <p class="author-card__bio">{{ p.bio }}</p>
+        }
+        <dl class="author-card__stats">
+          <div><dt>Articoli</dt><dd>{{ p.articlesCount }}</dd></div>
+          <div><dt>Follower</dt><dd>{{ p.followersCount }}</dd></div>
+        </dl>
+        <div class="author-card__actions">
+          <app-follow-button [handle]="p.handle" [following]="!!p.followedByMe" (changed)="onFollowChanged($event)" />
+          <a class="btn-dn btn-dn--ghost" [routerLink]="['/u', p.handle]">Profilo</a>
+        </div>
+      </section>
+    }
+  </aside>
 </div>

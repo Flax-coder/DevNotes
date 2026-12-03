@@ -12,10 +12,14 @@ type FollowListKind = 'followers' | 'following';
  * /u/:handle/followers e /u/:handle/following: lo stesso componente,
  * la rotta dice quale lista mostrare (data.kind).
  */
+import { AvatarComponent } from '../../shared/avatar/avatar.component';
+import { IconComponent } from '../../shared/icon/icon.component';
+import { SidePanelComponent } from '../../shared/side-panel/side-panel.component';
+
 @Component({
   selector: 'app-follow-list',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, AvatarComponent, IconComponent, SidePanelComponent],
   templateUrl: './follow-list.component.html',
   styleUrl: './follow-list.component.css',
 })
@@ -88,7 +92,4 @@ export class FollowListComponent implements OnInit {
     });
   }
 
-  initial(name: string): string {
-    return (name || '?').charAt(0).toUpperCase();
-  }
 }

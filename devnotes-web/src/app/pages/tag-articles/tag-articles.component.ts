@@ -4,21 +4,26 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { TagsService } from '../../services/tags.service';
+import { ArticlesService } from '../../services/articles.service';
+import { AuthService } from '../../auth/auth.service';
+import { PostCardComponent } from '../../shared/post-card/post-card.component';
+import { SidePanelComponent } from '../../shared/side-panel/side-panel.component';
 import { ArticleApiDto } from '../../models/article-api';
 
 /** /tag/:name: articoli pubblicati con quel tag, 10 alla volta. */
 @Component({
   selector: 'app-tag-articles',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, PostCardComponent, SidePanelComponent],
   templateUrl: './tag-articles.component.html',
-  styleUrl: './tag-articles.component.css',
 })
 export class TagArticlesComponent implements OnInit {
   static readonly PAGE_SIZE = 10;
 
   private route = inject(ActivatedRoute);
   private tags = inject(TagsService);
+  private articlesService = inject(ArticlesService);
+  readonly auth = inject(AuthService);
   private destroyRef = inject(DestroyRef);
 
   tag = '';
@@ -39,6 +44,17 @@ export class TagArticlesComponent implements OnInit {
       this.error = '';
       this.loading = true;
       this.loadPage();
+    });
+  }
+
+  /** Mi piace dalla card: aggiorna solo l'articolo toccato. */
+  toggleLike(article: ArticleApiDto): void {
+    this.articlesService.toggleLike(article.id).subscribe({
+      next: (res) => {
+        this.articles = this.articles.map((a) =>
+          a.id === article.id ? { ...a, likedByCurrentUser: res.liked, likesCount: res.likesCount } : a,
+        );
+      },
     });
   }
 
