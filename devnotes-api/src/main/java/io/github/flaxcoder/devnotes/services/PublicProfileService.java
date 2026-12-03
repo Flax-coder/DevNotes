@@ -1,6 +1,8 @@
 package io.github.flaxcoder.devnotes.services;
 
 import java.security.Principal;
+import java.util.EnumMap;
+import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -8,6 +10,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import io.github.flaxcoder.devnotes.dtos.api.PublicProfileDto;
 import io.github.flaxcoder.devnotes.models.ArticleStatus;
+import io.github.flaxcoder.devnotes.models.NoteType;
 import io.github.flaxcoder.devnotes.models.User;
 import io.github.flaxcoder.devnotes.repositories.ArticleRepository;
 import io.github.flaxcoder.devnotes.repositories.FollowRepository;
@@ -51,6 +54,7 @@ public class PublicProfileService {
                 u.getPortfolioUrl(),
                 u.getCreatedAt() != null ? u.getCreatedAt().toLocalDate() : null,
                 articleRepository.countByUserIdAndStatus(u.getId(), ArticleStatus.PUBLISHED),
+                noteTypeCounts(u.getId()),
                 reactionRepository.countByArticleUserId(u.getId()),
                 followRepository.countByFollowedId(u.getId()),
                 followRepository.countByFollowerId(u.getId()),
@@ -58,6 +62,14 @@ public class PublicProfileService {
                 // Solo articoli pubblicati: quelli nascosti dai moderatori non compaiono.
                 articleService.readPublishedByAuthor(u.getId())
         );
+    }
+
+    private Map<NoteType, Long> noteTypeCounts(Long userId) {
+        Map<NoteType, Long> counts = new EnumMap<>(NoteType.class);
+        for (Object[] row : articleRepository.countPublishedByNoteType(userId)) {
+            counts.put((NoteType) row[0], (Long) row[1]);
+        }
+        return counts;
     }
 
     /** true/false se un utente loggato guarda il profilo di un altro; null altrimenti. */

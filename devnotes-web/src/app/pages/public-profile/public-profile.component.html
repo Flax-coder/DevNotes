@@ -64,11 +64,19 @@
         </dl>
       </header>
 
-      <nav class="tabs" aria-label="Contenuti del profilo">
-        <span class="active" aria-current="page">Articoli · {{ p.articlesCount }}</span>
-      </nav>
+      <!-- Note per tipo: per chi visita (anche un recruiter) dice subito che lavoro c'è dietro. -->
+      <div class="tabs" role="tablist" aria-label="Filtra le note per tipo">
+        <button type="button" role="tab" class="tab-btn" [class.active]="!typeFilter"
+                [attr.aria-selected]="!typeFilter" (click)="typeFilter = null">Tutte · {{ p.articlesCount }}</button>
+        @for (t of typeSummary(); track t.type) {
+          <button type="button" role="tab" class="tab-btn" [class.active]="typeFilter === t.type"
+                  [attr.aria-selected]="typeFilter === t.type" (click)="typeFilter = t.type">
+            <span aria-hidden="true">{{ t.emoji }}</span> {{ t.label }} · {{ t.count }}
+          </button>
+        }
+      </div>
 
-      @for (a of p.articles; track a.id) {
+      @for (a of visibleArticles(); track a.id) {
         <app-post-card [article]="a" />
       } @empty {
         <div class="panel empty-state">

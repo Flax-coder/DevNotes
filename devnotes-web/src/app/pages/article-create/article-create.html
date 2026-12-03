@@ -3,6 +3,11 @@
   <h1 class="editor__heading">Nuova nota</h1>
 
   <form class="panel editor__card" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <div class="field">
+      <span class="field__label">Che tipo di nota è?</span>
+      <app-note-type-picker name="noteType" formControlName="noteType" />
+    </div>
+
     <div class="editor__heads">
       <input class="editor__title" formControlName="title" placeholder="Titolo" maxlength="100"
              aria-label="Titolo" [attr.aria-invalid]="isInvalid('title')" />
@@ -26,24 +31,9 @@
       }
     </div>
 
-    <div class="editor__meta">
-      <div class="field">
-        <label class="field__label" for="category">Categoria</label>
-        <select id="category" class="form-select" formControlName="categoryId" [class.is-invalid]="isInvalid('categoryId')">
-          <option [ngValue]="null" disabled>{{ categoriesLoading ? 'Caricamento…' : 'Scegli…' }}</option>
-          @for (c of categories; track c.id) {
-            <option [ngValue]="c.id">{{ c.name }}</option>
-          }
-        </select>
-        @if (isInvalid('categoryId')) {
-          <small class="field__error">Scegli una categoria.</small>
-        }
-      </div>
-
-      <div class="field">
-        <label class="field__label" for="articleTags">Tag <span class="field__hint">· fino a 5</span></label>
-        <app-tag-input inputId="articleTags" formControlName="tags" />
-      </div>
+    <div class="field">
+      <label class="field__label" for="articleTags">Tag <span class="field__hint">· fino a 5, l'argomento della nota</span></label>
+      <app-tag-input inputId="articleTags" formControlName="tags" />
     </div>
 
     <div class="field">

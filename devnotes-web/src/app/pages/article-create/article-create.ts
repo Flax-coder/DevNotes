@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -7,7 +7,8 @@ import { TagInputComponent } from '../../shared/tag-input/tag-input.component';
 import { MarkdownEditorComponent } from '../../shared/markdown-editor/markdown-editor.component';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { ArticlesService, CreateArticlePayload } from '../../services/articles.service';
-import { CategoryDto } from '../../models/category.dto';
+import { NoteTypePickerComponent } from '../../shared/note-type-picker/note-type-picker.component';
+import { DEFAULT_NOTE_TYPE, NoteType } from '../../models/note-type';
 
 const MAX_IMAGE_MB = 5;
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -15,11 +16,11 @@ const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 @Component({
   selector: 'app-article-create',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, TagInputComponent, MarkdownEditorComponent, IconComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, TagInputComponent, MarkdownEditorComponent, IconComponent, NoteTypePickerComponent],
   templateUrl: './article-create.html',
   styleUrl: '../../shared/editor-form.css',
 })
-export class ArticleCreateComponent implements OnInit, OnDestroy {
+export class ArticleCreateComponent implements OnDestroy {
   private fb = inject(FormBuilder);
   private articlesService = inject(ArticlesService);
   private router = inject(Router);
@@ -31,25 +32,13 @@ export class ArticleCreateComponent implements OnInit, OnDestroy {
   /** Immagini scelte, con l'URL locale per l'anteprima (liberato quando non serve più). */
   selected: { file: File; url: string }[] = [];
 
-  categories: CategoryDto[] = [];
-  categoriesLoading = false;
-
   form = this.fb.nonNullable.group({
     title: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100)]],
     subtitle: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100)]],
-    categoryId: [null as number | null, Validators.required],
+    noteType: [DEFAULT_NOTE_TYPE as NoteType],
     body: ['', [Validators.required, Validators.maxLength(50000)]],
     tags: [[] as string[]],
   });
-
-  ngOnInit(): void {
-    this.categoriesLoading = true;
-    this.articlesService.getCategories().subscribe({
-      next: (cats) => (this.categories = cats ?? []),
-      error: () => (this.serverError = 'Errore nel caricamento delle categorie'),
-      complete: () => (this.categoriesLoading = false),
-    });
-  }
 
   ngOnDestroy(): void {
     this.selected.forEach((f) => URL.revokeObjectURL(f.url));
@@ -90,7 +79,7 @@ export class ArticleCreateComponent implements OnInit, OnDestroy {
       title: this.form.controls.title.value.trim(),
       subtitle: this.form.controls.subtitle.value.trim(),
       body: this.form.controls.body.value.trim(),
-      categoryId: Number(this.form.controls.categoryId.value),
+      noteType: this.form.controls.noteType.value,
       tags: this.form.controls.tags.value,
     };
 

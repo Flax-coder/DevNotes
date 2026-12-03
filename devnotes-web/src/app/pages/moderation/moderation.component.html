@@ -43,7 +43,7 @@
                 <span>{{ a.authorName }}</span>
               }
               @if (a.publishDate) { <span>{{ when(a.publishDate) }}</span> }
-              @if (a.categoryName) { <span>{{ a.categoryName }}</span> }
+              <app-note-type-badge [type]="a.noteType" />
             </div>
           </div>
           <div class="lrow__actions">

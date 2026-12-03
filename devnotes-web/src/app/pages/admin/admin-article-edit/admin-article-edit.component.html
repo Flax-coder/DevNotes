@@ -31,11 +31,10 @@
           </select>
         </div>
         <div class="field">
-          <label class="field__label" for="adminCategory">Categoria</label>
-          <select id="adminCategory" class="form-select" formControlName="categoryId">
-            <option [ngValue]="null">— nessuna —</option>
-            @for (c of categories; track c.id) {
-              <option [ngValue]="c.id">{{ c.name }}</option>
+          <label class="field__label" for="adminNoteType">Tipo di nota</label>
+          <select id="adminNoteType" class="form-select" formControlName="noteType">
+            @for (t of noteTypes; track t.type) {
+              <option [ngValue]="t.type">{{ t.emoji }} {{ t.label }}</option>
             }
           </select>
         </div>

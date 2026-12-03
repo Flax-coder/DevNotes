@@ -10,7 +10,9 @@
 }
 .post:hover { border-color: color-mix(in srgb, var(--primary) 35%, var(--border)); }
 
-/* Autore */
+/* Autore + tipo di nota (a destra) */
+.post__author { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.post__type { flex-shrink: 0; }
 .author {
   display: inline-flex;
   align-items: center;

@@ -8,14 +8,14 @@ import { ArticleApiDto } from '../../../models/article-api';
 import { TagInputComponent } from '../../../shared/tag-input/tag-input.component';
 import { MarkdownEditorComponent } from '../../../shared/markdown-editor/markdown-editor.component';
 import { ArticlesService } from '../../../services/articles.service';
-import { CategoryDto } from '../../../models/category.dto';
+import { NoteTypePickerComponent } from '../../../shared/note-type-picker/note-type-picker.component';
+import { DEFAULT_NOTE_TYPE, NoteType } from '../../../models/note-type';
 import { ImageApiDto } from '../../../models/image-api';
-import { forkJoin } from 'rxjs';
 
 @Component({
   selector: 'app-article-edit',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, TagInputComponent, MarkdownEditorComponent, IconComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, TagInputComponent, MarkdownEditorComponent, IconComponent, NoteTypePickerComponent],
   templateUrl: './article-edit.component.html',
   styleUrl: '../../../shared/editor-form.css',
 })
@@ -29,7 +29,6 @@ export class ArticleEditComponent {
 
   error: string | null = null;
 
-  categories: CategoryDto[] = [];
 
   images: ImageApiDto[] = [];
 
@@ -50,7 +49,7 @@ export class ArticleEditComponent {
       title: ['', [Validators.required, Validators.maxLength(100)]],
       subtitle: ['', [Validators.required, Validators.maxLength(100)]],
       content: ['', [Validators.required]],
-      categoryId: [null as number | null, [Validators.required]],
+      noteType: [DEFAULT_NOTE_TYPE as NoteType],
       tags: [[] as string[]],
     });
   }
@@ -60,25 +59,15 @@ export class ArticleEditComponent {
     this.loading = true;
     this.error = null;
 
-    forkJoin({
-      cats: this.articles.getCategories(),
-      art: this.articles.getWriterArticleById(this.id),
-    }).subscribe({
-      next: ({ cats, art }) => {
+    this.articles.getWriterArticleById(this.id).subscribe({
+      next: (art) => {
         this.article = art;
-        const categories = cats ?? [];
-        this.categories = categories;
-
-        const catId =
-          art?.categoryName
-            ? (categories.find(c => c.name === art.categoryName)?.id ?? null)
-            : null;
 
         this.form.patchValue({
           title: art?.title ?? '',
           subtitle: art?.subtitle ?? '',
           content: art?.body ?? '',
-          categoryId: catId,
+          noteType: art?.noteType ?? DEFAULT_NOTE_TYPE,
           tags: art?.tags ?? [],
         });
 
@@ -162,14 +151,11 @@ export class ArticleEditComponent {
     this.error = null;
 
     const raw = this.form.getRawValue();
-    const categoryId =
-      raw.categoryId === '' || raw.categoryId == null ? null : Number(raw.categoryId);
-
     const payload = {
       title: raw.title,
       subtitle: raw.subtitle,
       body: raw.content ?? '',
-      categoryId,
+      noteType: raw.noteType as NoteType,
       tags: (raw.tags ?? []) as string[],
     };
 

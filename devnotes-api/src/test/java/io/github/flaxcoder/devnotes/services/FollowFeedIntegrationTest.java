@@ -18,10 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 import io.github.flaxcoder.devnotes.dtos.api.ArticleApiDto;
 import io.github.flaxcoder.devnotes.models.Article;
 import io.github.flaxcoder.devnotes.models.ArticleStatus;
-import io.github.flaxcoder.devnotes.models.Category;
 import io.github.flaxcoder.devnotes.models.User;
 import io.github.flaxcoder.devnotes.repositories.ArticleRepository;
-import io.github.flaxcoder.devnotes.repositories.CategoryRepository;
 import io.github.flaxcoder.devnotes.repositories.UserRepository;
 import jakarta.persistence.EntityManager;
 
@@ -37,13 +35,11 @@ class FollowFeedIntegrationTest {
     @Autowired ArticleService articleService;
     @Autowired UserRepository userRepository;
     @Autowired ArticleRepository articleRepository;
-    @Autowired CategoryRepository categoryRepository;
     @Autowired EntityManager em;
 
     private User anna;   // chi segue
     private User bruno;  // seguito da anna
     private User carla;  // non seguita da nessuno
-    private Category category;
 
     @BeforeEach
     void setUp() {
@@ -51,10 +47,6 @@ class FollowFeedIntegrationTest {
         anna = userRepository.save(user("anna_" + tag));
         bruno = userRepository.save(user("bruno_" + tag));
         carla = userRepository.save(user("carla_" + tag));
-
-        category = new Category();
-        category.setName("test_" + tag);
-        category = categoryRepository.save(category);
     }
 
     private static User user(String handle) {
@@ -72,7 +64,6 @@ class FollowFeedIntegrationTest {
         a.setSubtitle("sottotitolo");
         a.setBody("testo");
         a.setUser(author);
-        a.setCategory(category);
         a.setStatus(status);
         return articleRepository.save(a);
     }

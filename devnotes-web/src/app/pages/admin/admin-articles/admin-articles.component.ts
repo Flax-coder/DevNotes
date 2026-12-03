@@ -8,11 +8,12 @@ import { AdminImagesService } from '../../../services/admin-images.service';
 
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '../../../shared/icon/icon.component';
+import { NoteTypeBadgeComponent } from '../../../shared/note-type-badge/note-type-badge.component';
 
 @Component({
   selector: 'app-admin-articles',
   standalone: true,
-  imports: [CommonModule, RouterLink, IconComponent],
+  imports: [CommonModule, RouterLink, IconComponent, NoteTypeBadgeComponent],
   templateUrl: './admin-articles.component.html',
   styleUrl: './admin-articles.component.css',
 })

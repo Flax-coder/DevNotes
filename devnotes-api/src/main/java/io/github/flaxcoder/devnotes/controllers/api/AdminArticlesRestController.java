@@ -10,20 +10,16 @@ import org.springframework.web.server.ResponseStatusException;
 import io.github.flaxcoder.devnotes.dtos.api.ArticleApiDto;
 import io.github.flaxcoder.devnotes.dtos.api.UpdateAdminArticleRequest;
 import io.github.flaxcoder.devnotes.models.Article;
-import io.github.flaxcoder.devnotes.models.Category;
 import io.github.flaxcoder.devnotes.repositories.ArticleRepository;
-import io.github.flaxcoder.devnotes.repositories.CategoryRepository;
 
 @RestController
 @RequestMapping("/api/admin/articles")
 public class AdminArticlesRestController {
 
     private final ArticleRepository articleRepository;
-    private final CategoryRepository categoryRepository;
 
-    public AdminArticlesRestController(ArticleRepository articleRepository, CategoryRepository categoryRepository) {
+    public AdminArticlesRestController(ArticleRepository articleRepository) {
         this.articleRepository = articleRepository;
-        this.categoryRepository = categoryRepository;
     }
 
     @GetMapping
@@ -55,11 +51,7 @@ public class AdminArticlesRestController {
         if (req.getBody() != null) a.setBody(req.getBody());
         if (req.getStatus() != null) a.setStatus(req.getStatus());
 
-        if (req.getCategoryId() != null) {
-            Category c = categoryRepository.findById(req.getCategoryId())
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Categoria non valida"));
-            a.setCategory(c);
-        }
+        if (req.getNoteType() != null) a.setNoteType(req.getNoteType());
 
         articleRepository.save(a);
 
@@ -91,7 +83,7 @@ public class AdminArticlesRestController {
         dto.setStatus(row.getStatus() != null ? row.getStatus().name() : null);
 
         dto.setAuthorName(row.getAuthorName());
-        dto.setCategoryName(row.getCategoryName());
+        dto.setNoteType(row.getNoteType());
         dto.setImageUrl(row.getImageUrl());
         dto.setImagesCount(row.getImagesCount());
 

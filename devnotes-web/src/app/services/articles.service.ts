@@ -4,7 +4,7 @@ import { Observable, forkJoin, of } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 import { ArticleApiDto } from '../models/article-api';
-import { CategoryDto } from '../models/category.dto';
+import { NoteType } from '../models/note-type';
 import { ImageApiDto } from '../models/image-api';
 import { Page } from '../models/page';
 
@@ -13,7 +13,7 @@ export type CreateArticlePayload = {
   title: string;
   subtitle: string;
   body: string;
-  categoryId: number;
+  noteType: NoteType;
   /** Tag già normalizzati (es. ["java", "spring-boot"]), massimo 5. */
   tags: string[];
 };
@@ -24,15 +24,10 @@ export type ArticleStatus = 'PUBLISHED' | 'HIDDEN';
 @Injectable({ providedIn: 'root' })
 export class ArticlesService {
   private articlesUrl = `${environment.apiBaseUrl}/api/articles`;
-  private categoriesUrl = `${environment.apiBaseUrl}/api/categories`;
   private moderationUrl = `${environment.apiBaseUrl}/api/moderation/articles`;
   private imagesUrl = `${environment.apiBaseUrl}/api/images`;
 
   constructor(private http: HttpClient) {}
-
-  getCategories(): Observable<CategoryDto[]> {
-    return this.http.get<CategoryDto[]>(this.categoriesUrl);
-  }
 
   /** Home: articoli pubblicati di tutti, una pagina alla volta. */
   getPage(page = 0, size = 10): Observable<Page<ArticleApiDto>> {
@@ -55,7 +50,7 @@ export class ArticlesService {
     fd.append('title', payload.title);
     fd.append('subtitle', payload.subtitle);
     fd.append('body', payload.body);
-    fd.append('category.id', String(payload.categoryId));
+    fd.append('noteType', payload.noteType);
     // "tagNames" (non "tags"): il backend riceve i tag come testo separato da virgole
     fd.append('tagNames', payload.tags.join(','));
 
@@ -99,7 +94,7 @@ export class ArticlesService {
     if (payload.title != null) fd.append('title', String(payload.title));
     if (payload.subtitle != null) fd.append('subtitle', String(payload.subtitle));
     if (payload.body != null) fd.append('body', String(payload.body));
-    if (payload.categoryId != null) fd.append('category.id', String(payload.categoryId));
+    if (payload.noteType != null) fd.append('noteType', String(payload.noteType));
     // Lista vuota = togli tutti i tag; assente = lasciali come sono.
     if (Array.isArray(payload.tags)) fd.append('tagNames', payload.tags.join(','));
 

@@ -116,12 +116,6 @@ export const routes: Routes = [
             .then(m => m.AdminMessagesComponent),
       },
       {
-        path: 'categories',
-        loadComponent: () =>
-          import('./pages/admin/admin-categories/admin-categories.component')
-            .then(m => m.AdminCategoriesComponent),
-      },
-      {
         path: 'articles',
         loadComponent: () =>
           import('./pages/admin/admin-articles/admin-articles.component')

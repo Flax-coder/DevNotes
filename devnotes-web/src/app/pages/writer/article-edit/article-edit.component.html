@@ -6,6 +6,11 @@
     <div class="skeleton" style="height: 420px"></div>
   } @else {
     <form class="panel editor__card" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="field">
+        <span class="field__label">Che tipo di nota è?</span>
+        <app-note-type-picker name="editNoteType" formControlName="noteType" />
+      </div>
+
       <div class="editor__heads">
         <input class="editor__title" formControlName="title" placeholder="Titolo" maxlength="100" aria-label="Titolo"
                [attr.aria-invalid]="isInvalid('title')" />
@@ -25,21 +30,9 @@
         <app-markdown-editor inputId="editContent" formControlName="content" [invalid]="isInvalid('content')" />
       </div>
 
-      <div class="editor__meta">
-        <div class="field">
-          <label class="field__label" for="editCategory">Categoria</label>
-          <select id="editCategory" class="form-select" formControlName="categoryId">
-            <option [ngValue]="null" disabled>Scegli…</option>
-            @for (c of categories; track c.id) {
-              <option [ngValue]="c.id">{{ c.name }}</option>
-            }
-          </select>
-        </div>
-
-        <div class="field">
-          <label class="field__label" for="editTags">Tag <span class="field__hint">· fino a 5</span></label>
-          <app-tag-input inputId="editTags" formControlName="tags" />
-        </div>
+      <div class="field">
+        <label class="field__label" for="editTags">Tag <span class="field__hint">· fino a 5, l'argomento della nota</span></label>
+        <app-tag-input inputId="editTags" formControlName="tags" />
       </div>
 
       <div class="field">

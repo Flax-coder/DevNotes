@@ -6,6 +6,7 @@ import { reactionEmoji } from '../../models/reaction';
 import { readingMinutes, timeAgo } from '../../utils/time';
 import { AvatarComponent } from '../avatar/avatar.component';
 import { IconComponent } from '../icon/icon.component';
+import { NoteTypeBadgeComponent } from '../note-type-badge/note-type-badge.component';
 
 /**
  * Un articolo in una lista (home, feed, tag, profilo): autore, titolo, tag, contatori.
@@ -14,7 +15,7 @@ import { IconComponent } from '../icon/icon.component';
 @Component({
   selector: 'app-post-card',
   standalone: true,
-  imports: [RouterLink, AvatarComponent, IconComponent],
+  imports: [RouterLink, AvatarComponent, IconComponent, NoteTypeBadgeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './post-card.component.html',
   styleUrl: './post-card.component.css',

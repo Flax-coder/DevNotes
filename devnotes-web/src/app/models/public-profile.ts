@@ -1,3 +1,4 @@
+import { NoteType } from './note-type';
 import { ArticleApiDto } from './article-api';
 
 /** Profilo pubblico (GET /api/users/{handle}): mai email o dati privati. */
@@ -12,6 +13,8 @@ export type PublicProfileDto = {
   portfolioUrl: string | null;
   joinedAt: string | null;
   articlesCount: number;
+  /** Note pubblicate per tipo, solo i tipi usati (es. { TIL: 4, BUG_FIX: 2 }). */
+  noteTypeCounts: Partial<Record<NoteType, number>>;
   reactionsReceivedCount: number;
   followersCount: number;
   followingCount: number;

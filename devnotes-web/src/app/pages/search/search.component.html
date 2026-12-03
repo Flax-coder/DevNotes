@@ -5,7 +5,7 @@
         @if (q) { Risultati per “{{ q }}” } @else { Cerca }
       </h1>
       @if (!loading && !error && q) {
-        <p class="page-head__sub">{{ items.length }} {{ items.length === 1 ? 'articolo' : 'articoli' }} tra titoli, autori, categorie e tag</p>
+        <p class="page-head__sub">{{ items.length }} {{ items.length === 1 ? 'articolo' : 'articoli' }} tra titoli, autori e tag</p>
       }
     </header>
 

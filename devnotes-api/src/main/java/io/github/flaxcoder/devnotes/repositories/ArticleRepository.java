@@ -13,14 +13,13 @@ import org.springframework.data.repository.query.Param;
 
 import io.github.flaxcoder.devnotes.models.Article;
 import io.github.flaxcoder.devnotes.models.ArticleStatus;
-import io.github.flaxcoder.devnotes.models.Category;
+import io.github.flaxcoder.devnotes.models.NoteType;
 import io.github.flaxcoder.devnotes.models.User;
 
 public interface ArticleRepository extends ListCrudRepository<Article, Long> {
   
   long countByUserId(Long userId);
 
-  List<Article> findByCategory(Category category);
   List<Article> findByUser(User user);
 
   /** Articoli in un certo stato, dal più recente (a parità di istante, id più alto prima). */
@@ -31,6 +30,14 @@ public interface ArticleRepository extends ListCrudRepository<Article, Long> {
 
   long countByUserIdAndStatus(Long userId, ArticleStatus status);
 
+  /** Profilo: note pubblicate di un autore per tipo, righe [NoteType, count]. */
+  @Query("""
+    select a.noteType, count(a) from Article a
+    where a.user.id = :userId and a.status = io.github.flaxcoder.devnotes.models.ArticleStatus.PUBLISHED
+    group by a.noteType
+  """)
+  List<Object[]> countPublishedByNoteType(@Param("userId") Long userId);
+
   Optional<Article> findByIdAndUser(Long id, User user);
 
   @Query("""
@@ -38,7 +45,6 @@ public interface ArticleRepository extends ListCrudRepository<Article, Long> {
       LOWER(a.title) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR
       LOWER(a.subtitle) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR
       LOWER(a.user.username) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR
-      LOWER(a.category.name) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR
       EXISTS (SELECT t FROM a.tags t WHERE t.name LIKE LOWER(CONCAT('%', :searchTerm, '%')))
   """)
   List<Article> search(@Param("searchTerm") String searchTerm);
@@ -52,7 +58,7 @@ public interface ArticleRepository extends ListCrudRepository<Article, Long> {
     ArticleStatus getStatus();
 
     String getAuthorName();
-    String getCategoryName();
+    NoteType getNoteType();
     String getImageUrl();
     Long getImagesCount();
   }
@@ -63,13 +69,12 @@ public interface ArticleRepository extends ListCrudRepository<Article, Long> {
     a.title as title,
     a.status as status,
     u.username as authorName,
-    c.name as categoryName,
+    a.noteType as noteType,
     count(i) as imagesCount
   from Article a
   left join a.user u
-  left join a.category c
   left join a.images i
-  group by a.id, a.title, a.status, u.username, c.name
+  group by a.id, a.title, a.status, u.username, a.noteType
   order by a.id desc
   """)
   List<ArticleAdminRow> findAllForAdmin();
@@ -83,10 +88,9 @@ public interface ArticleRepository extends ListCrudRepository<Article, Long> {
     a.publishDate as publishDate,
     a.status as status,
     u.username as authorName,
-    c.name as categoryName
+    a.noteType as noteType
   from Article a
   left join a.user u
-  left join a.category c
   where a.id = :id
   """)
   Optional<ArticleAdminRow> findAdminRowById(@Param("id") Long id);

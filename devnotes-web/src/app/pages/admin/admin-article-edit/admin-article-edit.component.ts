@@ -2,12 +2,10 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { forkJoin } from 'rxjs';
 
 import { AdminArticlesService } from '../../../services/admin-articles.service';
-import { AdminCategoriesService } from '../../../services/admin-categories.service';
 import { AdminArticleDto, UpdateAdminArticleRequest } from '../../../models/admin-article-api';
-import { CategoryDto } from '../../../models/category.dto';
+import { DEFAULT_NOTE_TYPE, NOTE_TYPES, NoteType } from '../../../models/note-type';
 
 import { MarkdownEditorComponent } from '../../../shared/markdown-editor/markdown-editor.component';
 import { IconComponent } from '../../../shared/icon/icon.component';
@@ -24,7 +22,6 @@ export class AdminArticleEditComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private adminArticles = inject(AdminArticlesService);
-  private adminCategories = inject(AdminCategoriesService);
 
   id!: number;
 
@@ -33,14 +30,14 @@ export class AdminArticleEditComponent implements OnInit {
   error: string | null = null;
 
   article: AdminArticleDto | null = null;
-  categories: CategoryDto[] = [];
+  readonly noteTypes = NOTE_TYPES;
 
   form = this.fb.group({
     title: ['', [Validators.required, Validators.maxLength(100)]],
     subtitle: ['', [Validators.maxLength(100)]],
     body: ['', [Validators.required]],
     status: ['PUBLISHED' as 'PUBLISHED' | 'HIDDEN'],
-    categoryId: [null as number | null],
+    noteType: [DEFAULT_NOTE_TYPE as NoteType],
   });
 
   ngOnInit(): void {
@@ -59,12 +56,8 @@ export class AdminArticleEditComponent implements OnInit {
     this.loading = true;
     this.error = null;
 
-    forkJoin({
-      cats: this.adminCategories.getCategories(),
-      art: this.adminArticles.getArticleById(this.id),
-    }).subscribe({
-      next: ({ cats, art }) => {
-        this.categories = cats ?? [];
+    this.adminArticles.getArticleById(this.id).subscribe({
+      next: (art) => {
         this.article = art;
 
         this.form.patchValue({
@@ -72,13 +65,13 @@ export class AdminArticleEditComponent implements OnInit {
           subtitle: art.subtitle ?? '',
           body: art.body ?? '',
           status: art.status ?? 'PUBLISHED',
-          categoryId: (art as any).categoryId ?? null,
+          noteType: art.noteType ?? DEFAULT_NOTE_TYPE,
         });
 
         this.loading = false;
       },
       error: () => {
-        this.error = 'Errore nel caricamento (articolo o categorie).';
+        this.error = 'Errore nel caricamento dell’articolo.';
         this.loading = false;
       },
     });
@@ -100,7 +93,7 @@ export class AdminArticleEditComponent implements OnInit {
       subtitle: v.subtitle ?? null,
       body: v.body ?? null,
       status: v.status ?? null,
-      categoryId: v.categoryId ?? null,
+      noteType: v.noteType ?? null,
     };
 
     this.adminArticles.updateArticle(this.id, payload).subscribe({

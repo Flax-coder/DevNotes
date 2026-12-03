@@ -20,21 +20,21 @@ Full-stack project built with **Spring Boot** (REST API) and **Angular** (SPA).
 
 **For everyone**
 - Browse articles, tags and public profiles (`/u/{handle}`) without an account
-- Search across titles, subtitles, authors, categories and tags
+- Search across titles, subtitles, authors and tags
 - Responsive UI with light / dark theme
 
 **For registered users**
-- Publish articles instantly, written in **Markdown** with a *Write / Preview* editor and highlighted code blocks
+- Publish notes instantly, each with a **note type** (💡 TIL, 🐛 bug fixed, 📘 guide, 🛠️ project, 💬 reflection), written in **Markdown** with a *Write / Preview* editor and highlighted code blocks
 - Up to 5 **tags** per article, with autocomplete from existing tags
 - **Follow** other developers and read a **personal feed** (your posts + people you follow)
 - React to articles (❤️ 🔥 🤯 🙌 💡) and comment (comments support a safe subset of Markdown)
-- Public profile with bio, links (GitHub, LinkedIn, portfolio), followers / following
+- Public profile with bio, links (GitHub, LinkedIn, portfolio), followers / following, and notes filterable by type
 - Account settings: change handle, email or password (the last two require the current password), delete account
 
 **Moderation and administration**
 - Post-publication moderation: moderators can hide and restore articles
 - Users can apply to become moderators; admins review the requests
-- Admin panel for users, roles, categories and articles
+- Admin panel for users, roles and articles
 
 ---
 
@@ -49,7 +49,7 @@ Things worth a look in the code:
   - Secrets kept out of the repository (`secrets.properties` / environment variables)
   - Uniform JSON error responses with correct HTTP status codes; internal details only in logs
 - **Data**
-  - Database schema versioned with **Flyway** (`V1` baseline → `V6` default categories), Hibernate in `validate` mode
+  - Database schema versioned with **Flyway** (`V1` baseline → `V8` note types), Hibernate in `validate` mode
   - Server-side **pagination** with a stable page format; feed and home counts computed with **aggregate queries** instead of loading collections (no N+1)
 - **Containers and Kubernetes**
   - Multi-stage Docker images running as non-root users; nginx serves the SPA and is the single entry point (`/api` → backend, `/media` → image storage), so no CORS is needed

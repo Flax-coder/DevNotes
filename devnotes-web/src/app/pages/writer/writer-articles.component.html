@@ -42,9 +42,7 @@
               @if (a.publishDate) {
                 <span>{{ when(a.publishDate) }}</span>
               }
-              @if (a.categoryName) {
-                <span>{{ a.categoryName }}</span>
-              }
+              <app-note-type-badge [type]="a.noteType" />
               <span class="lrow__stat" title="Reazioni"><app-icon name="heart" [size]="13" /> {{ a.reactionsCount || 0 }}</span>
               <span class="lrow__stat"><app-icon name="comment" [size]="13" /> {{ a.commentsCount || 0 }}</span>
             </div>

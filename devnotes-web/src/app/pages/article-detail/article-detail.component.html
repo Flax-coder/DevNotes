@@ -42,9 +42,7 @@
                 <time [attr.datetime]="article.publishDate">{{ when(article.publishDate) }}</time>
               }
               <span><app-icon name="clock" [size]="14" /> {{ minutes() }} min di lettura</span>
-              @if (article.categoryName) {
-                <span><app-icon name="folder" [size]="14" /> {{ article.categoryName }}</span>
-              }
+              <app-note-type-badge [type]="article.noteType" />
             </span>
             @if (isMine()) {
               <a class="btn-dn btn-dn--ghost byline__edit" [routerLink]="['/writer/articles', article.id, 'edit']">

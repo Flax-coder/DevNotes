@@ -5,6 +5,7 @@ import { ArticlesService, ArticleStatus } from '../../services/articles.service'
 import { ArticleApiDto } from '../../models/article-api';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { timeAgo } from '../../utils/time';
+import { NoteTypeBadgeComponent } from '../../shared/note-type-badge/note-type-badge.component';
 
 /**
  * Moderazione a posteriori (MODERATOR / ADMIN): gli articoli escono subito,
@@ -13,7 +14,7 @@ import { timeAgo } from '../../utils/time';
 @Component({
   selector: 'app-moderation',
   standalone: true,
-  imports: [CommonModule, RouterModule, IconComponent],
+  imports: [CommonModule, RouterModule, IconComponent, NoteTypeBadgeComponent],
   templateUrl: './moderation.component.html',
 })
 export class ModerationComponent implements OnInit {

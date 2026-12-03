@@ -1,0 +1,12 @@
+<div class="types" role="radiogroup" aria-label="Tipo di nota">
+  @for (t of types; track t.type) {
+    <label class="type" [class.type--on]="value() === t.type">
+      <input type="radio" class="visually-hidden" [name]="name()" [value]="t.type"
+             [checked]="value() === t.type" [disabled]="disabled()"
+             (change)="select(t.type)" (blur)="onTouched()" />
+      <span class="type__emoji" aria-hidden="true">{{ t.emoji }}</span>
+      <span>{{ t.label }}</span>
+    </label>
+  }
+</div>
+<p class="types__hint">{{ hint() }}</p>

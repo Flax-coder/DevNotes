@@ -23,11 +23,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import io.github.flaxcoder.devnotes.models.Article;
 import io.github.flaxcoder.devnotes.models.ArticleStatus;
-import io.github.flaxcoder.devnotes.models.Category;
 import io.github.flaxcoder.devnotes.models.Comment;
 import io.github.flaxcoder.devnotes.models.User;
 import io.github.flaxcoder.devnotes.repositories.ArticleRepository;
-import io.github.flaxcoder.devnotes.repositories.CategoryRepository;
 import io.github.flaxcoder.devnotes.repositories.CommentRepository;
 import io.github.flaxcoder.devnotes.repositories.UserRepository;
 
@@ -49,7 +47,6 @@ class ApiErrorResponsesTest {
     MockMvc mvc;
 
     @Autowired UserRepository userRepository;
-    @Autowired CategoryRepository categoryRepository;
     @Autowired ArticleRepository articleRepository;
     @Autowired CommentRepository commentRepository;
 
@@ -66,16 +63,11 @@ class ApiErrorResponsesTest {
         author.setPassword("x");
         author = userRepository.save(author);
 
-        Category category = new Category();
-        category.setName("test_" + tag);
-        category = categoryRepository.save(category);
-
         Article article = new Article();
         article.setTitle("articolo di prova");
         article.setSubtitle("sottotitolo");
         article.setBody("testo");
         article.setUser(author);
-        article.setCategory(category);
         article.setStatus(ArticleStatus.PUBLISHED);
         articleId = articleRepository.save(article).getId();
 

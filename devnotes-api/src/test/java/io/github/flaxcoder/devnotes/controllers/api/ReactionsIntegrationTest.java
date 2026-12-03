@@ -23,12 +23,10 @@ import org.springframework.transaction.annotation.Transactional;
 import io.github.flaxcoder.devnotes.dtos.api.ArticleApiDto;
 import io.github.flaxcoder.devnotes.models.Article;
 import io.github.flaxcoder.devnotes.models.ArticleStatus;
-import io.github.flaxcoder.devnotes.models.Category;
 import io.github.flaxcoder.devnotes.models.ReactionType;
 import io.github.flaxcoder.devnotes.models.User;
 import io.github.flaxcoder.devnotes.repositories.ArticleReactionRepository;
 import io.github.flaxcoder.devnotes.repositories.ArticleRepository;
-import io.github.flaxcoder.devnotes.repositories.CategoryRepository;
 import io.github.flaxcoder.devnotes.repositories.UserRepository;
 import io.github.flaxcoder.devnotes.services.ArticleService;
 import jakarta.persistence.EntityManager;
@@ -44,7 +42,6 @@ class ReactionsIntegrationTest {
 
     @Autowired MockMvc mvc;
     @Autowired UserRepository userRepository;
-    @Autowired CategoryRepository categoryRepository;
     @Autowired ArticleRepository articleRepository;
     @Autowired ArticleReactionRepository reactionRepository;
     @Autowired ArticleService articleService;
@@ -60,16 +57,11 @@ class ReactionsIntegrationTest {
         author = newUser("autore_" + t);
         reader = newUser("lettore_" + t);
 
-        Category c = new Category();
-        c.setName("cat_" + t);
-        c = categoryRepository.save(c);
-
         Article a = new Article();
         a.setTitle("articolo");
         a.setSubtitle("sottotitolo");
         a.setBody("testo");
         a.setUser(author);
-        a.setCategory(c);
         a.setStatus(ArticleStatus.PUBLISHED);
         articleId = articleRepository.save(a).getId();
     }

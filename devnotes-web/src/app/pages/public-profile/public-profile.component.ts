@@ -7,6 +7,7 @@ import { switchMap } from 'rxjs';
 import { UsersService } from '../../services/users.service';
 import { AuthService } from '../../auth/auth.service';
 import { PublicProfileDto } from '../../models/public-profile';
+import { DEFAULT_NOTE_TYPE, NoteType, noteTypeSummary } from '../../models/note-type';
 import { FollowState } from '../../models/user-summary';
 import { FollowButtonComponent } from '../../shared/follow-button/follow-button.component';
 import { AvatarComponent } from '../../shared/avatar/avatar.component';
@@ -29,6 +30,8 @@ export class PublicProfileComponent implements OnInit {
   auth = inject(AuthService);
 
   profile: PublicProfileDto | null = null;
+  /** Tipo di nota scelto nelle schede; null = tutte. */
+  typeFilter: NoteType | null = null;
   loading = true;
   notFound = false;
   error = '';
@@ -42,6 +45,7 @@ export class PublicProfileComponent implements OnInit {
           this.notFound = false;
           this.error = '';
           this.profile = null;
+          this.typeFilter = null;
           return this.users.getPublicProfile(params.get('handle') ?? '');
         }),
         takeUntilDestroyed(this.destroyRef)
@@ -71,6 +75,16 @@ export class PublicProfileComponent implements OnInit {
   }
 
   readonly monthYear = monthYear;
+
+  /** Schede "🐛 Bug risolto · 2": solo i tipi usati, nell'ordine standard. */
+  typeSummary() {
+    return noteTypeSummary(this.profile?.noteTypeCounts);
+  }
+
+  visibleArticles() {
+    const all = this.profile?.articles ?? [];
+    return this.typeFilter ? all.filter((a) => (a.noteType ?? DEFAULT_NOTE_TYPE) === this.typeFilter) : all;
+  }
 
   /**
    * Argomenti di cui scrive: i tag dei suoi articoli, dal più usato.

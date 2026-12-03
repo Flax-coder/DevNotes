@@ -2,6 +2,9 @@ package io.github.flaxcoder.devnotes.dtos.api;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
+
+import io.github.flaxcoder.devnotes.models.NoteType;
 
 /**
  * Profilo pubblico di un utente (pagina /u/{handle}).
@@ -18,6 +21,8 @@ public record PublicProfileDto(
         String portfolioUrl,
         LocalDate joinedAt,
         long articlesCount,
+        /** Note pubblicate per tipo, solo i tipi usati, nell'ordine dell'enum (es. {"TIL": 4, "BUG_FIX": 2}). */
+        Map<NoteType, Long> noteTypeCounts,
         long reactionsReceivedCount,
         long followersCount,
         long followingCount,

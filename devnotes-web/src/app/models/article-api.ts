@@ -1,3 +1,4 @@
+import { NoteType } from './note-type';
 import { ReactionType } from './reaction';
 import { ImageApiDto } from './image-api';
 
@@ -19,7 +20,7 @@ export type ArticleApiDto = {
   authorAvatarUrl?: string | null;
   /** Tag liberi in ordine alfabetico (es. ["java", "spring-boot"]). */
   tags?: string[];
-  categoryName?: string | null;
+  noteType?: NoteType;
 
   imageUrl?: string | null;
   images?: ImageApiDto[];

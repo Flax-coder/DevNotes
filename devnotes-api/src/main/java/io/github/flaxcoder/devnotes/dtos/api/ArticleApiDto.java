@@ -3,6 +3,7 @@ package io.github.flaxcoder.devnotes.dtos.api;
 import java.time.LocalDate;
 import java.util.List;
 
+import io.github.flaxcoder.devnotes.models.NoteType;
 import io.github.flaxcoder.devnotes.models.ReactionType;
 
 import lombok.Getter;
@@ -26,7 +27,7 @@ public class ArticleApiDto {
     private String authorHandle;
     /** Foto profilo dell'autore (può mancare: il frontend mostra l'iniziale). */
     private String authorAvatarUrl;
-    private String categoryName;
+    private NoteType noteType;
     /** Tag liberi dell'articolo, in ordine alfabetico (es. ["java", "spring-boot"]). */
     private List<String> tags;
     private String imageUrl;

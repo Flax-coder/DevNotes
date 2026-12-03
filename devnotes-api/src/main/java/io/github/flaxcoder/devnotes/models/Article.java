@@ -78,9 +78,10 @@ public class Article {
     @JsonIgnoreProperties({"articles"})
     private User user;
 
-    @ManyToOne
-    @JsonIgnoreProperties({"articles"})
-    private Category category;
+    /** Che cos'è la nota (Ho imparato, Bug risolto, ...). Nei form arriva come "noteType=BUG_FIX". */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "note_type", nullable = false, length = 20)
+    private NoteType noteType; // null nei form = "non indicato"; alla creazione diventa TIL (onCreate)
 
     @OneToMany(mappedBy = "article", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnoreProperties("article")
@@ -107,6 +108,7 @@ public class Article {
     void onCreate() {
         if (publishDate == null) publishDate = LocalDate.now();
         if (status == null) status = ArticleStatus.PUBLISHED;
+        if (noteType == null) noteType = NoteType.TIL;
     }
 
     /** Visibile a tutti? */

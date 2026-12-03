@@ -69,7 +69,7 @@ public class ArticleService {
         dto.setAuthorName(a.getUser() != null ? a.getUser().getUsername() : null);
         dto.setAuthorHandle(a.getUser() != null ? a.getUser().getHandle() : null);
         dto.setAuthorAvatarUrl(a.getUser() != null ? a.getUser().getAvatarUrl() : null);
-        dto.setCategoryName(a.getCategory() != null ? a.getCategory().getName() : null);
+        dto.setNoteType(a.getNoteType());
         dto.setTags(a.getTags() == null ? List.of()
                 : a.getTags().stream().map(Tag::getName).sorted().toList());
         dto.setImages(
@@ -194,7 +194,8 @@ public class ArticleService {
         a.setTitle(incoming.getTitle());
         a.setSubtitle(incoming.getSubtitle());
         a.setBody(incoming.getBody());
-        a.setCategory(incoming.getCategory());
+        // Tipo assente nel form = invariato.
+        if (incoming.getNoteType() != null) a.setNoteType(incoming.getNoteType());
         // Nessuna nuova revisione: con la moderazione a posteriori lo stato non cambia.
 
         if (tagNames != null) {

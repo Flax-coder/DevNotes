@@ -21,11 +21,12 @@ import { UsersService } from '../../services/users.service';
 import { PublicProfileDto } from '../../models/public-profile';
 import { FollowState } from '../../models/user-summary';
 import { readingMinutes, timeAgo } from '../../utils/time';
+import { NoteTypeBadgeComponent } from '../../shared/note-type-badge/note-type-badge.component';
 
 @Component({
   selector: 'app-article-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, MarkdownComponent, AvatarComponent, IconComponent, FollowButtonComponent, EmojiPickerComponent, ReactionBarComponent],
+  imports: [CommonModule, RouterLink, FormsModule, MarkdownComponent, AvatarComponent, IconComponent, FollowButtonComponent, EmojiPickerComponent, ReactionBarComponent, NoteTypeBadgeComponent],
   templateUrl: './article-detail.component.html',
   styleUrls: ['./article-detail.component.css'],
 })

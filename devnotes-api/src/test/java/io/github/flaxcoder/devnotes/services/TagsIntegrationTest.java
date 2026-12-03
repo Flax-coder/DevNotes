@@ -21,9 +21,7 @@ import io.github.flaxcoder.devnotes.dtos.api.ArticleApiDto;
 import io.github.flaxcoder.devnotes.dtos.api.TagUsageDto;
 import io.github.flaxcoder.devnotes.models.Article;
 import io.github.flaxcoder.devnotes.models.ArticleStatus;
-import io.github.flaxcoder.devnotes.models.Category;
 import io.github.flaxcoder.devnotes.models.User;
-import io.github.flaxcoder.devnotes.repositories.CategoryRepository;
 import io.github.flaxcoder.devnotes.repositories.TagRepository;
 import io.github.flaxcoder.devnotes.repositories.UserRepository;
 import jakarta.persistence.EntityManager;
@@ -39,13 +37,11 @@ class TagsIntegrationTest {
     @Autowired ArticleService articleService;
     @Autowired TagService tagService;
     @Autowired UserRepository userRepository;
-    @Autowired CategoryRepository categoryRepository;
     @Autowired TagRepository tagRepository;
     @Autowired EntityManager em;
 
     private User author;
     private Principal principal;
-    private Category category;
     /** Prefisso unico per non scontrarsi con tag già presenti nel database. */
     private String t;
 
@@ -60,10 +56,6 @@ class TagsIntegrationTest {
         u.setPassword("x");
         author = userRepository.save(u);
         principal = new UsernamePasswordAuthenticationToken(author.getEmail(), null, List.of());
-
-        Category c = new Category();
-        c.setName("cat_" + t);
-        category = categoryRepository.save(c);
     }
 
     private ArticleApiDto create(String title, String tagNames) {
@@ -71,7 +63,6 @@ class TagsIntegrationTest {
         a.setTitle(title);
         a.setSubtitle("sottotitolo");
         a.setBody("testo");
-        a.setCategory(category);
         ArticleApiDto dto = articleService.create(a, principal, null, tagNames);
         em.flush();
         em.clear();
@@ -146,7 +137,6 @@ class TagsIntegrationTest {
         changes.setTitle("da modificare");
         changes.setSubtitle("sottotitolo");
         changes.setBody("testo");
-        changes.setCategory(category);
 
         assertEquals(List.of(t + "-go"),
                 articleService.updateMine(dto.getId(), changes, principal, t + "-go").getTags());

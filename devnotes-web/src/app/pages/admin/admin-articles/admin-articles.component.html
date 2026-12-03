@@ -21,7 +21,7 @@
           <tr>
             <th>Articolo</th>
             <th>Stato</th>
-            <th>Categoria</th>
+            <th>Tipo</th>
             <th class="num">Immagini</th>
             <th class="end"><span class="visually-hidden">Azioni</span></th>
           </tr>
@@ -40,7 +40,7 @@
                   <span class="badge-dn badge-dn--ok">Pubblicato</span>
                 }
               </td>
-              <td>{{ a.categoryName ?? '—' }}</td>
+              <td><app-note-type-badge [type]="a.noteType" /></td>
               <td class="num">
                 <button type="button" class="btn-dn btn-dn--ghost img-count" data-bs-toggle="modal" data-bs-target="#imagesModal"
                         [disabled]="(a.imagesCount ?? 0) === 0" (click)="openImagesModal(a.id, a.title)"

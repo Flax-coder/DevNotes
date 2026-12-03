@@ -6,12 +6,13 @@ import { ArticlesService } from '../../services/articles.service';
 import { ArticleApiDto } from '../../models/article-api';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { timeAgo } from '../../utils/time';
+import { NoteTypeBadgeComponent } from '../../shared/note-type-badge/note-type-badge.component';
 
 /** /writer/articles: i propri articoli, con modifica ed eliminazione (conferma nella riga). */
 @Component({
   selector: 'app-writer-articles',
   standalone: true,
-  imports: [CommonModule, RouterModule, IconComponent],
+  imports: [CommonModule, RouterModule, IconComponent, NoteTypeBadgeComponent],
   templateUrl: './writer-articles.component.html',
 })
 export class WriterArticlesComponent implements OnInit {

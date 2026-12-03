@@ -1,0 +1,31 @@
+:host { display: block; }
+
+.types { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.type {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 0.86rem;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.12s, border-color 0.12s;
+}
+.type:hover { background: var(--card-2); }
+.type:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
+.type--on,
+.type--on:hover {
+  border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 600;
+}
+.type__emoji { font-size: 1rem; line-height: 1; }
+
+.types__hint { margin: 6px 2px 0; color: var(--muted); font-size: 0.78rem; }
