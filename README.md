@@ -214,10 +214,9 @@ cd devnotes-web && npm test        # frontend
 
 ---
 
-## 🌿 Branches
+## 📜 History
 
-- **`main`** — DevNotes as a social network for developers (this README)
-- **`blog`** — the original version: a role-based blog with editorial review (writers, reviewers, admin)
+DevNotes started as the final project of a Java full-stack bootcamp: a role-based blog with editorial review. It was then rebuilt into a social platform for developers, adding security hardening, database migrations, tests, CI, containers and Kubernetes. The full history is in the commit log.
 
 ---
 
