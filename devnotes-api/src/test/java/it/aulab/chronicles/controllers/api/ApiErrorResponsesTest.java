@@ -8,24 +8,84 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.LocalDate;
+import java.util.UUID;
+
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
+
+import it.aulab.chronicles.models.Article;
+import it.aulab.chronicles.models.ArticleStatus;
+import it.aulab.chronicles.models.Category;
+import it.aulab.chronicles.models.Comment;
+import it.aulab.chronicles.models.User;
+import it.aulab.chronicles.repositories.ArticleRepository;
+import it.aulab.chronicles.repositories.CategoryRepository;
+import it.aulab.chronicles.repositories.CommentRepository;
+import it.aulab.chronicles.repositories.UserRepository;
 
 /**
  * Verifica, attraverso sicurezza + controller + ExceptionHandling, che gli errori
  * abbiano il codice HTTP giusto e un corpo JSON uniforme senza dettagli interni.
  * Solo richieste che NON modificano dati.
+ *
+ * I dati che servono (un articolo con un commento) li crea il test stesso: prima davano per scontato
+ * che esistesse l'articolo con id 1, vero sul database di sviluppo ma non su uno nuovo (es. nella CI).
+ * @Transactional: a fine test vengono annullati. MockMvc gira nello stesso thread, quindi li vede.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
+@Transactional
 class ApiErrorResponsesTest {
 
     @Autowired
     MockMvc mvc;
+
+    @Autowired UserRepository userRepository;
+    @Autowired CategoryRepository categoryRepository;
+    @Autowired ArticleRepository articleRepository;
+    @Autowired CommentRepository commentRepository;
+
+    private Long articleId;
+
+    @BeforeEach
+    void setUp() {
+        String tag = UUID.randomUUID().toString().substring(0, 8);
+
+        User author = new User();
+        author.setUsername("autore_" + tag);
+        author.setHandle("autore_" + tag);
+        author.setEmail("autore_" + tag + "@test.devnotes");
+        author.setPassword("x");
+        author = userRepository.save(author);
+
+        Category category = new Category();
+        category.setName("test_" + tag);
+        category = categoryRepository.save(category);
+
+        Article article = new Article();
+        article.setTitle("articolo di prova");
+        article.setSubtitle("sottotitolo");
+        article.setBody("testo");
+        article.setUser(author);
+        article.setCategory(category);
+        article.setStatus(ArticleStatus.PUBLISHED);
+        articleId = articleRepository.save(article).getId();
+
+        // Commento di un utente con email: così il test sulle email controlla un caso reale
+        Comment comment = new Comment();
+        comment.setBody("un commento");
+        comment.setCreatedAt(LocalDate.now());
+        comment.setArticle(article);
+        comment.setUser(author);
+        commentRepository.save(comment);
+    }
 
     @Test
     void articoloInesistente404() throws Exception {
@@ -63,14 +123,14 @@ class ApiErrorResponsesTest {
 
     @Test
     void azioneRiservataSenzaLogin401() throws Exception {
-        mvc.perform(post("/api/articles/1/like"))
+        mvc.perform(post("/api/articles/{id}/like", articleId))
                 .andExpect(status().isUnauthorized());
     }
 
     @Test
     void tokenNonValidoTrattatoComeAnonimoNon500() throws Exception {
         // Su una rotta pubblica un token falso non deve rompere nulla...
-        mvc.perform(get("/api/articles/1/likes")
+        mvc.perform(get("/api/articles/{id}/likes", articleId)
                         .header("Authorization", "Bearer token.falso.davvero"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.liked").value(false));
@@ -128,8 +188,9 @@ class ApiErrorResponsesTest {
 
     @Test
     void commentiPubbliciNonEspongonoEmail() throws Exception {
-        mvc.perform(get("/api/articles/1/comments"))
+        mvc.perform(get("/api/articles/{id}/comments", articleId))
                 .andExpect(status().isOk())
+                .andExpect(content().string(containsString("un commento")))   // il commento c'è davvero
                 .andExpect(content().string(not(containsString("email"))))
                 .andExpect(content().string(not(containsString("password"))));
     }

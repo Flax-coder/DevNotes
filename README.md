@@ -1,5 +1,6 @@
 # 🚀 DevNotes
 
+[![CI](https://github.com/Flax-coder/DevNotes/actions/workflows/ci.yml/badge.svg)](https://github.com/Flax-coder/DevNotes/actions/workflows/ci.yml)
 ![Java](https://img.shields.io/badge/Java-21-red)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4-brightgreen)
 ![Angular](https://img.shields.io/badge/Angular-21-red)
