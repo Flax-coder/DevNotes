@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { renderMarkdown } from './markdown';
+import { isOwnImage, renderMarkdown } from './markdown';
 
 /** Il risultato inserito in un elemento, per controllarlo come farebbe il browser. */
 function dom(html: string): HTMLElement {
@@ -73,6 +73,31 @@ describe('renderMarkdown', () => {
       const el = dom(renderMarkdown('<div style="position:fixed">x</div>'));
       expect(el.querySelector('[style]')).toBeNull();
       expect(el.textContent).toContain('<div style="position:fixed">');
+    });
+  });
+
+  describe('immagini', () => {
+    it('quelle caricate su DevNotes si vedono', () => {
+      const src = 'http://localhost:9000/media/articles/a.png';   // mediaBaseUrl di sviluppo
+      const el = dom(renderMarkdown(`![schema](${src})`));
+      expect(el.querySelector('img')?.getAttribute('src')).toBe(src);
+      expect(el.querySelector('img')?.getAttribute('alt')).toBe('schema');
+    });
+
+    it('quelle di altri siti diventano un link (nessuna richiesta a server esterni)', () => {
+      const el = dom(renderMarkdown('![logo](https://altrosito.example/logo.png)'));
+      expect(el.querySelector('img')).toBeNull();
+      const a = el.querySelector('a');
+      expect(a?.getAttribute('href')).toBe('https://altrosito.example/logo.png');
+      expect(a?.textContent).toContain('logo (immagine esterna)');
+      expect(a?.getAttribute('target')).toBe('_blank');
+    });
+
+    it('riconosce le immagini proprie anche con /media relativo (produzione)', () => {
+      expect(isOwnImage('/media/articles/a.png', '/media')).toBe(true);
+      expect(isOwnImage('/media/../api/x', '/media')).toBe(false);
+      expect(isOwnImage('https://altrosito.example/media/a.png', '/media')).toBe(false);
+      expect(isOwnImage('//altrosito.example/media/a.png', '/media')).toBe(false);
     });
   });
 

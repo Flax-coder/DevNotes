@@ -1,6 +1,7 @@
 import { Marked, Renderer, Tokens } from 'marked';
 import DOMPurify from 'dompurify';
 import hljs from 'highlight.js/lib/core';
+import { environment } from '../../environments/environment';
 
 // Solo i linguaggi utili (con i loro alias: ts, js, html, sh, yml, py...): il bundle resta leggero.
 import java from 'highlight.js/lib/languages/java';
@@ -52,6 +53,24 @@ renderer.code = ({ text, lang }: Tokens.Code) => {
   const body = known ? hljs.highlight(text, { language, ignoreIllegals: true }).value : escapeHtml(text);
   const cls = known ? `hljs language-${escapeHtml(language)}` : 'hljs';
   return `<pre><code class="${cls}">${body}</code></pre>\n`;
+};
+
+// Immagini: solo quelle caricate su DevNotes. Un'immagine di un altro sito farebbe contattare quel
+// sito a ogni lettore (che vedrebbe il suo IP): la mostriamo come link, apribile se si vuole.
+// (La Content-Security-Policy di nginx le bloccherebbe comunque.)
+export function isOwnImage(url: string, mediaBaseUrl = environment.mediaBaseUrl): boolean {
+  const base = mediaBaseUrl.endsWith('/') ? mediaBaseUrl : mediaBaseUrl + '/';
+  if (!url.startsWith(base)) return false;
+  return !url.slice(base.length).includes('..');
+}
+
+renderer.image = ({ href, title, text }: Tokens.Image) => {
+  const alt = escapeHtml(text || 'immagine');
+  if (isOwnImage(href)) {
+    const t = title ? ` title="${escapeHtml(title)}"` : '';
+    return `<img src="${escapeHtml(href)}" alt="${alt}"${t} loading="lazy">`;
+  }
+  return `<a href="${escapeHtml(href)}">🖼️ ${alt} (immagine esterna)</a>`;
 };
 
 // gfm: tabelle, ~~barrato~~, link automatici. breaks: un singolo "a capo" va davvero a capo.

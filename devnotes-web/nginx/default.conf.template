@@ -6,6 +6,9 @@ server {
     listen 80;
     server_name _;
 
+    # Non dire a tutti quale versione di nginx usiamo.
+    server_tokens off;
+
     root /usr/share/nginx/html;
     index index.html;
 
@@ -17,6 +20,10 @@ server {
 
     # API -> backend Spring Boot (stesso host del frontend: niente CORS)
     location ^~ /api/ {
+        include /etc/nginx/snippets/security-headers.conf;
+        # Spring Security manda già alcuni di questi header: teniamo solo quelli di nginx.
+        proxy_hide_header X-Content-Type-Options;
+        proxy_hide_header X-Frame-Options;
         proxy_pass ${BACKEND_URL};
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -25,20 +32,28 @@ server {
     }
 
     # Immagini -> MinIO (bucket "media", lettura pubblica)
+    # Sono file caricati dagli utenti: nosniff li fa trattare sempre come immagini e,
+    # se qualcuno li aprisse come pagina, la CSP "sandbox" non farebbe girare niente.
     location ^~ /media/ {
         proxy_pass ${STORAGE_URL};
         proxy_set_header Host $proxy_host;
+        proxy_hide_header Content-Security-Policy;
+        proxy_hide_header X-Content-Type-Options;
+        add_header Content-Security-Policy "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
     }
 
     # File statici di Angular con hash nel nome: si possono tenere in cache a lungo
     location ~* \.(?:js|css|woff2?|ttf|svg|png|jpg|jpeg|gif|ico|webp)$ {
-        expires 30d;
-        add_header Cache-Control "public, immutable";
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "public, max-age=2592000, immutable";   # 30 giorni
         try_files $uri =404;
     }
 
     # SPA: ogni altro percorso (es. /u/flavio, /tag/java) è una rotta di Angular
     location / {
+        include /etc/nginx/snippets/security-headers.conf;
         add_header Cache-Control "no-cache";
         try_files $uri $uri/ /index.html;
     }

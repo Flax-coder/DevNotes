@@ -25,6 +25,7 @@ ENV BACKEND_URL=http://backend:8080 \
 # L'immagine ufficiale trasforma i file in /etc/nginx/templates/*.template in configurazione,
 # sostituendo le variabili d'ambiente.
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
+COPY nginx/security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY --from=build /app/dist/devnotes-web/browser /usr/share/nginx/html
 
 EXPOSE 80

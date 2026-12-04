@@ -5,5 +5,7 @@
  */
 export const environment = {
   production: true,
-  apiBaseUrl: ''
+  apiBaseUrl: '',
+  /** Immagini caricate su DevNotes: stesso host, sotto /media (nginx -> MinIO). */
+  mediaBaseUrl: '/media',
 };
