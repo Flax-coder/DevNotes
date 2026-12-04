@@ -6,7 +6,7 @@
 # =====================================================================
 
 # ---------- 1) build ----------
-FROM eclipse-temurin:21-jdk-alpine AS build
+FROM eclipse-temurin:25-jdk-alpine AS build
 WORKDIR /workspace
 
 # Prima solo i file di Maven: finché pom.xml non cambia, le dipendenze restano in cache.
@@ -19,7 +19,7 @@ COPY src src
 RUN ./mvnw -q -B package -DskipTests
 
 # ---------- 2) runtime ----------
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 WORKDIR /app
 
 # UID/GID numerici: Kubernetes (runAsNonRoot) può verificare che non sia root solo con un numero
