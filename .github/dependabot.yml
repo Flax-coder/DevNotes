@@ -1,0 +1,30 @@
+# Dependabot: ogni settimana controlla se ci sono versioni nuove delle dipendenze e apre
+# una pull request per aggiornarle (le correzioni di sicurezza arrivano anche fuori calendario).
+# Gli aggiornamenti minori e le patch sono raggruppati in una sola PR per ecosistema.
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /devnotes-api
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 5
+    groups:
+      backend-minori:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /devnotes-web
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 5
+    groups:
+      angular:
+        patterns: ["@angular/*", "@angular-devkit/*", "@schematics/*"]
+      frontend-minori:
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker
+    directories: [/devnotes-api, /devnotes-web]
+    schedule: { interval: weekly, day: monday }
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday }

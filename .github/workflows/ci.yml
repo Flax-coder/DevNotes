@@ -88,6 +88,11 @@ jobs:
       - name: Installa le dipendenze
         run: npm ci --no-audit --no-fund
 
+      # Vulnerabilità note nelle dipendenze che finiscono nel sito (non quelle solo di sviluppo):
+      # la CI fallisce se ce n'è una di gravità alta o critica.
+      - name: Controllo vulnerabilità (npm audit)
+        run: npm audit --omit=dev --audit-level=high
+
       - name: Test
         run: npx ng test --watch=false
 
