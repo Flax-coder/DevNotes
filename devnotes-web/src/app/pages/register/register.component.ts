@@ -52,7 +52,7 @@ export class RegisterComponent {
     username: ['', [Validators.required, Validators.minLength(3)]],
     handle: ['', [Validators.required, Validators.pattern(HANDLE_PATTERN)]],
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(8)]],
+    password: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(72)]],
     passwordConfirm: ['', [Validators.required]],
   }, { validators: passwordMatchValidator });
 

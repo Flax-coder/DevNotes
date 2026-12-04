@@ -74,7 +74,7 @@ export class ProfileComponent implements OnInit {
       username: ['', [Validators.required, Validators.maxLength(100)]],
       handle: ['', [Validators.required, Validators.pattern(HANDLE_PATTERN)]],
       email: ['', [Validators.required, Validators.email, Validators.maxLength(100)]],
-      password: ['', [Validators.minLength(8)]],
+      password: ['', [Validators.minLength(8), Validators.maxLength(72)]],
       currentPassword: [''],
 
       bio: ['', [Validators.maxLength(500)]],

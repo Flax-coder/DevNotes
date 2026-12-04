@@ -3,6 +3,7 @@ package io.github.flaxcoder.devnotes.dtos.api;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
+import io.github.flaxcoder.devnotes.dtos.validation.ValidPassword;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -20,6 +21,7 @@ public class RegisterRequest {
   @NotEmpty @Email
   private String email;
 
-  @NotEmpty
+  @NotEmpty(message = "Scegli una password")
+  @ValidPassword
   private String password;
 }

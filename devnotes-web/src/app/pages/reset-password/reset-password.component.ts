@@ -38,7 +38,7 @@ export class ResetPasswordComponent {
 
   readonly form = inject(FormBuilder).nonNullable.group(
     {
-      password: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(100)]],
+      password: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(72)]],
       passwordConfirm: ['', [Validators.required]],
     },
     { validators: passwordMatchValidator },

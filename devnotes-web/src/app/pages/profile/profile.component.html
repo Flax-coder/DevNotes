@@ -101,7 +101,7 @@
             <input id="password" type="password" class="form-control" formControlName="password"
                    autocomplete="new-password" placeholder="Lascia vuoto per non cambiarla" />
             @if (form.controls['password'].touched && form.controls['password'].invalid) {
-              <small class="field__error">Almeno 8 caratteri.</small>
+              <small class="field__error">{{ form.controls['password'].hasError('maxlength') ? 'Al massimo 72 caratteri.' : 'Almeno 8 caratteri.' }}</small>
             }
           </div>
         </div>
