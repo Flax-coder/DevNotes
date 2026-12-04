@@ -16,6 +16,7 @@ import io.github.flaxcoder.devnotes.repositories.CareerRequestRepository;
 import io.github.flaxcoder.devnotes.repositories.CommentRepository;
 import io.github.flaxcoder.devnotes.repositories.ImageRepository;
 import io.github.flaxcoder.devnotes.repositories.ArticleReactionRepository;
+import io.github.flaxcoder.devnotes.repositories.PasswordResetTokenRepository;
 import io.github.flaxcoder.devnotes.repositories.UserRepository;
 import io.github.flaxcoder.devnotes.utils.Handles;
 
@@ -34,6 +35,7 @@ public class AccountService {
     private final CareerRequestRepository careerRequestRepository;
     private final PasswordEncoder passwordEncoder;
     private final StoredFiles storedFiles;
+    private final PasswordResetTokenRepository resetTokenRepository;
 
     public AccountService(UserRepository userRepository,
                           ArticleRepository articleRepository,
@@ -42,7 +44,8 @@ public class AccountService {
                           ImageRepository imageRepository,
                           CareerRequestRepository careerRequestRepository,
                           PasswordEncoder passwordEncoder,
-                          StoredFiles storedFiles) {
+                          StoredFiles storedFiles,
+                          PasswordResetTokenRepository resetTokenRepository) {
         this.userRepository = userRepository;
         this.articleRepository = articleRepository;
         this.commentRepository = commentRepository;
@@ -51,6 +54,7 @@ public class AccountService {
         this.careerRequestRepository = careerRequestRepository;
         this.passwordEncoder = passwordEncoder;
         this.storedFiles = storedFiles;
+        this.resetTokenRepository = resetTokenRepository;
     }
 
     @Transactional
@@ -89,6 +93,8 @@ public class AccountService {
 
         if (passwordChanged) {
             u.setPassword(passwordEncoder.encode(dto.password));
+            // eventuali link di recupero ancora aperti non devono più funzionare
+            resetTokenRepository.deleteAllByUserId(u.getId());
         }
 
         userRepository.save(u);

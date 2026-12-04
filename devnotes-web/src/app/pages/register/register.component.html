@@ -27,7 +27,7 @@
         <label class="field__label" for="handle">Handle</label>
         <div class="input-group">
           <span class="input-group-text">&#64;</span>
-          <input id="handle" type="text" class="form-control" formControlName="handle" autocomplete="username"
+          <input id="handle" type="text" class="form-control" formControlName="handle" autocomplete="off"
                  placeholder="mario_rossi" (input)="onHandleTyped()" [class.is-invalid]="isInvalid('handle')"
                  aria-describedby="handle-hint" />
         </div>
@@ -38,7 +38,7 @@
 
       <div class="field">
         <label class="field__label" for="email">Email</label>
-        <input id="email" type="email" class="form-control" formControlName="email" autocomplete="email"
+        <input id="email" type="email" class="form-control" formControlName="email" autocomplete="username"
                placeholder="nome@dominio.it" [class.is-invalid]="isInvalid('email')" />
         @if (showError('email', 'required')) { <small class="field__error">Inserisci l'email.</small> }
         @if (showError('email', 'email')) { <small class="field__error">Formato email non valido.</small> }

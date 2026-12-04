@@ -47,6 +47,9 @@ export class LoginComponent {
       if (p.get('emailChanged') === '1') {
         this.success = 'Email aggiornata. Accedi con la nuova email.';
       }
+      if (p.get('passwordReset') === '1') {
+        this.success = 'Password aggiornata. Accedi con la nuova password.';
+      }
       if (p.get('expired') === '1') {
         this.success = 'La sessione è scaduta: accedi di nuovo per continuare.';
       }

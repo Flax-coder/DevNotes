@@ -35,6 +35,7 @@ import io.github.flaxcoder.devnotes.repositories.CareerRequestRepository;
 import io.github.flaxcoder.devnotes.repositories.CommentRepository;
 import io.github.flaxcoder.devnotes.repositories.ImageRepository;
 import io.github.flaxcoder.devnotes.repositories.ArticleReactionRepository;
+import io.github.flaxcoder.devnotes.repositories.PasswordResetTokenRepository;
 import io.github.flaxcoder.devnotes.repositories.UserRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -50,6 +51,7 @@ class AccountServiceTest {
     @Mock ImageRepository imageRepository;
     @Mock CareerRequestRepository careerRequestRepository;
     @Mock StoredFiles storedFiles;
+    @Mock PasswordResetTokenRepository resetTokenRepository;
 
     private final PasswordEncoder encoder = new BCryptPasswordEncoder();
     private AccountService service;
@@ -58,7 +60,7 @@ class AccountServiceTest {
     @BeforeEach
     void setUp() {
         service = new AccountService(userRepository, articleRepository, commentRepository,
-                reactionRepository, imageRepository, careerRequestRepository, encoder, storedFiles);
+                reactionRepository, imageRepository, careerRequestRepository, encoder, storedFiles, resetTokenRepository);
 
         user = new User();
         user.setId(7L);
@@ -154,6 +156,8 @@ class AccountServiceTest {
 
             assertFalse(result.reloginRequired());
             assertTrue(encoder.matches("nuova-password", user.getPassword()));
+            // i link di recupero password ancora aperti non valgono più
+            verify(resetTokenRepository).deleteAllByUserId(7L);
         }
     }
 

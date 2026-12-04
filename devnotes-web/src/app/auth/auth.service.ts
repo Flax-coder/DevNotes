@@ -73,6 +73,16 @@ export class AuthService {
       );
   }
 
+  /** Chiede l'email con il link per reimpostare la password (risposta uguale anche se l'email non esiste). */
+  forgotPassword(email: string) {
+    return this.http.post<void>(`${environment.apiBaseUrl}/api/auth/password/forgot`, { email });
+  }
+
+  /** Imposta la nuova password usando il token del link ricevuto per email. */
+  resetPassword(token: string, password: string) {
+    return this.http.post<void>(`${environment.apiBaseUrl}/api/auth/password/reset`, { token, password });
+  }
+
   logout() {
       this.state$.next({ token: null, roles: [] });
       sessionStorage.removeItem(LS_KEY);

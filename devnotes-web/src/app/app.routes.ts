@@ -76,6 +76,19 @@ export const routes: Routes = [
   },
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
+  // Recupero password: richiesta del link e scelta della nuova password (dal link nell'email).
+  {
+    path: 'password-dimenticata',
+    title: 'Password dimenticata · DevNotes',
+    loadComponent: () =>
+      import('./pages/forgot-password/forgot-password.component').then(m => m.ForgotPasswordComponent),
+  },
+  {
+    path: 'reimposta-password',
+    title: 'Nuova password · DevNotes',
+    loadComponent: () =>
+      import('./pages/reset-password/reset-password.component').then(m => m.ResetPasswordComponent),
+  },
   {
   path: 'career-request',
   loadComponent: () =>

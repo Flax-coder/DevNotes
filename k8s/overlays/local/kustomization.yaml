@@ -28,6 +28,13 @@ secretGenerator:
       - MAIL_USERNAME=
       - MAIL_PASSWORD=
 
+# Indirizzo del sito nei link delle email (recupero password)
+configMapGenerator:
+  - name: backend-config
+    behavior: merge
+    literals:
+      - FRONTEND_BASE_URL=http://localhost:8200
+
 patches:
   # Docker Desktop pubblica i Service LoadBalancer su localhost
   - target:
