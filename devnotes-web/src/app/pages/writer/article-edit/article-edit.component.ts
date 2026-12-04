@@ -12,10 +12,13 @@ import { NoteTypePickerComponent } from '../../../shared/note-type-picker/note-t
 import { DEFAULT_NOTE_TYPE, NoteType } from '../../../models/note-type';
 import { ImageApiDto } from '../../../models/image-api';
 
+import { SecretWarningComponent } from '../../../shared/secret-warning/secret-warning.component';
+import { findSecrets, SecretFinding } from '../../../utils/secret-scan';
+
 @Component({
   selector: 'app-article-edit',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, TagInputComponent, MarkdownEditorComponent, IconComponent, NoteTypePickerComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, TagInputComponent, MarkdownEditorComponent, IconComponent, NoteTypePickerComponent, SecretWarningComponent],
   templateUrl: './article-edit.component.html',
   styleUrl: '../../../shared/editor-form.css',
 })
@@ -141,6 +144,23 @@ export class ArticleEditComponent {
     });
   }
 
+  /** Segreti trovati nel testo all'ultimo tentativo di invio (vedi utils/secret-scan). */
+  secretFindings: SecretFinding[] = [];
+  /** Testo per cui l'avviso è già stato mostrato: un secondo clic senza modifiche invia comunque. */
+  private secretsWarnedFor: string | null = null;
+
+  /** true se bisogna fermarsi a mostrare l'avviso; false se si può inviare. */
+  private warnAboutSecrets(text: string): boolean {
+    const found = findSecrets(text);
+    if (found.length === 0 || this.secretsWarnedFor === text) {
+      this.secretFindings = found.length ? this.secretFindings : [];
+      return false;
+    }
+    this.secretFindings = found;
+    this.secretsWarnedFor = text;
+    return true;
+  }
+
   save(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -148,10 +168,12 @@ export class ArticleEditComponent {
       return;
     }
 
+    const raw = this.form.getRawValue();
+    if (this.warnAboutSecrets([raw.title, raw.subtitle, raw.content].join('\n'))) return;
+
     this.saving = true;
     this.error = null;
 
-    const raw = this.form.getRawValue();
     const payload = {
       title: raw.title,
       subtitle: raw.subtitle,

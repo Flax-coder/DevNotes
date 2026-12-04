@@ -13,10 +13,13 @@ import { DEFAULT_NOTE_TYPE, NoteType } from '../../models/note-type';
 const MAX_IMAGE_MB = 5;
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
+import { SecretWarningComponent } from '../../shared/secret-warning/secret-warning.component';
+import { findSecrets, SecretFinding } from '../../utils/secret-scan';
+
 @Component({
   selector: 'app-article-create',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, TagInputComponent, MarkdownEditorComponent, IconComponent, NoteTypePickerComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, TagInputComponent, MarkdownEditorComponent, IconComponent, NoteTypePickerComponent, SecretWarningComponent],
   templateUrl: './article-create.html',
   styleUrl: '../../shared/editor-form.css',
 })
@@ -63,6 +66,23 @@ export class ArticleCreateComponent implements OnDestroy {
     this.selected = this.selected.filter((_, i) => i !== index);
   }
 
+  /** Segreti trovati nel testo all'ultimo tentativo di invio (vedi utils/secret-scan). */
+  secretFindings: SecretFinding[] = [];
+  /** Testo per cui l'avviso è già stato mostrato: un secondo clic senza modifiche invia comunque. */
+  private secretsWarnedFor: string | null = null;
+
+  /** true se bisogna fermarsi a mostrare l'avviso; false se si può inviare. */
+  private warnAboutSecrets(text: string): boolean {
+    const found = findSecrets(text);
+    if (found.length === 0 || this.secretsWarnedFor === text) {
+      this.secretFindings = found.length ? this.secretFindings : [];
+      return false;
+    }
+    this.secretFindings = found;
+    this.secretsWarnedFor = text;
+    return true;
+  }
+
   onSubmit(): void {
     this.submitted = true;
     this.serverError = '';
@@ -72,6 +92,9 @@ export class ArticleCreateComponent implements OnDestroy {
       return;
     }
     if (this.loading) return;
+
+    const c = this.form.controls;
+    if (this.warnAboutSecrets([c.title.value, c.subtitle.value, c.body.value].join('\n'))) return;
 
     this.loading = true;
 

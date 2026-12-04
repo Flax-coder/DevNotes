@@ -55,13 +55,15 @@
       </div>
     </div>
 
+    <app-secret-warning [findings]="secretFindings" action="pubblicare" />
+
     <footer class="editor__actions">
       @if (serverError) {
         <p class="editor__error" role="alert">{{ serverError }}</p>
       }
       <button class="btn-dn btn-dn--ghost" type="button" (click)="cancel()">Annulla</button>
       <button class="btn-dn btn-dn--primary" type="submit" [disabled]="loading">
-        {{ loading ? 'Pubblicazione…' : 'Pubblica' }}
+        {{ loading ? 'Pubblicazione…' : (secretFindings.length ? 'Pubblica comunque' : 'Pubblica') }}
       </button>
     </footer>
   </form>

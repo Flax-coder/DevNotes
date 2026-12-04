@@ -24,10 +24,13 @@ import { readingMinutes, timeAgo } from '../../utils/time';
 import { NoteTypeBadgeComponent } from '../../shared/note-type-badge/note-type-badge.component';
 import { ReportButtonComponent } from '../../shared/report-button/report-button.component';
 
+import { SecretWarningComponent } from '../../shared/secret-warning/secret-warning.component';
+import { findSecrets, SecretFinding } from '../../utils/secret-scan';
+
 @Component({
   selector: 'app-article-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, MarkdownComponent, AvatarComponent, IconComponent, FollowButtonComponent, EmojiPickerComponent, ReactionBarComponent, NoteTypeBadgeComponent, ReportButtonComponent],
+  imports: [CommonModule, RouterLink, FormsModule, MarkdownComponent, AvatarComponent, IconComponent, FollowButtonComponent, EmojiPickerComponent, ReactionBarComponent, NoteTypeBadgeComponent, ReportButtonComponent, SecretWarningComponent],
   templateUrl: './article-detail.component.html',
   styleUrls: ['./article-detail.component.css'],
 })
@@ -117,12 +120,30 @@ export class ArticleDetailComponent {
     });
   }
 
+  /** Segreti trovati nel testo all'ultimo tentativo di invio (vedi utils/secret-scan). */
+  secretFindings: SecretFinding[] = [];
+  /** Testo per cui l'avviso è già stato mostrato: un secondo clic senza modifiche invia comunque. */
+  private secretsWarnedFor: string | null = null;
+
+  /** true se bisogna fermarsi a mostrare l'avviso; false se si può inviare. */
+  private warnAboutSecrets(text: string): boolean {
+    const found = findSecrets(text);
+    if (found.length === 0 || this.secretsWarnedFor === text) {
+      this.secretFindings = found.length ? this.secretFindings : [];
+      return false;
+    }
+    this.secretFindings = found;
+    this.secretsWarnedFor = text;
+    return true;
+  }
+
   submitComment() {
     if (!this.article || this.submittingComment) return;
 
     const body = this.commentBody.trim();
 
     if (!body) return;
+    if (this.warnAboutSecrets(body)) return;
 
     this.submittingComment = true;
 
@@ -130,6 +151,7 @@ export class ArticleDetailComponent {
       next: (createdComment) => {
         this.comments = [createdComment, ...this.comments];
         this.commentBody = '';
+        this.secretFindings = [];
         this.submittingComment = false;
       },
       error: (err) => {

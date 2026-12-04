@@ -120,9 +120,10 @@
                 </small>
                 <button type="button" class="btn-dn btn-dn--primary"
                         [disabled]="submittingComment || !commentBody.trim()" (click)="submitComment()">
-                  {{ submittingComment ? 'Pubblicazione…' : 'Commenta' }}
+                  {{ submittingComment ? 'Pubblicazione…' : (secretFindings.length ? 'Commenta comunque' : 'Commenta') }}
                 </button>
               </div>
+              <app-secret-warning [findings]="secretFindings" action="commentare" />
             </div>
           </div>
         } @else {

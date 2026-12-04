@@ -55,6 +55,8 @@
         </div>
       </div>
 
+      <app-secret-warning [findings]="secretFindings" action="salvare" />
+
       <footer class="editor__actions">
         @if (error) {
           <p class="editor__error" role="alert">{{ error }}</p>
@@ -64,7 +66,7 @@
         }
         <button class="btn-dn btn-dn--ghost" type="button" (click)="cancel()">Annulla</button>
         <button class="btn-dn btn-dn--primary" type="submit" [disabled]="!canSave()">
-          {{ saving ? 'Salvataggio…' : 'Salva modifiche' }}
+          {{ saving ? 'Salvataggio…' : (secretFindings.length ? 'Salva comunque' : 'Salva modifiche') }}
         </button>
       </footer>
     </form>
