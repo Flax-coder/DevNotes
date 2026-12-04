@@ -16,7 +16,7 @@ COPY . .
 RUN npx ng build --configuration production
 
 # ---------- 2) runtime ----------
-FROM nginx:1.27-alpine
+FROM nginx:1.31-alpine
 
 # Indirizzi interni dei servizi: valori predefiniti per Docker Compose, sovrascrivibili.
 ENV BACKEND_URL=http://backend:8080 \
