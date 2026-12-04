@@ -5,7 +5,7 @@
 # =====================================================================
 
 # ---------- 1) build ----------
-FROM node:22-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
 
 # Prima solo package*.json: finché non cambiano, "npm ci" resta in cache.
