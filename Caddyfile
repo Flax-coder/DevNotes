@@ -1,0 +1,18 @@
+# Caddy: HTTPS automatico (Let's Encrypt) per il dominio in $DOMAIN, poi tutto a nginx (frontend).
+# Con DOMAIN=localhost usa un certificato locale suo: utile solo per provare.
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# HSTS: per un anno il browser userà solo HTTPS per questo sito.
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	# Non dire quale server siamo.
+	header -Server
+
+	reverse_proxy frontend:80
+}
+
+# www.dominio -> dominio
+www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}

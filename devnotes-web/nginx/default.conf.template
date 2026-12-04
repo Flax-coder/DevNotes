@@ -2,6 +2,12 @@
 # È un template: all'avvio l'immagine ufficiale di nginx sostituisce le ${VARIABILI}
 # con le variabili d'ambiente del container (BACKEND_URL, STORAGE_URL).
 
+# Il protocollo originale: dietro Caddy arriva in X-Forwarded-Proto (https); senza proxy è il nostro.
+map $http_x_forwarded_proto $forwarded_proto {
+    default $http_x_forwarded_proto;
+    ""      $scheme;
+}
+
 server {
     listen 80;
     server_name _;
@@ -28,7 +34,7 @@ server {
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Proto $forwarded_proto;
     }
 
     # Immagini -> MinIO (bucket "media", lettura pubblica)

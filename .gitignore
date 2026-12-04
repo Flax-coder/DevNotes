@@ -8,3 +8,5 @@ Thumbs.db
 
 # Valori locali per docker compose (il modello è .env.example)
 .env
+# Segreti di produzione (il modello è .env.production.example): solo sul server
+.env.production

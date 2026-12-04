@@ -186,6 +186,26 @@ cd devnotes-web && npm test        # frontend
 
 ---
 
+## 🚀 Deploy (production)
+
+The same `compose.yaml`, plus `compose.prod.yaml` on top of it:
+
+- **Caddy** in front of everything: automatic HTTPS (Let's Encrypt), HTTP → HTTPS redirect, HSTS. It is the only container reachable from the internet; nginx, the backend, MySQL and MinIO stay on Docker's internal network.
+- **No default secrets**: if a required variable is missing, `docker compose` refuses to start and says which one.
+- The backend connects with a **dedicated MySQL user** (not root); containers **restart automatically**; logs are **rotated** (about 30 MB per service).
+
+On a server with Docker (e.g. a small VPS), with the domain's DNS already pointing to it:
+
+```bash
+git clone https://github.com/Flax-coder/DevNotes.git && cd DevNotes
+cp .env.production.example .env.production   # fill in every value (secrets: openssl rand -base64 48)
+docker compose -f compose.yaml -f compose.prod.yaml --env-file .env.production up -d --build
+```
+
+Updating to a new version: `git pull`, then the same `up -d --build` command. `.env.production` never goes into the repository.
+
+---
+
 ## 📸 Screenshots
 
 ### 🌞 Light mode

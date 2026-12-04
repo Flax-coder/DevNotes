@@ -6,6 +6,7 @@
 # (MySQL 3306, MinIO 9000/9001, backend 8080, ng serve 4200).
 # Segreti: valori di sviluppo qui sotto; per altri ambienti usa un file .env
 # (vedi .env.example) o le variabili d'ambiente.
+# PRODUZIONE: insieme a compose.prod.yaml (HTTPS, segreti obbligatori), vedi quel file.
 # =====================================================================
 name: devnotes
 
@@ -58,8 +59,11 @@ services:
       S3_ACCESS_KEY: ${S3_ACCESS_KEY:-devnotes}
       S3_SECRET_KEY: ${S3_SECRET_KEY:-devnotes-minio-secret}
       S3_PUBLIC_BASE_URL: /media            # le immagini passano da nginx, stesso host
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
       MAIL_USERNAME: ${MAIL_USERNAME:-}
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-DevNotes <noreply@devnotes.local>}
       # Indirizzo del sito nei link delle email (recupero password)
       FRONTEND_BASE_URL: http://localhost:${WEB_PORT:-8100}
       LOG_JPA_LEVEL: INFO
