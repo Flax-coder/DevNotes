@@ -1,16 +1,14 @@
 package io.github.flaxcoder.devnotes.services;
 
+import java.io.IOException;
 import java.security.Principal;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
@@ -44,7 +42,8 @@ public class MinioImageServiceImpl implements ImageService {
   @Value("${storage.s3.public-base-url}")
   private String publicBaseUrl;
 
-  private static final Set<String> ALLOWED = Set.of("image/jpeg", "image/png", "image/webp");
+  /** Come il limite multipart di Spring (10 MB), ma con un messaggio chiaro. */
+  public static final long MAX_BYTES = 10L * 1024 * 1024;
 
   public MinioImageServiceImpl(ImageRepository imageRepository,
                                ArticleRepository articleRepository,
@@ -60,42 +59,46 @@ public class MinioImageServiceImpl implements ImageService {
     imageRepository.save(Image.builder().path(url).article(article).build());
   }
 
-  @Async
-  public CompletableFuture<String> saveImageOnCloud(MultipartFile file) throws Exception {
+  @Override
+  public String store(MultipartFile file) {
     if (file == null || file.isEmpty()) {
-      throw new IllegalArgumentException("File is empty");
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nessun file ricevuto");
+    }
+    if (file.getSize() > MAX_BYTES) {
+      throw new ResponseStatusException(HttpStatus.CONTENT_TOO_LARGE, "L'immagine supera i 10 MB");
     }
 
-    String contentType = file.getContentType();
-    if (contentType == null || !ALLOWED.contains(contentType)) {
-      throw new IllegalArgumentException("Formato non supportato: " + contentType);
-    }
-
-    String ext = switch (contentType) {
-      case "image/jpeg" -> "jpg";
-      case "image/png" -> "png";
-      case "image/webp" -> "webp";
-      default -> "bin";
-    };
-
-    String key = "articles/" + UUID.randomUUID() + "." + ext;
-
+    byte[] bytes;
     try {
-      PutObjectRequest req = PutObjectRequest.builder()
-          .bucket(bucket)
-          .key(key)
-          .contentType(contentType)
-          .build();
-
-      s3.putObject(req, RequestBody.fromBytes(file.getBytes()));
-
-      String url = publicBaseUrl + "/" + key;
-      return CompletableFuture.completedFuture(url);
-
-    } catch (Exception e) {
-      log.error("Upload su MinIO fallito (bucket {}, key {})", bucket, key, e);
-      return CompletableFuture.failedFuture(e);
+      bytes = file.getBytes();
+    } catch (IOException e) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "File non leggibile");
     }
+
+    ImageFiles.Format format = ImageFiles.detect(bytes);
+    if (format == null) {
+      throw new ResponseStatusException(HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+          "Formato non supportato: usa JPEG, PNG o WebP");
+    }
+    try {
+      bytes = ImageFiles.stripMetadata(bytes, format);
+    } catch (IllegalArgumentException e) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "L'immagine sembra danneggiata");
+    }
+
+    String key = "articles/" + UUID.randomUUID() + "." + format.extension;
+    try {
+      s3.putObject(PutObjectRequest.builder()
+              .bucket(bucket)
+              .key(key)
+              .contentType(format.contentType)
+              .build(),
+          RequestBody.fromBytes(bytes));
+    } catch (RuntimeException e) {
+      log.error("Upload su MinIO fallito (bucket {}, key {})", bucket, key, e);
+      throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Archivio immagini non raggiungibile, riprova");
+    }
+    return publicBaseUrl + "/" + key;
   }
 
   @Override
@@ -105,13 +108,7 @@ public class MinioImageServiceImpl implements ImageService {
 
       requireCanEditImages(article, principal);
 
-      String url;
-      try {
-          url = saveImageOnCloud(file).join();
-      } catch (Exception e) {
-          throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Upload fallito");
-      }
-
+      String url = store(file);
       saveImageOnDB(url, article);
 
       return ImageApiDto.builder().path(url).build();

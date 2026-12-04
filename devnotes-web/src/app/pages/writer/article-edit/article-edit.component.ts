@@ -114,8 +114,9 @@ export class ArticleEditComponent {
         this.uploading = false;
         this.refreshImages();
       },
-      error: () => {
-        this.error = 'Errore durante il caricamento delle immagini.';
+      error: (err) => {
+        // il server spiega il motivo (es. «L'immagine sembra danneggiata»)
+        this.error = err?.error?.message ?? 'Errore durante il caricamento delle immagini.';
         this.uploading = false;
       },
     });

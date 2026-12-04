@@ -167,12 +167,7 @@ public class ArticleService {
             for (MultipartFile f : file) {
                 if (f == null || f.isEmpty()) continue;
 
-                String url;
-                try {
-                    url = ((MinioImageServiceImpl) imageService).saveImageOnCloud(f).join();
-                } catch (Exception e) {
-                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Upload MinIO fallito", e);
-                }
+                String url = imageService.store(f);   // controllo formato e via i metadati
 
                 Image img = new Image();
                 img.setPath(url);

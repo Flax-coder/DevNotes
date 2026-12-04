@@ -1,6 +1,7 @@
 package io.github.flaxcoder.devnotes.services;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -37,9 +38,9 @@ class AvatarServiceTest {
     private static final String EMAIL = "mario@devnotes.it";
     private static final String BASE = "http://localhost:9000/media";
 
-    private static final byte[] PNG = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0};
-    private static final byte[] JPEG = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 0, 0};
-    private static final byte[] WEBP = {'R', 'I', 'F', 'F', 0, 0, 0, 0, 'W', 'E', 'B', 'P', 'V', 'P'};
+    private static final byte[] PNG = TestImages.png();
+    private static final byte[] JPEG = TestImages.jpeg();
+    private static final byte[] WEBP = TestImages.webpWithMetadata();
 
     @Mock UserRepository userRepository;
     @Mock S3Client s3;
@@ -105,6 +106,35 @@ class AvatarServiceTest {
 
         assertEquals(HttpStatus.UNSUPPORTED_MEDIA_TYPE, statusOf(() -> service.upload(EMAIL, file(svg, "image/png"))));
         verifyNoInteractions(s3, userRepository);
+    }
+
+    @Test
+    void salvaLaFotoSenzaMetadati() {
+        when(userRepository.findByEmail(EMAIL)).thenReturn(user);
+
+        service.upload(EMAIL, file(TestImages.jpegWithMetadata(false), "image/jpeg"));
+
+        ArgumentCaptor<RequestBody> body = ArgumentCaptor.forClass(RequestBody.class);
+        verify(s3).putObject(any(PutObjectRequest.class), body.capture());
+        String saved = TestImages.ascii(readAll(body.getValue()));
+        assertFalse(saved.contains("GPS"));
+        assertFalse(saved.contains("Mario"));
+    }
+
+    @Test
+    void rifiutaUnFileDanneggiato() {
+        byte[] broken = Arrays.copyOf(JPEG, JPEG.length / 2);
+
+        assertEquals(HttpStatus.BAD_REQUEST, statusOf(() -> service.upload(EMAIL, file(broken, "image/jpeg"))));
+        verifyNoInteractions(s3, userRepository);
+    }
+
+    private static byte[] readAll(RequestBody body) {
+        try (var in = body.contentStreamProvider().newStream()) {
+            return in.readAllBytes();
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
     }
 
     @Test

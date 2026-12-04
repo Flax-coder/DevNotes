@@ -13,6 +13,12 @@ public interface ImageService {
                                 Principal principal,
                                 MultipartFile file);
 
+    /**
+     * Controlla il file (formato dai primi byte, struttura integra), toglie i metadati
+     * e lo salva nel bucket. Restituisce l'URL pubblico. Errori: 400, 413 o 415.
+     */
+    String store(MultipartFile file);
+
     List<ImageApiDto> listByArticle(Long articleId);
 
     void delete(Long imageId,

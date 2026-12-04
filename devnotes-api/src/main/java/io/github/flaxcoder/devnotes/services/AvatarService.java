@@ -19,8 +19,7 @@ import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 /**
  * Foto profilo: caricamento, sostituzione e rimozione.
  *
- * Il formato si decide dai primi byte del file e non dal Content-Type dichiarato dal client,
- * che è facile da falsificare. Sono ammessi solo JPEG, PNG e WebP (niente SVG, che può contenere script).
+ * Formato e metadati: vedi {@link ImageFiles}.
  * I file stanno nel bucket sotto {@code avatars/}; quando la foto cambia, la vecchia viene cancellata.
  */
 @Service
@@ -63,10 +62,15 @@ public class AvatarService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "File non leggibile");
         }
 
-        ImageFormat format = ImageFormat.detect(bytes);
+        ImageFiles.Format format = ImageFiles.detect(bytes);
         if (format == null) {
             throw new ResponseStatusException(HttpStatus.UNSUPPORTED_MEDIA_TYPE,
                     "Formato non supportato: usa JPEG, PNG o WebP");
+        }
+        try {
+            bytes = ImageFiles.stripMetadata(bytes, format);   // il ritaglio nel browser li toglie già, qui per sicurezza
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "L'immagine sembra danneggiata");
         }
 
         User user = findUser(email);
@@ -106,33 +110,4 @@ public class AvatarService {
         return user;
     }
 
-    /** Formati ammessi, riconosciuti dalla "firma" all'inizio del file. */
-    enum ImageFormat {
-        JPEG("image/jpeg", "jpg"),
-        PNG("image/png", "png"),
-        WEBP("image/webp", "webp");
-
-        final String contentType;
-        final String extension;
-
-        ImageFormat(String contentType, String extension) {
-            this.contentType = contentType;
-            this.extension = extension;
-        }
-
-        static ImageFormat detect(byte[] b) {
-            if (startsWith(b, 0, 0xFF, 0xD8, 0xFF)) return JPEG;
-            if (startsWith(b, 0, 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A)) return PNG;
-            if (startsWith(b, 0, 'R', 'I', 'F', 'F') && startsWith(b, 8, 'W', 'E', 'B', 'P')) return WEBP;
-            return null;
-        }
-
-        private static boolean startsWith(byte[] b, int offset, int... signature) {
-            if (b.length < offset + signature.length) return false;
-            for (int i = 0; i < signature.length; i++) {
-                if ((b[offset + i] & 0xFF) != signature[i]) return false;
-            }
-            return true;
-        }
-    }
 }
