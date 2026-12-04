@@ -85,8 +85,10 @@ export class LoginComponent {
       .subscribe({
         next: () => this.router.navigateByUrl('/'),
         error: (err) => {
-          this.serverError =
-            err?.status === 401 ? 'Credenziali errate' : 'Errore durante il login';
+          if (err?.status === 401) this.serverError = 'Credenziali errate';
+          // 429: troppi tentativi, il messaggio del server dice tra quanti minuti riprovare
+          else if (err?.status === 429) this.serverError = err?.error?.message || 'Troppi tentativi: riprova più tardi';
+          else this.serverError = 'Errore durante il login';
         },
       });
   }

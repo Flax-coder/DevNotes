@@ -52,18 +52,21 @@ public class PasswordResetService {
     private final EmailService emailService;
     private final Clock clock;
     private final String frontendBaseUrl;
+    private final LoginProtection loginProtection;
 
     public PasswordResetService(UserRepository userRepository,
                                 PasswordResetTokenRepository tokenRepository,
                                 PasswordEncoder passwordEncoder,
                                 EmailService emailService,
                                 Clock clock,
-                                @Value("${app.frontend-base-url}") String frontendBaseUrl) {
+                                @Value("${app.frontend-base-url}") String frontendBaseUrl,
+                                LoginProtection loginProtection) {
         this.userRepository = userRepository;
         this.tokenRepository = tokenRepository;
         this.passwordEncoder = passwordEncoder;
         this.emailService = emailService;
         this.clock = clock;
+        this.loginProtection = loginProtection;
         this.frontendBaseUrl = frontendBaseUrl.endsWith("/")
                 ? frontendBaseUrl.substring(0, frontendBaseUrl.length() - 1)
                 : frontendBaseUrl;
@@ -108,6 +111,8 @@ public class PasswordResetService {
         userRepository.save(user);
 
         tokenRepository.deleteAllByUserId(user.getId());
+        // chi ha dimostrato di avere accesso all'email non resta bloccato dai tentativi falliti di altri
+        loginProtection.passwordReset(user.getEmail());
     }
 
     /** Ogni notte toglie i link scaduti: non servono più nemmeno per il limite di richieste. */

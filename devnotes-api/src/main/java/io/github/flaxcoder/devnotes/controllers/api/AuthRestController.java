@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,6 +25,8 @@ import io.github.flaxcoder.devnotes.models.User;
 import io.github.flaxcoder.devnotes.repositories.UserRepository;
 import io.github.flaxcoder.devnotes.services.AccountService;
 import io.github.flaxcoder.devnotes.services.CustomUserDetails;
+import io.github.flaxcoder.devnotes.services.LoginProtection;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
 @RestController
@@ -35,17 +38,20 @@ public class AuthRestController {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final AccountService accountService;
+    private final LoginProtection loginProtection;
 
     public AuthRestController(AuthenticationManager authenticationManager,
                                 JwtService jwtService,
                                 UserRepository userRepository,
                                 PasswordEncoder passwordEncoder,
-                                AccountService accountService) {
+                                AccountService accountService,
+                                LoginProtection loginProtection) {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.accountService = accountService;
+        this.loginProtection = loginProtection;
     }
 
     @GetMapping("/me")
@@ -73,16 +79,27 @@ public class AuthRestController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody LoginRequest body) {
+    public ResponseEntity<?> login(@RequestBody LoginRequest body, HttpServletRequest request) {
 
         if (body == null || body.email == null || body.password == null) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(Map.of("error", "Email e password richieste"));
         }
 
-        Authentication auth = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(body.email, body.password)
-        );
+        // Troppi errori recenti per questa email o da questo IP: 429 senza nemmeno guardare la password.
+        String ip = request.getRemoteAddr();
+        loginProtection.checkLogin(body.email, ip);
+
+        Authentication auth;
+        try {
+            auth = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(body.email, body.password)
+            );
+        } catch (AuthenticationException e) {
+            loginProtection.loginFailed(body.email, ip);
+            throw e;
+        }
+        loginProtection.loginSucceeded(body.email);
 
         Object principal = auth.getPrincipal();
         if (!(principal instanceof CustomUserDetails userDetails)) {

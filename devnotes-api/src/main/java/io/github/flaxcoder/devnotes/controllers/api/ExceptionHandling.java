@@ -43,7 +43,10 @@ public class ExceptionHandling {
             ResponseStatusException ex,
             HttpServletRequest req
     ) {
-        return respond(req, ex.getStatusCode(), ex.getReason());
+        // es. Retry-After sui 429 di LoginProtection
+        return ResponseEntity.status(ex.getStatusCode())
+                .headers(ex.getHeaders())
+                .body(base(req, ex.getStatusCode().value(), ex.getReason()));
     }
 
     /** Login con credenziali sbagliate (o utente inesistente): 401, senza dire quale delle due. */

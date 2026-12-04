@@ -44,6 +44,7 @@ class PasswordResetServiceTest {
     @Mock UserRepository userRepository;
     @Mock PasswordResetTokenRepository tokenRepository;
     @Mock EmailService emailService;
+    @Mock LoginProtection loginProtection;
 
     private final PasswordEncoder encoder = new BCryptPasswordEncoder();
     private PasswordResetService service;
@@ -52,7 +53,7 @@ class PasswordResetServiceTest {
     @BeforeEach
     void setUp() {
         service = new PasswordResetService(userRepository, tokenRepository, encoder, emailService,
-                Clock.fixed(NOW, ZoneOffset.UTC), "http://localhost:4200/");
+                Clock.fixed(NOW, ZoneOffset.UTC), "http://localhost:4200/", loginProtection);
         user = new User();
         user.setId(7L);
         user.setUsername("Mario");
@@ -126,6 +127,7 @@ class PasswordResetServiceTest {
         assertTrue(encoder.matches("nuova-password", user.getPassword()));
         verify(userRepository).save(user);
         verify(tokenRepository).deleteAllByUserId(7L);
+        verify(loginProtection).passwordReset(EMAIL);   // l'account si sblocca
     }
 
     @Test
