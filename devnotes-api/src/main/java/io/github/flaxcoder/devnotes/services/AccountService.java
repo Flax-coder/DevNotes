@@ -1,5 +1,8 @@
 package io.github.flaxcoder.devnotes.services;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -30,6 +33,7 @@ public class AccountService {
     private final ImageRepository imageRepository;
     private final CareerRequestRepository careerRequestRepository;
     private final PasswordEncoder passwordEncoder;
+    private final StoredFiles storedFiles;
 
     public AccountService(UserRepository userRepository,
                           ArticleRepository articleRepository,
@@ -37,7 +41,8 @@ public class AccountService {
                           ArticleReactionRepository reactionRepository,
                           ImageRepository imageRepository,
                           CareerRequestRepository careerRequestRepository,
-                          PasswordEncoder passwordEncoder) {
+                          PasswordEncoder passwordEncoder,
+                          StoredFiles storedFiles) {
         this.userRepository = userRepository;
         this.articleRepository = articleRepository;
         this.commentRepository = commentRepository;
@@ -45,6 +50,7 @@ public class AccountService {
         this.imageRepository = imageRepository;
         this.careerRequestRepository = careerRequestRepository;
         this.passwordEncoder = passwordEncoder;
+        this.storedFiles = storedFiles;
     }
 
     @Transactional
@@ -111,14 +117,18 @@ public class AccountService {
     /**
      * Elimina l'utente e tutto ciò che lo riguarda, nell'ordine imposto dalle chiavi esterne:
      * reazioni e commenti (suoi e sui suoi articoli), immagini dei suoi articoli, articoli,
-     * richieste di ruolo, infine l'utente (users_roles si svuota in automatico).
+     * richieste di ruolo, infine l'utente (users_roles e follows si svuotano in automatico).
      * Usato anche dal pannello admin.
      *
-     * Nota: i file delle immagini restano nel bucket MinIO; vengono tolte solo le righe del DB.
+     * La cancellazione è definitiva: anche i file (immagini delle note e foto profilo) vengono
+     * tolti dal bucket, appena il database conferma.
      */
     @Transactional
     public void deleteUserAndContent(User u) {
         Long id = u.getId();
+
+        List<String> files = new ArrayList<>(imageRepository.findPathsOnArticlesOf(id));
+        if (u.getAvatarUrl() != null) files.add(u.getAvatarUrl());
 
         reactionRepository.deleteAllInvolvingUser(id);
         commentRepository.deleteAllInvolvingUser(id);
@@ -127,6 +137,8 @@ public class AccountService {
         careerRequestRepository.deleteAllByUserId(id);
 
         userRepository.delete(u);
+
+        storedFiles.deleteAfterCommit(files);
     }
 
     /**

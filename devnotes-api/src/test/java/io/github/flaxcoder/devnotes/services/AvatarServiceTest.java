@@ -49,7 +49,8 @@ class AvatarServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new AvatarService(userRepository, s3, "media", BASE);
+        // StoredFiles vero sullo stesso S3 finto: senza transazione cancella subito
+        service = new AvatarService(userRepository, s3, new StoredFiles(s3, "media", BASE), "media", BASE);
         user = new User();
         user.setId(7L);
         user.setEmail(EMAIL);

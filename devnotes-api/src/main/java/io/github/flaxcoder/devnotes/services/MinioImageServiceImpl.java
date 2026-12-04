@@ -1,6 +1,5 @@
 package io.github.flaxcoder.devnotes.services;
 
-import java.io.IOException;
 import java.security.Principal;
 import java.util.List;
 import java.util.Set;
@@ -25,7 +24,6 @@ import io.github.flaxcoder.devnotes.utils.SecurityUtils;
 
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
-import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
 import jakarta.transaction.Transactional;
@@ -38,6 +36,7 @@ public class MinioImageServiceImpl implements ImageService {
   private final ImageRepository imageRepository;
   private final ArticleRepository articleRepository;
   private final S3Client s3;
+  private final StoredFiles storedFiles;
 
   @Value("${storage.s3.bucket}")
   private String bucket;
@@ -49,10 +48,12 @@ public class MinioImageServiceImpl implements ImageService {
 
   public MinioImageServiceImpl(ImageRepository imageRepository,
                                ArticleRepository articleRepository,
-                               S3Client s3) {
+                               S3Client s3,
+                               StoredFiles storedFiles) {
     this.imageRepository = imageRepository;
     this.articleRepository = articleRepository;
     this.s3 = s3;
+    this.storedFiles = storedFiles;
   }
 
   public void saveImageOnDB(String url, Article article) {
@@ -95,24 +96,6 @@ public class MinioImageServiceImpl implements ImageService {
       log.error("Upload su MinIO fallito (bucket {}, key {})", bucket, key, e);
       return CompletableFuture.failedFuture(e);
     }
-  }
-
-  @Async
-  @Transactional
-  public void deleteImage(String imagePath) throws IOException {
-    if (imagePath == null || imagePath.isBlank()) return;
-
-    imageRepository.deleteByPath(imagePath);
-
-    String prefix = publicBaseUrl.endsWith("/") ? publicBaseUrl : publicBaseUrl + "/";
-    String key = imagePath.startsWith(prefix) ? imagePath.substring(prefix.length()) : imagePath;
-
-    DeleteObjectRequest del = DeleteObjectRequest.builder()
-        .bucket(bucket)
-        .key(key)
-        .build();
-
-    s3.deleteObject(del);
   }
 
   @Override
@@ -166,10 +149,8 @@ public class MinioImageServiceImpl implements ImageService {
       }
       imageRepository.delete(img);
 
-      try {
-          deleteImage(path);
-      } catch (Exception e) {
-      }
+      // il file sparisce solo se la cancellazione della riga va a buon fine
+      storedFiles.deleteAfterCommit(path);
   }
 
   /** Solo l'autore dell'articolo o un ADMIN possono aggiungere/rimuovere immagini. */

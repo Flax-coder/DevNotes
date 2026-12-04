@@ -49,6 +49,7 @@ class AccountServiceTest {
     @Mock ArticleReactionRepository reactionRepository;
     @Mock ImageRepository imageRepository;
     @Mock CareerRequestRepository careerRequestRepository;
+    @Mock StoredFiles storedFiles;
 
     private final PasswordEncoder encoder = new BCryptPasswordEncoder();
     private AccountService service;
@@ -57,7 +58,7 @@ class AccountServiceTest {
     @BeforeEach
     void setUp() {
         service = new AccountService(userRepository, articleRepository, commentRepository,
-                reactionRepository, imageRepository, careerRequestRepository, encoder);
+                reactionRepository, imageRepository, careerRequestRepository, encoder, storedFiles);
 
         user = new User();
         user.setId(7L);
@@ -254,6 +255,26 @@ class AccountServiceTest {
             order.verify(articleRepository).deleteAllByAuthor(7L);
             order.verify(careerRequestRepository).deleteAllByUserId(7L);
             order.verify(userRepository).delete(user);
+        }
+
+        @Test
+        void cancellaAncheIFileDelleNoteELaFotoProfiloDopoLeRighe() {
+            user.setAvatarUrl("http://localhost:9000/media/avatars/7-foto.png");
+            when(imageRepository.findPathsOnArticlesOf(7L)).thenReturn(List.of(
+                    "http://localhost:9000/media/articles/a.png",
+                    "http://localhost:9000/media/articles/b.jpg"));
+
+            service.deleteMe(EMAIL, PASSWORD);
+
+            // gli URL si leggono prima di cancellare le righe; i file si cancellano dopo l'utente
+            InOrder order = inOrder(imageRepository, userRepository, storedFiles);
+            order.verify(imageRepository).findPathsOnArticlesOf(7L);
+            order.verify(imageRepository).deleteAllOnArticlesOf(7L);
+            order.verify(userRepository).delete(user);
+            order.verify(storedFiles).deleteAfterCommit(List.of(
+                    "http://localhost:9000/media/articles/a.png",
+                    "http://localhost:9000/media/articles/b.jpg",
+                    "http://localhost:9000/media/avatars/7-foto.png"));
         }
     }
 }

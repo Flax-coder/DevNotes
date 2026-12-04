@@ -29,6 +29,7 @@ import io.github.flaxcoder.devnotes.models.ReactionType;
 import io.github.flaxcoder.devnotes.models.User;
 import io.github.flaxcoder.devnotes.repositories.ArticleRepository;
 import io.github.flaxcoder.devnotes.repositories.CommentRepository;
+import io.github.flaxcoder.devnotes.repositories.ImageRepository;
 import io.github.flaxcoder.devnotes.repositories.ArticleReactionRepository;
 import io.github.flaxcoder.devnotes.repositories.UserRepository;
 
@@ -41,6 +42,8 @@ class ArticleServiceTest {
     @Mock ArticleReactionRepository reactionRepository;
     @Mock CommentRepository commentRepository;
     @Mock TagService tagService;
+    @Mock ImageRepository imageRepository;
+    @Mock StoredFiles storedFiles;
 
     private ArticleService service;
     private User autore;
@@ -50,7 +53,7 @@ class ArticleServiceTest {
     @BeforeEach
     void setUp() {
         service = new ArticleService(userRepository, articleRepository, imageService,
-                reactionRepository, commentRepository, tagService);
+                reactionRepository, commentRepository, tagService, imageRepository, storedFiles);
 
         autore = new User();
         autore.setId(1L);

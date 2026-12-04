@@ -1,8 +1,10 @@
 package io.github.flaxcoder.devnotes.repositories;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import io.github.flaxcoder.devnotes.models.User;
 
 public interface UserRepository extends JpaRepository<User, Long> {
@@ -14,4 +16,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
     /** Gli handle sono salvati in minuscolo: cercarli già normalizzati (Handles.normalize). */
     Optional<User> findByHandle(String handle);
     boolean existsByHandle(String handle);
+
+    /** Foto profilo in uso (pulizia dei file orfani). */
+    @Query("select u.avatarUrl from User u where u.avatarUrl is not null")
+    List<String> findAllAvatarUrls();
 }

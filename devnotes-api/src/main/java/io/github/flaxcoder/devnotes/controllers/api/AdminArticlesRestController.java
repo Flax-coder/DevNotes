@@ -11,15 +11,23 @@ import io.github.flaxcoder.devnotes.dtos.api.ArticleApiDto;
 import io.github.flaxcoder.devnotes.dtos.api.UpdateAdminArticleRequest;
 import io.github.flaxcoder.devnotes.models.Article;
 import io.github.flaxcoder.devnotes.repositories.ArticleRepository;
+import io.github.flaxcoder.devnotes.repositories.ImageRepository;
+import io.github.flaxcoder.devnotes.services.StoredFiles;
 
 @RestController
 @RequestMapping("/api/admin/articles")
 public class AdminArticlesRestController {
 
     private final ArticleRepository articleRepository;
+    private final ImageRepository imageRepository;
+    private final StoredFiles storedFiles;
 
-    public AdminArticlesRestController(ArticleRepository articleRepository) {
+    public AdminArticlesRestController(ArticleRepository articleRepository,
+                                       ImageRepository imageRepository,
+                                       StoredFiles storedFiles) {
         this.articleRepository = articleRepository;
+        this.imageRepository = imageRepository;
+        this.storedFiles = storedFiles;
     }
 
     @GetMapping
@@ -67,7 +75,9 @@ public class AdminArticlesRestController {
         if (!articleRepository.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Articolo non trovato");
         }
-        articleRepository.deleteById(id);
+        List<String> files = imageRepository.findPathsByArticleId(id);
+        articleRepository.deleteById(id);   // transazione propria: quando ritorna è già confermata
+        storedFiles.deleteAfterCommit(files);
     }
 
     private ArticleApiDto toDto(Object r) {

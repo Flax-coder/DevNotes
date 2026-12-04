@@ -28,6 +28,7 @@ import io.github.flaxcoder.devnotes.models.Tag;
 import io.github.flaxcoder.devnotes.models.User;
 import io.github.flaxcoder.devnotes.repositories.ArticleRepository;
 import io.github.flaxcoder.devnotes.repositories.CommentRepository;
+import io.github.flaxcoder.devnotes.repositories.ImageRepository;
 import io.github.flaxcoder.devnotes.repositories.ArticleReactionRepository;
 import io.github.flaxcoder.devnotes.repositories.UserRepository;
 import io.github.flaxcoder.devnotes.utils.SecurityUtils;
@@ -42,19 +43,25 @@ public class ArticleService {
     private final ArticleReactionRepository reactionRepository;
     private final CommentRepository commentRepository;
     private final TagService tagService;
+    private final ImageRepository imageRepository;
+    private final StoredFiles storedFiles;
 
     public ArticleService(UserRepository userRepository,
                           ArticleRepository articleRepository,
                           ImageService imageService,
                           ArticleReactionRepository reactionRepository,
                           CommentRepository commentRepository,
-                          TagService tagService) {
+                          TagService tagService,
+                          ImageRepository imageRepository,
+                          StoredFiles storedFiles) {
         this.userRepository = userRepository;
         this.articleRepository = articleRepository;
         this.imageService = imageService;
         this.reactionRepository = reactionRepository;
         this.commentRepository = commentRepository;
         this.tagService = tagService;
+        this.imageRepository = imageRepository;
+        this.storedFiles = storedFiles;
     }
 
     private ArticleApiDto toApiDto(Article a) {
@@ -209,6 +216,7 @@ public class ArticleService {
         return toApiDto(saved);
     }
 
+    @Transactional
     public void deleteMine(Long id, Principal principal) {
 
         User user = getUser(principal);
@@ -219,7 +227,9 @@ public class ArticleService {
                 .orElseThrow(() ->
                         new ResponseStatusException(HttpStatus.NOT_FOUND));
 
+        List<String> files = imageRepository.findPathsByArticleId(a.getId());
         articleRepository.delete(a);
+        storedFiles.deleteAfterCommit(files);
     }
 
 
