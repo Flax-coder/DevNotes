@@ -1,5 +1,6 @@
 package io.github.flaxcoder.devnotes.controllers.api;
 
+import io.github.flaxcoder.devnotes.services.ContentLimits;
 import java.security.Principal;
 
 import org.springframework.http.HttpStatus;
@@ -20,6 +21,7 @@ import jakarta.validation.constraints.Size;
 @RequestMapping("/api/career-requests")
 public class CareerRequestRestController {
 
+    private final ContentLimits contentLimits;
     private final CareerRequestService careerRequestService;
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
@@ -27,8 +29,10 @@ public class CareerRequestRestController {
     public CareerRequestRestController(
             CareerRequestService careerRequestService,
             UserRepository userRepository,
-            RoleRepository roleRepository
+            RoleRepository roleRepository,
+            ContentLimits contentLimits
     ) {
+        this.contentLimits = contentLimits;
         this.careerRequestService = careerRequestService;
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
@@ -46,6 +50,7 @@ public class CareerRequestRestController {
     public void create(@Valid @RequestBody CreateCareerRequestDto dto, Principal principal) {
         User user = userRepository.findByEmail(principal.getName());
         if (user == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        contentLimits.check(principal, ContentLimits.Action.CAREER_REQUEST);
 
         String raw = dto.roleName().trim().toUpperCase();
         String dbRoleName = raw.startsWith("ROLE_") ? raw : "ROLE_" + raw;

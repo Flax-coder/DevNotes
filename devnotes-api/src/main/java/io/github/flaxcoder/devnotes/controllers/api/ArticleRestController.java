@@ -1,5 +1,6 @@
 package io.github.flaxcoder.devnotes.controllers.api;
 
+import io.github.flaxcoder.devnotes.services.ContentLimits;
 import java.security.Principal;
 import java.util.List;
 
@@ -21,10 +22,12 @@ import io.github.flaxcoder.devnotes.services.ArticleService;
 @RequestMapping("/api/articles")
 public class ArticleRestController {
 
+    private final ContentLimits contentLimits;
     private final ArticleService articleService;
     private final UserRepository userRepository;
 
-    public ArticleRestController(ArticleService articleService, UserRepository userRepository) {
+    public ArticleRestController(ArticleService articleService, UserRepository userRepository, ContentLimits contentLimits) {
+        this.contentLimits = contentLimits;
         this.articleService = articleService;
         this.userRepository = userRepository;
     }
@@ -42,6 +45,8 @@ public class ArticleRestController {
             // "tagNames" e non "tags": un parametro "tags" verrebbe legato a Article.tags (Set<Tag>)
             @RequestParam(name = "tagNames", required = false) String tagNames
     ) {
+        contentLimits.check(principal, ContentLimits.Action.NOTE_CREATE);
+        contentLimits.check(principal, ContentLimits.Action.IMAGE, countFiles(file));
         return articleService.create(article, principal, file, tagNames);
     }
 
@@ -73,7 +78,14 @@ public class ArticleRestController {
         // Assente = tag invariati; vuoto = nessun tag. Le immagini si gestiscono da /images.
         @RequestParam(name = "tagNames", required = false) String tagNames
     ) {
+        contentLimits.check(principal, ContentLimits.Action.NOTE_EDIT);
         return articleService.updateMine(id, article, principal, tagNames);
+    }
+
+    private static int countFiles(MultipartFile[] files) {
+        int n = 0;
+        if (files != null) for (MultipartFile f : files) if (f != null && !f.isEmpty()) n++;
+        return n;
     }
 
     @DeleteMapping("/{id}")

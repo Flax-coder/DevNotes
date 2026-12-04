@@ -1,5 +1,6 @@
 package io.github.flaxcoder.devnotes.controllers.api;
 
+import io.github.flaxcoder.devnotes.services.ContentLimits;
 import java.security.Principal;
 import java.time.Instant;
 import java.util.HashMap;
@@ -32,6 +33,7 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/users/me")
 public class UserMeRestController {
 
+    private final ContentLimits contentLimits;
     private final UserRepository userRepository;
     private final ArticleRepository articleRepository;
     private final ArticleReactionRepository reactionRepository;
@@ -50,7 +52,9 @@ public class UserMeRestController {
                                 AvatarService avatarService,
                                 SessionService sessionService,
                                 JwtService jwtService,
-                                CustomUserDetailsService userDetailsService) {
+                                CustomUserDetailsService userDetailsService,
+                                ContentLimits contentLimits) {
+        this.contentLimits = contentLimits;
         this.userRepository = userRepository;
         this.articleRepository = articleRepository;
         this.reactionRepository = reactionRepository;
@@ -135,6 +139,7 @@ public class UserMeRestController {
     /** Carica o sostituisce la foto profilo (JPEG, PNG o WebP, max 2 MB). */
     @PostMapping(path = "/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public Map<String, String> uploadAvatar(@RequestParam("file") MultipartFile file, Principal principal) {
+        contentLimits.check(principal, ContentLimits.Action.AVATAR);
         return Map.of("avatarUrl", avatarService.upload(principal.getName(), file));
     }
 

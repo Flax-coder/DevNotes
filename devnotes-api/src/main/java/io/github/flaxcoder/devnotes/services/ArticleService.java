@@ -163,6 +163,10 @@ public class ArticleService {
 
         Article saved = articleRepository.save(article);
 
+        if (file != null && file.length > ContentLimits.MAX_IMAGES_PER_NOTE) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Una nota può avere al massimo " + ContentLimits.MAX_IMAGES_PER_NOTE + " immagini");
+        }
         if (file != null && file.length > 0) {
             for (MultipartFile f : file) {
                 if (f == null || f.isEmpty()) continue;

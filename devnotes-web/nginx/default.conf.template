@@ -8,6 +8,24 @@ map $http_x_forwarded_proto $forwarded_proto {
     ""      $scheme;
 }
 
+# IP vero del visitatore. In produzione davanti c'è Caddy, quindi nginx vede l'IP di Caddy:
+# ci si fida dell'X-Forwarded-For solo se arriva da una rete privata (i container), e si
+# prende l'ultimo indirizzo che non è privato. Senza questo, i limiti qui sotto
+# scatterebbero per tutti insieme.
+set_real_ip_from 10.0.0.0/8;
+set_real_ip_from 172.16.0.0/12;
+set_real_ip_from 192.168.0.0/16;
+set_real_ip_from 127.0.0.1;
+real_ip_header X-Forwarded-For;
+real_ip_recursive on;
+
+# Limite generale di richieste per IP, prima ancora del backend (che ha i suoi limiti per account).
+# api: 10 al secondo, con una tolleranza di 40 per i picchi normali (una pagina ne fa diverse insieme).
+# auth: 1 al secondo con tolleranza 10, in aggiunta ai limiti di login e registrazione del backend.
+limit_req_zone $binary_remote_addr zone=api:10m rate=10r/s;
+limit_req_zone $binary_remote_addr zone=auth:10m rate=1r/s;
+limit_req_status 429;
+
 server {
     listen 80;
     server_name _;
@@ -24,8 +42,18 @@ server {
     # "^~": questi prefissi vincono sulle regole con espressione regolare più sotto
     # (altrimenti /media/foto.png finirebbe nella regola dei file statici -> 404).
 
+    # Risposta dei limiti di nginx: JSON come gli errori del backend, così il frontend mostra il messaggio.
+    location @too_many_requests {
+        default_type application/json;
+        add_header Retry-After 1 always;
+        return 429 '{"status":429,"message":"Troppe richieste: rallenta un attimo e riprova"}';
+    }
+
     # API -> backend Spring Boot (stesso host del frontend: niente CORS)
+    # Al backend arriva solo l'IP vero, già ricavato sopra (niente catene di X-Forwarded-For falsificabili).
     location ^~ /api/ {
+        limit_req zone=api burst=40 nodelay;
+        error_page 429 = @too_many_requests;
         include /etc/nginx/snippets/security-headers.conf;
         # Spring Security manda già alcuni di questi header: teniamo solo quelli di nginx.
         proxy_hide_header X-Content-Type-Options;
@@ -33,7 +61,21 @@ server {
         proxy_pass ${BACKEND_URL};
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $forwarded_proto;
+    }
+
+    # Login, registrazione, recupero password: limite più stretto (stesse impostazioni di /api/).
+    location ^~ /api/auth/ {
+        limit_req zone=auth burst=10 nodelay;
+        error_page 429 = @too_many_requests;
+        include /etc/nginx/snippets/security-headers.conf;
+        proxy_hide_header X-Content-Type-Options;
+        proxy_hide_header X-Frame-Options;
+        proxy_pass ${BACKEND_URL};
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
         proxy_set_header X-Forwarded-Proto $forwarded_proto;
     }
 

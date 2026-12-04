@@ -1,5 +1,6 @@
 package io.github.flaxcoder.devnotes.controllers.api;
 
+import io.github.flaxcoder.devnotes.services.ContentLimits;
 import java.security.Principal;
 import java.util.List;
 
@@ -18,19 +19,23 @@ import io.github.flaxcoder.devnotes.services.FollowService;
 @RequestMapping("/api/users")
 public class FollowRestController {
 
+    private final ContentLimits contentLimits;
     private final FollowService followService;
 
-    public FollowRestController(FollowService followService) {
+    public FollowRestController(FollowService followService, ContentLimits contentLimits) {
+        this.contentLimits = contentLimits;
         this.followService = followService;
     }
 
     @PostMapping("/{handle}/follow")
     public FollowStateDto follow(@PathVariable String handle, Principal principal) {
+        contentLimits.check(principal, ContentLimits.Action.FOLLOW);
         return followService.follow(handle, principal);
     }
 
     @DeleteMapping("/{handle}/follow")
     public FollowStateDto unfollow(@PathVariable String handle, Principal principal) {
+        contentLimits.check(principal, ContentLimits.Action.FOLLOW);
         return followService.unfollow(handle, principal);
     }
 

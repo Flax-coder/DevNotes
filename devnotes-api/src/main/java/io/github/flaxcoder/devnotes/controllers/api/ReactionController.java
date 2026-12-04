@@ -1,5 +1,6 @@
 package io.github.flaxcoder.devnotes.controllers.api;
 
+import io.github.flaxcoder.devnotes.services.ContentLimits;
 import java.security.Principal;
 import java.util.List;
 
@@ -26,10 +27,12 @@ import io.github.flaxcoder.devnotes.services.ReactionService;
 @RequestMapping("/api/articles/{articleId}/reactions")
 public class ReactionController {
 
+    private final ContentLimits contentLimits;
     private final ReactionService reactionService;
     private final UserRepository userRepository;
 
-    public ReactionController(ReactionService reactionService, UserRepository userRepository) {
+    public ReactionController(ReactionService reactionService, UserRepository userRepository, ContentLimits contentLimits) {
+        this.contentLimits = contentLimits;
         this.reactionService = reactionService;
         this.userRepository = userRepository;
     }
@@ -41,12 +44,16 @@ public class ReactionController {
 
     @PutMapping("/{type}")
     public List<ReactionCountDto> add(@PathVariable Long articleId, @PathVariable ReactionType type, Principal principal) {
-        return reactionService.add(articleId, type, currentUser(principal));
+        User user = currentUser(principal);
+        contentLimits.check(principal, ContentLimits.Action.REACTION);
+        return reactionService.add(articleId, type, user);
     }
 
     @DeleteMapping("/{type}")
     public List<ReactionCountDto> remove(@PathVariable Long articleId, @PathVariable ReactionType type, Principal principal) {
-        return reactionService.remove(articleId, type, currentUser(principal));
+        User user = currentUser(principal);
+        contentLimits.check(principal, ContentLimits.Action.REACTION);
+        return reactionService.remove(articleId, type, user);
     }
 
     private User currentUser(Principal principal) {

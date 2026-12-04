@@ -1,5 +1,6 @@
 package io.github.flaxcoder.devnotes.controllers.api;
 
+import io.github.flaxcoder.devnotes.services.ContentLimits;
 import java.security.Principal;
 import java.util.List;
 
@@ -19,10 +20,12 @@ import jakarta.validation.Valid;
 @RequestMapping("/api")
 public class CommentController {
 
+    private final ContentLimits contentLimits;
     private final CommentService commentService;
     private final UserRepository userRepository;
 
-    public CommentController(CommentService commentService, UserRepository userRepository) {
+    public CommentController(CommentService commentService, UserRepository userRepository, ContentLimits contentLimits) {
+        this.contentLimits = contentLimits;
         this.commentService = commentService;
         this.userRepository = userRepository;
     }
@@ -43,6 +46,7 @@ public class CommentController {
         if (user == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
+        contentLimits.check(principal, ContentLimits.Action.COMMENT);
 
         CommentApiDto created = commentService.createComment(articleId, request.body(), user);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);

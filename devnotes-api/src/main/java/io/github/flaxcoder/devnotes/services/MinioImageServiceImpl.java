@@ -107,6 +107,10 @@ public class MinioImageServiceImpl implements ImageService {
           .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
       requireCanEditImages(article, principal);
+      if (imageRepository.findByArticleId(articleId).size() >= ContentLimits.MAX_IMAGES_PER_NOTE) {
+          throw new ResponseStatusException(HttpStatus.CONFLICT,
+                  "Una nota può avere al massimo " + ContentLimits.MAX_IMAGES_PER_NOTE + " immagini");
+      }
 
       String url = store(file);
       saveImageOnDB(url, article);

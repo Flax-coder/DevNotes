@@ -1,5 +1,6 @@
 package io.github.flaxcoder.devnotes.controllers.api;
 
+import io.github.flaxcoder.devnotes.services.ContentLimits;
 import java.security.Principal;
 import java.util.List;
 
@@ -20,9 +21,11 @@ import io.github.flaxcoder.devnotes.services.ImageService;
 @RequestMapping("/api")
 public class ImageRestController {
 
+  private final ContentLimits contentLimits;
   private final ImageService imageService;
 
-  public ImageRestController(ImageService imageService) {
+  public ImageRestController(ImageService imageService, ContentLimits contentLimits) {
+    this.contentLimits = contentLimits;
     this.imageService = imageService;
   }
 
@@ -36,6 +39,7 @@ public class ImageRestController {
       Principal principal,
       @RequestParam("file") MultipartFile file
   ) {
+    contentLimits.check(principal, ContentLimits.Action.IMAGE);
     return imageService.uploadToArticle(articleId, principal, file);
   }
 
