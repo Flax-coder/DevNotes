@@ -165,6 +165,7 @@ public class EmailVerificationService {
         }
         user.setEmail(newEmail);
         user.setEmailVerifiedAt(clock.instant());
+        SessionService.revokeAll(user);   // si rientra con la nuova email su ogni dispositivo
         userRepository.save(user);
         tokenRepository.deleteAllByUserId(user.getId());
         resetTokenRepository.deleteAllByUserId(user.getId());   // i link di recupero erano per la vecchia email

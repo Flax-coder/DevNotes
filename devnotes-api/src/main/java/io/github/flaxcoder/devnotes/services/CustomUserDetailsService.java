@@ -34,7 +34,8 @@ public class CustomUserDetailsService implements UserDetailsService {
             user.getUsername(),
             user.getEmail(),
             user.getPassword(),
-            mapRolesAuthorities(user.getRoles())
+            mapRolesAuthorities(user.getRoles()),
+            user.getTokenVersion()
         );
     }
     

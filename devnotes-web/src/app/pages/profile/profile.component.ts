@@ -40,6 +40,7 @@ export class ProfileComponent implements OnInit {
 
   /** Email con cui è stato caricato il profilo: serve per capire se l'utente la sta cambiando. */
   private originalEmail = '';
+  signingOut = false;
 
   readonly handleRules = HANDLE_RULES;
 
@@ -174,6 +175,10 @@ export class ProfileComponent implements OnInit {
         this.saving = false;
 
         this.success = 'Modifiche salvate.';
+        if (res.token) {
+          this.auth.replaceToken(res.token);
+          this.success = 'Modifiche salvate. Password cambiata: gli altri dispositivi dovranno accedere di nuovo.';
+        }
         // Nuova email: vale solo dopo il link inviato a quell'indirizzo, fino ad allora resta la vecchia.
         if (res.emailChangePending) {
           this.success = `Modifiche salvate. Ti abbiamo mandato un link a ${payload.email}: `
@@ -246,6 +251,19 @@ export class ProfileComponent implements OnInit {
       error: (err) => {
         this.avatarBusy.set(false);
         this.avatarError.set(err?.error?.message || 'Rimozione non riuscita.');
+      },
+    });
+  }
+
+  /** "Esci da tutti i dispositivi": chiude ogni sessione aperta, anche questa. */
+  signOutEverywhere(): void {
+    if (this.signingOut) return;
+    this.signingOut = true;
+    this.auth.signOutEverywhere().subscribe({
+      next: () => this.router.navigate(['/login'], { queryParams: { signedOutEverywhere: 1 } }),
+      error: (err) => {
+        this.signingOut = false;
+        this.error = err?.error?.message || 'Non è stato possibile chiudere le sessioni, riprova.';
       },
     });
   }

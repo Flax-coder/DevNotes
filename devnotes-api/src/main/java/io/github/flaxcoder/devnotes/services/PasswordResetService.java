@@ -103,6 +103,8 @@ public class PasswordResetService {
         user.setPassword(passwordEncoder.encode(newPassword));
         // il link è arrivato all'email: se l'account non era ancora confermato, ora lo è
         if (user.getEmailVerifiedAt() == null) user.setEmailVerifiedAt(clock.instant());
+        // chi era entrato con la vecchia password viene buttato fuori da ogni dispositivo
+        SessionService.revokeAll(user);
         userRepository.save(user);
 
         tokenRepository.deleteAllByUserId(user.getId());

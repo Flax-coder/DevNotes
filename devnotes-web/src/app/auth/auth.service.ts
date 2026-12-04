@@ -94,9 +94,39 @@ export class AuthService {
     return this.http.post<void>(`${environment.apiBaseUrl}/api/auth/email/resend`, { email });
   }
 
+  /** Chiude la sessione solo in questo browser (token scaduto o annullato, account eliminato...). */
   logout() {
       this.state$.next({ token: null, roles: [] });
       sessionStorage.removeItem(LS_KEY);
+  }
+
+  /**
+   * Logout scelto dall'utente: il server annulla questo token (chi l'avesse copiato non può più usarlo),
+   * gli altri dispositivi restano dentro. La sessione locale si chiude subito, senza aspettare il server.
+   */
+  signOut(): void {
+    const token = this.getToken();
+    this.logout();
+    if (!token) return;
+    this.http
+      .post<void>(`${environment.apiBaseUrl}/api/users/me/logout`, null, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      .subscribe({ error: () => {} });   // token già scaduto o annullato: niente da fare
+  }
+
+  /** "Esci da tutti i dispositivi": il server annulla ogni sessione, compresa questa. */
+  signOutEverywhere() {
+    return this.http
+      .post<void>(`${environment.apiBaseUrl}/api/users/me/logout-all`, null)
+      .pipe(tap(() => this.logout()));
+  }
+
+  /** Dopo un cambio password il server annulla le altre sessioni e manda un token nuovo per questa. */
+  replaceToken(token: string): void {
+    const next: AuthState = { ...this.state$.value, token, expiresAt: readTokenExpiry(token) };
+    this.state$.next(next);
+    sessionStorage.setItem(LS_KEY, JSON.stringify(next));
   }
 
   getToken(): string | null {

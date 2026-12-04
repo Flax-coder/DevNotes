@@ -1,6 +1,7 @@
 package io.github.flaxcoder.devnotes.controllers.api;
 
 import java.security.Principal;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,6 +21,11 @@ import io.github.flaxcoder.devnotes.repositories.ArticleReactionRepository;
 import io.github.flaxcoder.devnotes.repositories.UserRepository;
 import io.github.flaxcoder.devnotes.services.AccountService;
 import io.github.flaxcoder.devnotes.services.AvatarService;
+import io.github.flaxcoder.devnotes.services.CustomUserDetailsService;
+import io.github.flaxcoder.devnotes.services.SessionService;
+import io.github.flaxcoder.devnotes.config.JwtAuthFilter;
+import io.github.flaxcoder.devnotes.config.JwtService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
 @RestController
@@ -32,19 +38,28 @@ public class UserMeRestController {
     private final CommentRepository commentRepository;
     private final AccountService accountService;
     private final AvatarService avatarService;
+    private final SessionService sessionService;
+    private final JwtService jwtService;
+    private final CustomUserDetailsService userDetailsService;
 
     public UserMeRestController(UserRepository userRepository,
                                 ArticleRepository articleRepository,
                                 ArticleReactionRepository reactionRepository,
                                 CommentRepository commentRepository,
                                 AccountService accountService,
-                                AvatarService avatarService) {
+                                AvatarService avatarService,
+                                SessionService sessionService,
+                                JwtService jwtService,
+                                CustomUserDetailsService userDetailsService) {
         this.userRepository = userRepository;
         this.articleRepository = articleRepository;
         this.reactionRepository = reactionRepository;
         this.commentRepository = commentRepository;
         this.accountService = accountService;
         this.avatarService = avatarService;
+        this.sessionService = sessionService;
+        this.jwtService = jwtService;
+        this.userDetailsService = userDetailsService;
     }
 
     @GetMapping
@@ -80,11 +95,34 @@ public class UserMeRestController {
      * Aggiorna il profilo. Per cambiare email o password serve {@code currentPassword}.
      * Se l'email cambia risponde {@code emailChangePending: true}: la nuova email vale solo dopo
      * aver aperto il link inviato a quell'indirizzo; fino ad allora resta quella vecchia.
+     * Se cambia la password, le altre sessioni non valgono più e la risposta porta un
+     * {@code token} nuovo per questo dispositivo, che così resta dentro.
      */
     @PutMapping
     public Map<String, Object> update(@Valid @RequestBody UpdateMeRequest dto, Principal principal) {
         AccountService.UpdateResult result = accountService.updateMe(principal.getName(), dto);
-        return Map.of("ok", true, "emailChangePending", result.emailChangePending());
+        Map<String, Object> res = new HashMap<>();
+        res.put("ok", true);
+        res.put("emailChangePending", result.emailChangePending());
+        if (result.sessionsRevoked()) {
+            res.put("token", jwtService.generateToken(userDetailsService.loadUserByUsername(principal.getName())));
+        }
+        return res;
+    }
+
+    /** Logout: annulla il token di questo dispositivo (gli altri restano dentro). */
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(HttpServletRequest request) {
+        sessionService.revoke((String) request.getAttribute(JwtAuthFilter.TOKEN_ID_ATTRIBUTE),
+                (Instant) request.getAttribute(JwtAuthFilter.TOKEN_EXPIRES_ATTRIBUTE));
+        return ResponseEntity.noContent().build();
+    }
+
+    /** "Esci da tutti i dispositivi": annulla ogni sessione aperta, compresa questa. */
+    @PostMapping("/logout-all")
+    public ResponseEntity<Void> logoutAll(Principal principal) {
+        accountService.revokeAllSessions(principal.getName());
+        return ResponseEntity.noContent().build();
     }
 
     /** Elimina il proprio account e i contenuti collegati; richiede la password attuale. */

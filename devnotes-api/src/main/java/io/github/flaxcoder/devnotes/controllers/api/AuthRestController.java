@@ -119,20 +119,7 @@ public class AuthRestController {
                     "message", "Conferma prima la tua email: apri il link che ti abbiamo inviato"));
         }
 
-        Object principal = auth.getPrincipal();
-        if (!(principal instanceof CustomUserDetails userDetails)) {
-            var roles = auth.getAuthorities().stream()
-                    .map(GrantedAuthority::getAuthority)
-                    .toList();
-
-            String token = jwtService.generateToken((org.springframework.security.core.userdetails.UserDetails) principal);
-
-            return ResponseEntity.ok(Map.of(
-                    "token", token,
-                    "roles", roles
-            ));
-        }
-
+        CustomUserDetails userDetails = (CustomUserDetails) auth.getPrincipal();
         String token = jwtService.generateToken(userDetails);
 
         List<String> roles = userDetails.getAuthorities().stream()
@@ -175,11 +162,6 @@ public class AuthRestController {
         }
 
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(Map.of("ok", true));
-    }
-
-    @PostMapping("/logout")
-    public Map<String, Object> logout() {
-        return Map.of("ok", true);
     }
 }
 

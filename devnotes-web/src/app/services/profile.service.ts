@@ -19,8 +19,11 @@ export type UpdateMeRequest = {
   currentPassword?: string;
 };
 
-/** emailChangePending: è partito il link di conferma alla nuova email, che per ora non cambia. */
-export type UpdateMeResponse = { ok: boolean; emailChangePending: boolean };
+/**
+ * emailChangePending: è partito il link di conferma alla nuova email, che per ora non cambia.
+ * token: presente se è cambiata la password (le altre sessioni non valgono più, questa sì con il token nuovo).
+ */
+export type UpdateMeResponse = { ok: boolean; emailChangePending: boolean; token?: string };
 
 @Injectable({ providedIn: 'root' })
 export class ProfileService {

@@ -35,6 +35,10 @@ public class User {
     /** Quando l'utente ha confermato l'email (V10). Null = account non ancora attivo. */
     @Column(name = "email_verified_at")
     private java.time.Instant emailVerifiedAt;
+
+    /** Versione delle sessioni (V11): aumentarla annulla tutti i token di login già emessi. */
+    @Column(name = "token_version", nullable = false)
+    private int tokenVersion;
     /** Data di iscrizione: la valorizza il database (DEFAULT CURRENT_TIMESTAMP). */
     @Column(name = "created_at", insertable = false, updatable = false)
     private LocalDateTime createdAt;

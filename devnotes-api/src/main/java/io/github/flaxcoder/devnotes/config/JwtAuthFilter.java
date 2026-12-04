@@ -1,21 +1,21 @@
 package io.github.flaxcoder.devnotes.config;
 
 import java.io.IOException;
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import io.github.flaxcoder.devnotes.services.CustomUserDetails;
 import io.github.flaxcoder.devnotes.services.CustomUserDetailsService;
+import io.github.flaxcoder.devnotes.services.SessionService;
+import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -28,10 +28,16 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final CustomUserDetailsService userDetailsService;
+    private final SessionService sessionService;
 
-    public JwtAuthFilter(JwtService jwtService, CustomUserDetailsService userDetailsService) {
+    public static final String TOKEN_ID_ATTRIBUTE = "devnotes.jwt.id";
+    public static final String TOKEN_EXPIRES_ATTRIBUTE = "devnotes.jwt.expires";
+
+    public JwtAuthFilter(JwtService jwtService, CustomUserDetailsService userDetailsService,
+                         SessionService sessionService) {
         this.jwtService = jwtService;
         this.userDetailsService = userDetailsService;
+        this.sessionService = sessionService;
     }
 
     @Override
@@ -58,9 +64,9 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         String token = authHeader.substring(7);
 
-        String email;
+        Claims claims;
         try {
-            email = jwtService.extractUsername(token);
+            claims = jwtService.parse(token);
         } catch (Exception e) {
             // Token scaduto, firmato con un altro segreto o malformato: la richiesta prosegue
             // come anonima e Spring Security risponde 401 dove serve il login.
@@ -69,9 +75,10 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             return;
         }
 
+        String email = claims.getSubject();
         if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
 
-            UserDetails userDetails;
+            CustomUserDetails userDetails;
             try {
                 userDetails = userDetailsService.loadUserByUsername(email);
             } catch (UsernameNotFoundException e) {
@@ -81,24 +88,24 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 return;
             }
 
-            if (jwtService.isTokenValid(token, userDetails)) {
+            // Versione delle sessioni cambiata (password, email, "esci da tutti") o logout fatto
+            // con questo token: non vale più.
+            if (jwtService.isTokenValid(claims, userDetails) && !sessionService.isRevoked(claims.getId())) {
 
-                List<String> roles = jwtService.extractRoles(token);
-
-                var authorities = roles.stream()
-                        .map(r -> r.startsWith("ROLE_") ? r : "ROLE_" + r)
-                        .map(SimpleGrantedAuthority::new)
-                        .toList();
-
+                // I ruoli si leggono dal database, non dal token: se un admin ne toglie uno
+                // l'effetto è immediato.
                 UsernamePasswordAuthenticationToken authToken =
                         new UsernamePasswordAuthenticationToken(
                                 userDetails,
                                 null,
-                                authorities
+                                userDetails.getAuthorities()
                         );
 
                 authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(authToken);
+                // per il logout: quale token annullare e fino a quando
+                request.setAttribute(TOKEN_ID_ATTRIBUTE, claims.getId());
+                request.setAttribute(TOKEN_EXPIRES_ATTRIBUTE, claims.getExpiration().toInstant());
             }
         }
 

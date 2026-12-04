@@ -17,6 +17,8 @@ public class CustomUserDetails implements UserDetails {
     private String email;
     private String password;
     private Collection<? extends GrantedAuthority> authorities;
+    /** Versione delle sessioni dell'utente: il token deve riportare la stessa. */
+    private int tokenVersion;
 
     @Override
     public boolean isAccountNonExpired() {
@@ -59,6 +61,10 @@ public class CustomUserDetails implements UserDetails {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public int getTokenVersion() {
+        return tokenVersion;
     }
 
     public String getFullname() {

@@ -24,8 +24,11 @@ import io.github.flaxcoder.devnotes.utils.Handles;
 @Service
 public class AccountService {
 
-    /** Esito della modifica del profilo: emailChangePending = è partito il link di conferma alla nuova email. */
-    public record UpdateResult(boolean emailChangePending) {}
+    /**
+     * Esito della modifica del profilo: emailChangePending = è partito il link di conferma alla nuova email;
+     * sessionsRevoked = password cambiata, le altre sessioni non valgono più (serve un token nuovo).
+     */
+    public record UpdateResult(boolean emailChangePending, boolean sessionsRevoked) {}
 
     private final UserRepository userRepository;
     private final ArticleRepository articleRepository;
@@ -93,6 +96,8 @@ public class AccountService {
             u.setPassword(passwordEncoder.encode(dto.password));
             // eventuali link di recupero ancora aperti non devono più funzionare
             resetTokenRepository.deleteAllByUserId(u.getId());
+            // e chi era entrato con la vecchia password viene buttato fuori da ogni dispositivo
+            SessionService.revokeAll(u);
         }
 
         userRepository.save(u);
@@ -100,7 +105,15 @@ public class AccountService {
         // La nuova email vale solo dopo il link inviato a quell'indirizzo (e al vecchio arriva un avviso).
         // Se è già di un altro account non parte niente, ma la risposta è la stessa.
         if (emailChanged) emailVerificationService.requestEmailChange(u, newEmail);
-        return new UpdateResult(emailChanged);
+        return new UpdateResult(emailChanged, passwordChanged);
+    }
+
+    /** "Esci da tutti i dispositivi". */
+    @Transactional
+    public void revokeAllSessions(String currentEmail) {
+        User u = findUser(currentEmail);
+        SessionService.revokeAll(u);
+        userRepository.save(u);
     }
 
     @Transactional

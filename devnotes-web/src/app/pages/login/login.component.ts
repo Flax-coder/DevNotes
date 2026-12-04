@@ -53,6 +53,9 @@ export class LoginComponent {
       if (p.get('passwordReset') === '1') {
         this.success = 'Password aggiornata. Accedi con la nuova password.';
       }
+      if (p.get('signedOutEverywhere') === '1') {
+        this.success = 'Hai chiuso le sessioni su tutti i dispositivi. Accedi di nuovo per continuare.';
+      }
       if (p.get('expired') === '1') {
         this.success = 'La sessione è scaduta: accedi di nuovo per continuare.';
       }

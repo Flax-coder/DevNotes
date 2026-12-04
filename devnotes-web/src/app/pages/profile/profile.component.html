@@ -129,6 +129,19 @@
       </div>
     </form>
 
+    <section class="panel section" aria-labelledby="s-sessions">
+      <h2 id="s-sessions" class="section__title">Dispositivi</h2>
+      <div class="danger__row">
+        <p class="section__intro">
+          Hai usato DevNotes su un computer che non è tuo, o temi che qualcuno sia entrato nel tuo account?
+          Chiudi tutte le sessioni aperte, compresa questa.
+        </p>
+        <button type="button" class="btn-dn" [disabled]="signingOut" (click)="signOutEverywhere()">
+          {{ signingOut ? 'Uscita…' : 'Esci da tutti i dispositivi' }}
+        </button>
+      </div>
+    </section>
+
     <section class="panel section danger" aria-labelledby="s-danger">
       <h2 id="s-danger" class="section__title">Elimina account</h2>
       @if (!confirmingDelete) {
