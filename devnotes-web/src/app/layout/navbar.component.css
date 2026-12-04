@@ -105,3 +105,10 @@
   .write__label { display: none; }
   .write { width: 36px; padding: 0; }
 }
+
+/* Telefoni stretti (≈390 px), da non collegati: "Accedi" e "Registrati" devono stare nello schermo. */
+@media (max-width: 420px) {
+  .topbar__inner { gap: 6px; }
+  .actions { gap: 4px; }
+  .auth-btn { padding-left: 10px; padding-right: 10px; }
+}

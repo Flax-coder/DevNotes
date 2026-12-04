@@ -9,6 +9,16 @@
       }
     </nav>
 
+    <nav class="types" aria-label="Filtra per tipo di nota">
+      <a class="type" routerLink="/" [class.type--on]="!type" [attr.aria-current]="!type ? 'page' : null">Tutte</a>
+      @for (t of noteTypes; track t.type) {
+        <a class="type" routerLink="/" [queryParams]="{ tipo: t.type }" [class.type--on]="type === t.type"
+           [attr.aria-current]="type === t.type ? 'page' : null" [title]="t.hint">
+          <span aria-hidden="true">{{ t.emoji }}</span> {{ t.label }}
+        </a>
+      }
+    </nav>
+
     @if (loading) {
       <div class="skeleton"></div>
       <div class="skeleton"></div>
@@ -23,8 +33,13 @@
         <app-post-card [article]="a" />
       } @empty {
         <div class="panel empty-state">
-          <strong>Ancora nessun articolo.</strong>
-          Scrivi il primo: racconta qualcosa che hai imparato di recente.
+          @if (type) {
+            <strong>Nessuna nota "{{ typeLabel() }}" per ora.</strong>
+            <a routerLink="/">Guarda tutte le note</a> oppure scrivi tu la prima.
+          } @else {
+            <strong>Ancora nessun articolo.</strong>
+            Scrivi il primo: racconta qualcosa che hai imparato di recente.
+          }
         </div>
       }
 

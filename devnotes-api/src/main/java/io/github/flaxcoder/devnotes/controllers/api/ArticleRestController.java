@@ -12,6 +12,7 @@ import org.springframework.web.server.ResponseStatusException;
 import io.github.flaxcoder.devnotes.dtos.api.ArticleApiDto;
 import io.github.flaxcoder.devnotes.dtos.api.PageDto;
 import io.github.flaxcoder.devnotes.models.Article;
+import io.github.flaxcoder.devnotes.models.NoteType;
 import io.github.flaxcoder.devnotes.models.User;
 import io.github.flaxcoder.devnotes.repositories.UserRepository;
 import io.github.flaxcoder.devnotes.services.ArticleService;
@@ -44,13 +45,14 @@ public class ArticleRestController {
         return articleService.create(article, principal, file, tagNames);
     }
 
-    /** Home: articoli pubblicati, paginati (?page=0&size=10). La ricerca è su /search. */
+    /** Home: articoli pubblicati, paginati (?page=0&size=10), facoltativamente di un tipo (&type=BUG_FIX). La ricerca è su /search. */
     @GetMapping
     public PageDto<ArticleApiDto> list(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) NoteType type
     ) {
-        return articleService.readPublishedPage(page, size);
+        return articleService.readPublishedPage(page, size, type);
     }
 
     @GetMapping("/mine")

@@ -30,8 +30,9 @@ export class ArticlesService {
   constructor(private http: HttpClient) {}
 
   /** Home: articoli pubblicati di tutti, una pagina alla volta. */
-  getPage(page = 0, size = 10): Observable<Page<ArticleApiDto>> {
-    const params = new HttpParams().set('page', page).set('size', size);
+  getPage(page = 0, size = 10, type: NoteType | null = null): Observable<Page<ArticleApiDto>> {
+    let params = new HttpParams().set('page', page).set('size', size);
+    if (type) params = params.set('type', type);
     return this.http.get<Page<ArticleApiDto>>(this.articlesUrl, { params });
   }
 

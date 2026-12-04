@@ -98,6 +98,9 @@ public interface ArticleRepository extends ListCrudRepository<Article, Long> {
   /** Home: una pagina di articoli in un certo stato, dal più recente. */
   Page<Article> findByStatusOrderByCreatedAtDescIdDesc(ArticleStatus status, Pageable pageable);
 
+  /** Home filtrata per tipo di nota (es. solo i bug risolti). */
+  Page<Article> findByStatusAndNoteTypeOrderByCreatedAtDescIdDesc(ArticleStatus status, NoteType noteType, Pageable pageable);
+
   /** Feed: articoli pubblicati dall'utente stesso e da chi segue, dal più recente. */
   @Query(value = """
       SELECT a FROM Article a

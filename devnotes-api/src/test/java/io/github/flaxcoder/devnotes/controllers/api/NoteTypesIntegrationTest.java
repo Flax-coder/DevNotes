@@ -50,8 +50,12 @@ class NoteTypesIntegrationTest {
     }
 
     private MockMultipartHttpServletRequestBuilder newNote(String noteType) {
+        return newNote(noteType, "titolo");
+    }
+
+    private MockMultipartHttpServletRequestBuilder newNote(String noteType, String title) {
         var req = multipart("/api/articles");
-        req.param("title", "titolo").param("subtitle", "sottotitolo").param("body", "testo");
+        req.param("title", title).param("subtitle", "sottotitolo").param("body", "testo");
         if (noteType != null) req.param("noteType", noteType);
         req.with(user(author.getEmail()));
         return req;
@@ -89,6 +93,23 @@ class NoteTypesIntegrationTest {
                 .andExpect(jsonPath("$.noteType").value("PROJECT"));
 
         assertEquals(NoteType.PROJECT, articleRepository.findById(id).orElseThrow().getNoteType());
+    }
+
+    @Test
+    void laHomeFiltraPerTipo() throws Exception {
+        String title = "bug " + author.getHandle();
+        mvc.perform(newNote("BUG_FIX", title));
+        mvc.perform(newNote("GUIDE"));
+
+        mvc.perform(get("/api/articles").param("type", "BUG_FIX").param("size", "50"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[?(@.noteType != 'BUG_FIX')]").isEmpty())
+                .andExpect(jsonPath("$.items[?(@.title == '" + title + "')]").isNotEmpty());
+    }
+
+    @Test
+    void homeConTipoSconosciuto400() throws Exception {
+        mvc.perform(get("/api/articles").param("type", "PIPPO")).andExpect(status().isBadRequest());
     }
 
     @Test

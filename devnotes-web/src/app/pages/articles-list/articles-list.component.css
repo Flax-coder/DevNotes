@@ -1,0 +1,37 @@
+/* Senza min-width: 0 la colonna si allargherebbe quanto la riga di pillole (che non va a capo). */
+.stream__list { min-width: 0; }
+
+/* Filtro per tipo di nota: una riga di pillole, scorrevole in orizzontale sugli schermi stretti. */
+.types {
+  display: flex;
+  gap: 6px;
+  margin: -4px 0 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.types::-webkit-scrollbar { display: none; }
+
+.type {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.12s, border-color 0.12s, color 0.12s;
+}
+.type:hover { background: var(--card-2); color: var(--text); }
+.type--on,
+.type--on:hover {
+  border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 600;
+}

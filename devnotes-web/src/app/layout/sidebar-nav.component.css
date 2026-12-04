@@ -49,15 +49,6 @@
   line-height: 20px;
 }
 
-.sidenav__footer {
-  margin-top: 18px;
-  padding: 12px 10px 0;
-  border-top: 1px solid var(--border);
-  font-size: 0.8rem;
-}
-.sidenav__footer a { color: var(--muted); text-decoration: none; }
-.sidenav__footer a:hover { color: var(--primary); }
-
 /* Mobile: pannello che scorre da sinistra sotto l'header */
 @media (max-width: 860px) {
   :host {

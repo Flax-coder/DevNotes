@@ -22,6 +22,7 @@ import io.github.flaxcoder.devnotes.dtos.api.PageDto;
 import io.github.flaxcoder.devnotes.models.Article;
 import io.github.flaxcoder.devnotes.models.ArticleStatus;
 import io.github.flaxcoder.devnotes.models.Image;
+import io.github.flaxcoder.devnotes.models.NoteType;
 import io.github.flaxcoder.devnotes.models.ReactionType;
 import io.github.flaxcoder.devnotes.models.Tag;
 import io.github.flaxcoder.devnotes.models.User;
@@ -263,10 +264,12 @@ public class ArticleService {
     /** Massimo numero di articoli per pagina, qualunque cosa chieda il client. */
     public static final int MAX_PAGE_SIZE = 50;
 
-    /** Home: articoli pubblicati di tutti, una pagina alla volta (con reazioni e commenti). */
-    public PageDto<ArticleApiDto> readPublishedPage(int page, int size) {
-        Page<Article> result = articleRepository
-                .findByStatusOrderByCreatedAtDescIdDesc(ArticleStatus.PUBLISHED, pageRequest(page, size));
+    /** Home: articoli pubblicati di tutti, una pagina alla volta (con reazioni e commenti); noteType null = tutti i tipi. */
+    public PageDto<ArticleApiDto> readPublishedPage(int page, int size, NoteType noteType) {
+        Page<Article> result = noteType == null
+                ? articleRepository.findByStatusOrderByCreatedAtDescIdDesc(ArticleStatus.PUBLISHED, pageRequest(page, size))
+                : articleRepository.findByStatusAndNoteTypeOrderByCreatedAtDescIdDesc(
+                        ArticleStatus.PUBLISHED, noteType, pageRequest(page, size));
         return PageDto.of(result, withCounts(result.getContent()));
     }
 
