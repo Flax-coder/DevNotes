@@ -1,0 +1,2 @@
+# Gli script shell girano su Linux: sempre fine riga LF, anche se il repository viene clonato su Windows
+*.sh text eol=lf
