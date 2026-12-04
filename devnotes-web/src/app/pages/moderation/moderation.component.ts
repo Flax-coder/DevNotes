@@ -6,22 +6,45 @@ import { ArticleApiDto } from '../../models/article-api';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { timeAgo } from '../../utils/time';
 import { NoteTypeBadgeComponent } from '../../shared/note-type-badge/note-type-badge.component';
+import { ReportAction, ReportGroup, ReportsService } from '../../services/reports.service';
+
+type Tab = 'REPORTS' | ArticleStatus;
 
 /**
- * Moderazione a posteriori (MODERATOR / ADMIN): gli articoli escono subito,
- * qui si possono nascondere e ripristinare.
+ * Moderazione a posteriori (MODERATOR / ADMIN): gli articoli escono subito.
+ * Qui si gestiscono le segnalazioni e si nascondono o ripristinano le note.
  */
 @Component({
   selector: 'app-moderation',
   standalone: true,
   imports: [CommonModule, RouterModule, IconComponent, NoteTypeBadgeComponent],
   templateUrl: './moderation.component.html',
+  styles: [`
+    .report-row { align-items: flex-start; }
+    .report-row__kind {
+      display: inline-flex; align-items: center; gap: 6px; margin-bottom: 4px;
+      color: var(--danger); font-size: 0.78rem; font-weight: 600;
+    }
+    .report-row__excerpt {
+      margin: 6px 0 0; padding: 6px 10px; border-left: 3px solid var(--border);
+      background: var(--card-2); border-radius: var(--radius-sm); font-size: 0.86rem; overflow-wrap: anywhere;
+    }
+    .report-row__reason {
+      padding: 1px 8px; border: 1px solid var(--border); border-radius: 999px; font-size: 0.76rem;
+    }
+    .report-row__note { margin: 6px 0 0; color: var(--muted); font-size: 0.84rem; font-style: italic; overflow-wrap: anywhere; }
+  `],
 })
 export class ModerationComponent implements OnInit {
   private articles = inject(ArticlesService);
+  private reportsService = inject(ReportsService);
 
-  /** Scheda attiva: articoli pubblicati (da eventualmente nascondere) o nascosti (da ripristinare). */
-  tab: ArticleStatus = 'PUBLISHED';
+  /** Scheda attiva: segnalazioni, articoli pubblicati (da eventualmente nascondere) o nascosti (da ripristinare). */
+  tab: Tab = 'REPORTS';
+
+  reports: ReportGroup[] = [];
+  /** Contenuti segnalati su cui è in corso un'azione ("ARTICLE-12", "COMMENT-5"). */
+  busyReports = new Set<string>();
 
   loading = false;
   error = '';
@@ -33,7 +56,7 @@ export class ModerationComponent implements OnInit {
     this.load();
   }
 
-  showTab(tab: ArticleStatus): void {
+  showTab(tab: Tab): void {
     if (this.tab === tab) return;
     this.tab = tab;
     this.load();
@@ -43,6 +66,21 @@ export class ModerationComponent implements OnInit {
     this.loading = true;
     this.error = '';
     this.items = [];
+    this.reports = [];
+
+    if (this.tab === 'REPORTS') {
+      this.reportsService.open().subscribe({
+        next: (res) => {
+          this.reports = res ?? [];
+          this.loading = false;
+        },
+        error: () => {
+          this.error = 'Errore nel caricamento delle segnalazioni';
+          this.loading = false;
+        },
+      });
+      return;
+    }
 
     this.articles.getForModeration(this.tab).subscribe({
       next: (res) => {
@@ -58,6 +96,28 @@ export class ModerationComponent implements OnInit {
 
   when(date: string | null | undefined): string {
     return timeAgo(date);
+  }
+
+  reportKey(r: ReportGroup): string {
+    return `${r.type}-${r.targetId}`;
+  }
+
+  /** Decisione su un contenuto segnalato; se va a buon fine sparisce dall'elenco. */
+  resolve(r: ReportGroup, action: ReportAction): void {
+    if (action === 'DELETE' && !confirm('Eliminare definitivamente questo commento?')) return;
+    const key = this.reportKey(r);
+    this.busyReports.add(key);
+    this.error = '';
+    this.reportsService.resolve(r.type, r.targetId, action).subscribe({
+      next: () => {
+        this.reports = this.reports.filter((x) => this.reportKey(x) !== key);
+        this.busyReports.delete(key);
+      },
+      error: (err) => {
+        this.error = err?.error?.message || 'Errore: segnalazione non gestita';
+        this.busyReports.delete(key);
+      },
+    });
   }
 
   hide(id: number): void {

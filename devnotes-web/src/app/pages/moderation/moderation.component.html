@@ -2,11 +2,13 @@
   <header class="mgmt__head">
     <div>
       <h1 class="page-head__title">Moderazione</h1>
-      <p class="mgmt__intro">Gli articoli escono subito: qui nascondi quelli non adatti alla community e, se serve, li ripristini.</p>
+      <p class="mgmt__intro">Gli articoli escono subito: qui valuti le segnalazioni, nascondi le note non adatte alla community e, se serve, le ripristini.</p>
     </div>
   </header>
 
-  <nav class="tabs" role="tablist" aria-label="Stato degli articoli">
+  <nav class="tabs" role="tablist" aria-label="Moderazione">
+    <button type="button" role="tab" class="tab-btn" [class.active]="tab === 'REPORTS'"
+            [attr.aria-selected]="tab === 'REPORTS'" (click)="showTab('REPORTS')">Segnalazioni</button>
     <button type="button" role="tab" class="tab-btn" [class.active]="tab === 'PUBLISHED'"
             [attr.aria-selected]="tab === 'PUBLISHED'" (click)="showTab('PUBLISHED')">Pubblicati</button>
     <button type="button" role="tab" class="tab-btn" [class.active]="tab === 'HIDDEN'"
@@ -19,6 +21,51 @@
 
   @if (loading) {
     <div class="skeleton"></div>
+  } @else if (tab === 'REPORTS') {
+    @if (reports.length === 0) {
+      <div class="panel empty-state"><strong>Nessuna segnalazione da valutare.</strong></div>
+    } @else {
+      <ul class="panel rows">
+        @for (r of reports; track reportKey(r)) {
+          <li class="lrow report-row">
+            <div class="lrow__main">
+              <span class="report-row__kind">
+                <app-icon name="flag" [size]="14" />
+                {{ r.type === 'ARTICLE' ? 'Nota' : 'Commento' }} ·
+                {{ r.count === 1 ? '1 segnalazione' : r.count + ' segnalazioni' }} · {{ when(r.lastReportedAt) }}
+              </span>
+              <a class="lrow__title" [routerLink]="['/articles', r.articleId]"
+                 [fragment]="r.type === 'COMMENT' ? 'commenti' : undefined">{{ r.articleTitle }}</a>
+              @if (r.excerpt) {
+                <blockquote class="report-row__excerpt">{{ r.excerpt }}</blockquote>
+              }
+              <div class="lrow__meta">
+                @if (r.authorHandle) {
+                  <a class="lrow__author" [routerLink]="['/u', r.authorHandle]">&#64;{{ r.authorHandle }}</a>
+                }
+                @for (reason of r.reasons; track reason.reason) {
+                  <span class="report-row__reason">{{ reason.label }}{{ reason.count > 1 ? ' ×' + reason.count : '' }}</span>
+                }
+              </div>
+              @for (n of r.notes; track $index) {
+                <p class="report-row__note">«{{ n }}»</p>
+              }
+            </div>
+            <div class="lrow__actions">
+              <button type="button" class="btn-dn btn-dn--ghost" [disabled]="busyReports.has(reportKey(r))"
+                      (click)="resolve(r, 'DISMISS')">Ignora</button>
+              @if (r.type === 'ARTICLE') {
+                <button type="button" class="btn-dn btn-dn--danger-ghost" [disabled]="busyReports.has(reportKey(r))"
+                        (click)="resolve(r, 'HIDE')">Nascondi nota</button>
+              } @else {
+                <button type="button" class="btn-dn btn-dn--danger-ghost" [disabled]="busyReports.has(reportKey(r))"
+                        (click)="resolve(r, 'DELETE')">Elimina commento</button>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    }
   } @else if (items.length === 0) {
     <div class="panel empty-state">
       <strong>{{ tab === 'HIDDEN' ? 'Nessun articolo nascosto.' : 'Nessun articolo pubblicato.' }}</strong>

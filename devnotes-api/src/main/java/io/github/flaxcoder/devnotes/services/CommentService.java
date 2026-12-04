@@ -61,9 +61,9 @@ public class CommentService {
         Comment comment = commentRepository.findById(commentId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
-        // L'autore del commento può cancellarlo; un admin può moderarlo.
+        // L'autore del commento può cancellarlo; moderatori e admin possono moderarlo.
         boolean allowed = SecurityUtils.isSameUser(comment.getUser(), principal)
-                || SecurityUtils.hasAnyRole(principal, "ROLE_ADMIN");
+                || SecurityUtils.hasAnyRole(principal, "ROLE_ADMIN", "ROLE_MODERATOR");
 
         if (!allowed) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,

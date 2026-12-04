@@ -1,0 +1,49 @@
+<button type="button" [class]="compact() ? 'report-link' : 'action'" (click)="open()"
+        [attr.aria-label]="type() === 'ARTICLE' ? 'Segnala questa nota' : 'Segnala questo commento'">
+  <app-icon name="flag" [size]="compact() ? 14 : 18" />
+  Segnala
+</button>
+
+<dialog #dialog class="report-dialog" aria-labelledby="report-title">
+  <form class="report-dialog__body" (ngSubmit)="send()">
+    <h2 id="report-title" class="report-dialog__title">
+      {{ type() === 'ARTICLE' ? 'Segnala questa nota' : 'Segnala questo commento' }}
+    </h2>
+
+    @if (done()) {
+      <p class="report-dialog__done" role="status">{{ done() }}</p>
+      <div class="report-dialog__actions">
+        <button type="button" class="btn-dn btn-dn--primary" (click)="close()">Chiudi</button>
+      </div>
+    } @else {
+      <p class="report-dialog__intro">Cosa c'è che non va? La segnalazione arriva ai moderatori; l'autore non saprà chi l'ha inviata.</p>
+
+      <fieldset class="report-dialog__reasons">
+        <legend class="visually-hidden">Motivo</legend>
+        @for (r of reasons; track r.value) {
+          <label class="report-dialog__reason">
+            <input type="radio" name="reason" [value]="r.value" [(ngModel)]="reason" />
+            {{ r.label }}
+          </label>
+        }
+      </fieldset>
+
+      <label class="field__label" for="report-note">
+        Dettagli {{ reason === 'OTHER' ? '' : '(facoltativi)' }}
+      </label>
+      <textarea id="report-note" class="form-control" rows="3" maxlength="500" name="note" [(ngModel)]="note"
+                placeholder="Es. in quale punto, o perché"></textarea>
+
+      @if (error()) {
+        <p class="report-dialog__error" role="alert">{{ error() }}</p>
+      }
+
+      <div class="report-dialog__actions">
+        <button type="button" class="btn-dn btn-dn--ghost" (click)="close()">Annulla</button>
+        <button type="submit" class="btn-dn btn-dn--danger" [disabled]="!reason || sending()">
+          {{ sending() ? 'Invio…' : 'Invia segnalazione' }}
+        </button>
+      </div>
+    }
+  </form>
+</dialog>

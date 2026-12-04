@@ -98,6 +98,9 @@
           <button type="button" class="action" (click)="scrollToComments()">
             <app-icon name="comment" [size]="18" /> Commenti <span class="action__count">{{ comments.length }}</span>
           </button>
+          @if (auth.isLoggedIn() && !isMine()) {
+            <app-report-button class="article__report" type="ARTICLE" [targetId]="article.id" />
+          }
         </footer>
       </article>
 
@@ -148,6 +151,9 @@
                     }
                     @if (c.createdAt) {
                       <span class="muted">· {{ when(c.createdAt) }}</span>
+                    }
+                    @if (canReportComment(c)) {
+                      <app-report-button class="comment__report" type="COMMENT" [targetId]="c.id" [compact]="true" />
                     }
                   </div>
                   <!-- Commenti: Markdown ridotto (niente titoli, immagini, tabelle) -->

@@ -22,11 +22,12 @@ import { PublicProfileDto } from '../../models/public-profile';
 import { FollowState } from '../../models/user-summary';
 import { readingMinutes, timeAgo } from '../../utils/time';
 import { NoteTypeBadgeComponent } from '../../shared/note-type-badge/note-type-badge.component';
+import { ReportButtonComponent } from '../../shared/report-button/report-button.component';
 
 @Component({
   selector: 'app-article-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, MarkdownComponent, AvatarComponent, IconComponent, FollowButtonComponent, EmojiPickerComponent, ReactionBarComponent, NoteTypeBadgeComponent],
+  imports: [CommonModule, RouterLink, FormsModule, MarkdownComponent, AvatarComponent, IconComponent, FollowButtonComponent, EmojiPickerComponent, ReactionBarComponent, NoteTypeBadgeComponent, ReportButtonComponent],
   templateUrl: './article-detail.component.html',
   styleUrls: ['./article-detail.component.css'],
 })
@@ -164,6 +165,11 @@ export class ArticleDetailComponent {
   onFollowChanged(state: FollowState) {
     if (!this.author) return;
     this.author = { ...this.author, followedByMe: state.following, followersCount: state.followersCount };
+  }
+
+  /** "Segnala" solo per chi ha fatto il login e non sui propri commenti. */
+  canReportComment(c: CommentApiDto): boolean {
+    return this.auth.isLoggedIn() && !!c.authorHandle && c.authorHandle !== this.auth.getHandle();
   }
 
   isMine(): boolean {

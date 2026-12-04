@@ -165,3 +165,7 @@ a.comment__author:hover { color: var(--primary); }
   .comment-form > app-avatar { display: none; }
   .comment-form__foot { flex-direction: column; align-items: stretch; }
 }
+
+/* "Segnala": in fondo a destra tra le azioni della nota, a destra nell'intestazione del commento */
+.article__report { margin-left: auto; }
+.comment__report { margin-left: auto; }

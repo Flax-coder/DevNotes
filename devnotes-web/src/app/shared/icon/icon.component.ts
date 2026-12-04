@@ -36,6 +36,7 @@ const ICONS = {
   calendar: ['M4 6h16v15H4z', 'M4 10h16M8 3v4M16 3v4'],
   link: ['M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1', 'M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'],
   edit: ['M4 20h4L19 9l-4-4L4 16z'],
+  flag: ['M5 21V4', 'M5 4h11l-2 4 2 4H5'],
 } satisfies Record<string, readonly Shape[]>;
 
 export type IconName = keyof typeof ICONS;
