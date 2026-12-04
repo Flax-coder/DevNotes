@@ -204,6 +204,32 @@ docker compose -f compose.yaml -f compose.prod.yaml --env-file .env.production u
 
 Updating to a new version: `git pull`, then the same `up -d --build` command. `.env.production` never goes into the repository.
 
+### Backups
+
+`scripts/backup.sh` dumps the database and archives the uploaded images, **encrypted with [age](https://github.com/FiloSottile/age)**: the server only holds the public key, so the backups can't be read even if the server is compromised. Backups are kept for 30 days (then deleted, also from the off-site copy), so deleted accounts disappear from backups too.
+
+```bash
+# once, on YOUR computer (not the server): the private key stays with you
+age-keygen -o devnotes-backup.key            # prints "Public key: age1..."
+
+# on the server
+sudo apt install age rclone
+sudo mkdir -p /var/backups/devnotes
+echo "age1..." | sudo tee /var/backups/devnotes/age-recipient.txt
+rclone config                                # optional: an off-site remote (Storage Box, B2, S3...)
+
+# every night at 3:00 (crontab -e)
+0 3 * * * cd /opt/DevNotes && RCLONE_REMOTE=remote:devnotes scripts/backup.sh >> /var/log/devnotes-backup.log 2>&1
+```
+
+Restore (overwrites the current data, asks for confirmation):
+
+```bash
+AGE_IDENTITY=~/devnotes-backup.key scripts/restore.sh 20261204T030000Z
+```
+
+After a restore, accounts deleted after the backup date are back and must be deleted again.
+
 ---
 
 ## 📸 Screenshots

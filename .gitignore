@@ -10,3 +10,6 @@ Thumbs.db
 .env
 # Segreti di produzione (il modello è .env.production.example): solo sul server
 .env.production
+# Backup cifrati e chiavi age: mai nel repository
+*.age
+*backup*.key
