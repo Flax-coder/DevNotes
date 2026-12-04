@@ -83,6 +83,13 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./pages/forgot-password/forgot-password.component').then(m => m.ForgotPasswordComponent),
   },
+  // Conferma dell'email (registrazione o cambio email dal profilo), dal link nell'email.
+  {
+    path: 'conferma-email',
+    title: 'Conferma email · DevNotes',
+    loadComponent: () =>
+      import('./pages/confirm-email/confirm-email.component').then(m => m.ConfirmEmailComponent),
+  },
   {
     path: 'reimposta-password',
     title: 'Nuova password · DevNotes',

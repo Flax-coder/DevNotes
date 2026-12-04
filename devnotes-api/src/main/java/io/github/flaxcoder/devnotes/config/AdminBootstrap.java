@@ -100,6 +100,7 @@ public class AdminBootstrap implements ApplicationRunner {
         admin.setHandle(accountService.handleForNewUser(null, username));
         admin.setEmail(email);
         admin.setPassword(passwordEncoder.encode(password));
+        admin.setEmailVerifiedAt(java.time.Instant.now());   // l'email la sceglie chi installa
         admin.setRoles(new ArrayList<>(List.of(adminRole)));
         userRepository.save(admin);
         log.info("Creato l'amministratore {} (@{})", email, admin.getHandle());

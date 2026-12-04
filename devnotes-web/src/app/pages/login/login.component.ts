@@ -28,6 +28,9 @@ export class LoginComponent {
   submitted = false;
   showPwd = false;
   success = '';
+  /** Password giusta ma email non ancora confermata: si offre di rimandare il link. */
+  notVerified = false;
+  resending = false;
 
   private fb = inject(FormBuilder);
   private auth = inject(AuthService);
@@ -41,8 +44,8 @@ export class LoginComponent {
 
  constructor() {
     this.route.queryParamMap.subscribe((p) => {
-      if (p.get('registered') === '1') {
-        this.success = 'Registrazione completata! Ora puoi effettuare il login.';
+      if (p.get('emailConfirmed') === '1') {
+        this.success = 'Email confermata, il tuo account è attivo! Ora puoi accedere.';
       }
       if (p.get('emailChanged') === '1') {
         this.success = 'Email aggiornata. Accedi con la nuova email.';
@@ -69,6 +72,7 @@ export class LoginComponent {
   onSubmit(): void {
     this.submitted = true;
     this.serverError = '';
+    this.notVerified = false;
 
     if (this.form.invalid || this.loading) return;
 
@@ -86,10 +90,33 @@ export class LoginComponent {
         next: () => this.router.navigateByUrl('/'),
         error: (err) => {
           if (err?.status === 401) this.serverError = 'Credenziali errate';
+          else if (err?.status === 403 && err?.error?.code === 'EMAIL_NOT_VERIFIED') {
+            this.notVerified = true;
+            this.serverError = err.error.message;
+          }
           // 429: troppi tentativi, il messaggio del server dice tra quanti minuti riprovare
           else if (err?.status === 429) this.serverError = err?.error?.message || 'Troppi tentativi: riprova più tardi';
           else this.serverError = 'Errore durante il login';
         },
+      });
+  }
+
+  resendConfirmation(): void {
+    if (this.resending) return;
+    this.resending = true;
+    this.auth
+      .resendConfirmation(this.form.controls.email.value)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => (this.resending = false)),
+      )
+      .subscribe({
+        next: () => {
+          this.notVerified = false;
+          this.serverError = '';
+          this.success = 'Ti abbiamo mandato un nuovo link: controlla la posta (anche lo spam).';
+        },
+        error: (err) => (this.serverError = err?.error?.message || 'Non è stato possibile inviare il link, riprova.'),
       });
   }
 }

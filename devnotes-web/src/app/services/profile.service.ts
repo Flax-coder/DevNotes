@@ -19,8 +19,8 @@ export type UpdateMeRequest = {
   currentPassword?: string;
 };
 
-/** Se reloginRequired è true (email cambiata) il token attuale non vale più. */
-export type UpdateMeResponse = { ok: boolean; reloginRequired: boolean };
+/** emailChangePending: è partito il link di conferma alla nuova email, che per ora non cambia. */
+export type UpdateMeResponse = { ok: boolean; emailChangePending: boolean };
 
 @Injectable({ providedIn: 'root' })
 export class ProfileService {

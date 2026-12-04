@@ -11,6 +11,17 @@
   </section>
 
   <section class="panel auth__card" aria-labelledby="register-title">
+    @if (sentTo) {
+    <h2 id="register-title" class="auth__title">Controlla la tua email</h2>
+    <p class="auth__notice" role="status">
+      Ti abbiamo mandato un link a <strong>{{ sentTo }}</strong>: aprilo entro 24 ore per attivare l'account.
+    </p>
+    <p class="auth__subtitle">
+      Non trovi l'email? Guarda anche nello spam. Se l'indirizzo era già iscritto, ti abbiamo scritto
+      come accedere.
+    </p>
+    <p class="auth__switch"><a routerLink="/login">Vai al login</a></p>
+    } @else {
     <h2 id="register-title" class="auth__title">Crea il tuo profilo</h2>
     <p class="auth__subtitle">Gratis, ci vuole un minuto.</p>
 
@@ -84,5 +95,6 @@
     </form>
 
     <p class="auth__switch">Hai già un account? <a routerLink="/login">Accedi</a></p>
+    }
   </section>
 </div>

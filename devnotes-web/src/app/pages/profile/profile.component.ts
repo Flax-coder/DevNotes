@@ -173,14 +173,13 @@ export class ProfileComponent implements OnInit {
       next: (res) => {
         this.saving = false;
 
-        // Email cambiata: il token si basa sulla vecchia email, va rifatto il login.
-        if (res.reloginRequired) {
-          this.auth.logout();
-          this.router.navigate(['/login'], { queryParams: { emailChanged: 1 } });
-          return;
-        }
-
         this.success = 'Modifiche salvate.';
+        // Nuova email: vale solo dopo il link inviato a quell'indirizzo, fino ad allora resta la vecchia.
+        if (res.emailChangePending) {
+          this.success = `Modifiche salvate. Ti abbiamo mandato un link a ${payload.email}: `
+            + `l'email cambierà quando lo apri (vale 24 ore). Fino ad allora resta ${this.originalEmail}.`;
+          this.form.patchValue({ email: this.originalEmail });
+        }
         this.form.patchValue({ password: '', currentPassword: '' });
         // Nome e handle aggiornati anche nel menu utente (link al profilo pubblico).
         this.auth.updateIdentity(payload.username, payload.handle);

@@ -1,0 +1,21 @@
+<div class="auth">
+  <section class="auth__pitch">
+    <a routerLink="/" aria-label="DevNotes, home"><app-logo [size]="40" /></a>
+    <h1 class="auth__headline">Conferma dell'<em>email</em></h1>
+    <p class="auth__lead">Un attimo: stiamo controllando il link che hai aperto.</p>
+  </section>
+
+  <section class="panel auth__card" aria-labelledby="confirm-title">
+    <h2 id="confirm-title" class="auth__title">Conferma email</h2>
+
+    @if (error()) {
+      <p class="auth__error" role="alert">{{ error() }}</p>
+      <p class="auth__switch">
+        Il link vale 24 ore. Se è scaduto, prova ad <a routerLink="/login">accedere</a>:
+        potrai farti mandare un link nuovo.
+      </p>
+    } @else {
+      <p class="auth__notice" role="status">Conferma in corso…</p>
+    }
+  </section>
+</div>

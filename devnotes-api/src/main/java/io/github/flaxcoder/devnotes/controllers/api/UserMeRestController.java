@@ -78,12 +78,13 @@ public class UserMeRestController {
 
     /**
      * Aggiorna il profilo. Per cambiare email o password serve {@code currentPassword}.
-     * Se l'email cambia risponde {@code reloginRequired: true}: il frontend deve rifare il login.
+     * Se l'email cambia risponde {@code emailChangePending: true}: la nuova email vale solo dopo
+     * aver aperto il link inviato a quell'indirizzo; fino ad allora resta quella vecchia.
      */
     @PutMapping
     public Map<String, Object> update(@Valid @RequestBody UpdateMeRequest dto, Principal principal) {
         AccountService.UpdateResult result = accountService.updateMe(principal.getName(), dto);
-        return Map.of("ok", true, "reloginRequired", result.reloginRequired());
+        return Map.of("ok", true, "emailChangePending", result.emailChangePending());
     }
 
     /** Elimina il proprio account e i contenuti collegati; richiede la password attuale. */

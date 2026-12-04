@@ -32,6 +32,9 @@ public class User {
     private String handle;
     @Column(nullable = false, unique = true)
     private String email;
+    /** Quando l'utente ha confermato l'email (V10). Null = account non ancora attivo. */
+    @Column(name = "email_verified_at")
+    private java.time.Instant emailVerifiedAt;
     /** Data di iscrizione: la valorizza il database (DEFAULT CURRENT_TIMESTAMP). */
     @Column(name = "created_at", insertable = false, updatable = false)
     private LocalDateTime createdAt;

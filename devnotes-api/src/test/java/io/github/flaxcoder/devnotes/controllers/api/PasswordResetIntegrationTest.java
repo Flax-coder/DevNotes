@@ -59,6 +59,7 @@ class PasswordResetIntegrationTest {
         u.setHandle("reset_" + t);
         u.setEmail("reset_" + t + "@test.devnotes");
         u.setPassword(encoder.encode("vecchia-password"));
+        u.setEmailVerifiedAt(java.time.Instant.now());
         user = userRepository.save(u);
     }
 

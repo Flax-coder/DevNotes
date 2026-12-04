@@ -83,6 +83,17 @@ export class AuthService {
     return this.http.post<void>(`${environment.apiBaseUrl}/api/auth/password/reset`, { token, password });
   }
 
+  /** Apre il link di conferma: account attivato (VERIFIED) o nuova email applicata (EMAIL_CHANGED). */
+  confirmEmail(token: string) {
+    return this.http.post<{ result: 'VERIFIED' | 'EMAIL_CHANGED' }>(
+      `${environment.apiBaseUrl}/api/auth/email/confirm`, { token });
+  }
+
+  /** Rimanda il link di conferma (risposta uguale anche se l'email non esiste o è già confermata). */
+  resendConfirmation(email: string) {
+    return this.http.post<void>(`${environment.apiBaseUrl}/api/auth/email/resend`, { email });
+  }
+
   logout() {
       this.state$.next({ token: null, roles: [] });
       sessionStorage.removeItem(LS_KEY);

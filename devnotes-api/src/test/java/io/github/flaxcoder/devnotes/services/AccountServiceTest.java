@@ -10,6 +10,7 @@ import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
@@ -52,6 +53,7 @@ class AccountServiceTest {
     @Mock CareerRequestRepository careerRequestRepository;
     @Mock StoredFiles storedFiles;
     @Mock PasswordResetTokenRepository resetTokenRepository;
+    @Mock EmailVerificationService emailVerificationService;
 
     private final PasswordEncoder encoder = new BCryptPasswordEncoder();
     private AccountService service;
@@ -60,7 +62,8 @@ class AccountServiceTest {
     @BeforeEach
     void setUp() {
         service = new AccountService(userRepository, articleRepository, commentRepository,
-                reactionRepository, imageRepository, careerRequestRepository, encoder, storedFiles, resetTokenRepository);
+                reactionRepository, imageRepository, careerRequestRepository, encoder, storedFiles, resetTokenRepository,
+                emailVerificationService);
 
         user = new User();
         user.setId(7L);
@@ -95,7 +98,7 @@ class AccountServiceTest {
         void modificaSoloDatiPubbliciNonRichiedePasswordNeNuovoLogin() {
             var result = service.updateMe(EMAIL, request(EMAIL, null, null));
 
-            assertFalse(result.reloginRequired());
+            assertFalse(result.emailChangePending());
             assertEquals("Mario Rossi", user.getUsername());
             verify(userRepository).save(user);
         }
@@ -108,6 +111,7 @@ class AccountServiceTest {
             assertEquals(HttpStatus.BAD_REQUEST, statusOf(ex));
             assertEquals(EMAIL, user.getEmail());
             verify(userRepository, never()).save(any());
+            verifyNoInteractions(emailVerificationService);
         }
 
         @Test
@@ -120,27 +124,18 @@ class AccountServiceTest {
         }
 
         @Test
-        void cambioEmailVersoEmailGiaUsataRifiutato() {
-            when(userRepository.existsByEmail("presa@devnotes.it")).thenReturn(true);
-
-            var ex = assertThrows(ResponseStatusException.class,
-                    () -> service.updateMe(EMAIL, request("presa@devnotes.it", null, PASSWORD)));
-
-            assertEquals(HttpStatus.CONFLICT, statusOf(ex));
-        }
-
-        @Test
-        void cambioEmailCorrettoRichiedeNuovoLogin() {
+        void cambioEmailNonImmediatoParteIlLinkDiConferma() {
             var result = service.updateMe(EMAIL, request("nuova@devnotes.it", null, PASSWORD));
 
-            assertTrue(result.reloginRequired());
-            assertEquals("nuova@devnotes.it", user.getEmail());
+            assertTrue(result.emailChangePending());
+            assertEquals(EMAIL, user.getEmail());   // cambia solo dopo il link
+            verify(emailVerificationService).requestEmailChange(user, "nuova@devnotes.it");
         }
 
         @Test
         void cambioSoloMaiuscoleEmailNonContaComeCambio() {
             var result = service.updateMe(EMAIL, request("MARIO@devnotes.it", null, null));
-            assertFalse(result.reloginRequired());
+            assertFalse(result.emailChangePending());
         }
 
         @Test
@@ -154,7 +149,7 @@ class AccountServiceTest {
         void cambioPasswordCorrettoSalvaLaNuovaCifrata() {
             var result = service.updateMe(EMAIL, request(EMAIL, "nuova-password", PASSWORD));
 
-            assertFalse(result.reloginRequired());
+            assertFalse(result.emailChangePending());
             assertTrue(encoder.matches("nuova-password", user.getPassword()));
             // i link di recupero password ancora aperti non valgono più
             verify(resetTokenRepository).deleteAllByUserId(7L);

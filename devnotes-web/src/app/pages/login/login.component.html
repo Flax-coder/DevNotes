@@ -38,6 +38,11 @@
       @if (serverError) {
         <p class="auth__error" role="alert">{{ serverError }}</p>
       }
+      @if (notVerified) {
+        <button class="btn-dn btn-dn--ghost" type="button" (click)="resendConfirmation()" [disabled]="resending">
+          {{ resending ? 'Invio…' : 'Invia di nuovo il link' }}
+        </button>
+      }
 
       <button class="btn-dn btn-dn--primary auth__submit" type="submit" [disabled]="loading">
         {{ loading ? 'Accesso…' : 'Entra' }}

@@ -1,14 +1,8 @@
 package io.github.flaxcoder.devnotes.services;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Base64;
-import java.util.HexFormat;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,6 +19,7 @@ import io.github.flaxcoder.devnotes.models.PasswordResetToken;
 import io.github.flaxcoder.devnotes.models.User;
 import io.github.flaxcoder.devnotes.repositories.PasswordResetTokenRepository;
 import io.github.flaxcoder.devnotes.repositories.UserRepository;
+import io.github.flaxcoder.devnotes.utils.SecureTokens;
 
 /**
  * Recupero password via email.
@@ -43,8 +38,6 @@ public class PasswordResetService {
     static final Duration VALIDITY = Duration.ofMinutes(30);
     static final int MAX_PER_HOUR = 3;
     static final String INVALID_LINK = "Il link non è valido o è scaduto: chiedine uno nuovo";
-
-    private final SecureRandom random = new SecureRandom();
 
     private final UserRepository userRepository;
     private final PasswordResetTokenRepository tokenRepository;
@@ -108,6 +101,8 @@ public class PasswordResetService {
 
         User user = t.getUser();
         user.setPassword(passwordEncoder.encode(newPassword));
+        // il link è arrivato all'email: se l'account non era ancora confermato, ora lo è
+        if (user.getEmailVerifiedAt() == null) user.setEmailVerifiedAt(clock.instant());
         userRepository.save(user);
 
         tokenRepository.deleteAllByUserId(user.getId());
@@ -163,20 +158,12 @@ public class PasswordResetService {
                 """.formatted(HtmlUtils.htmlEscape(user.getUsername()), VALIDITY.toMinutes(), link, link, link);
     }
 
-    /** 32 byte casuali, in Base64 adatto agli URL (43 caratteri). */
-    private String newToken() {
-        byte[] bytes = new byte[32];
-        random.nextBytes(bytes);
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+    private static String newToken() {
+        return SecureTokens.newToken();
     }
 
     static String sha256(String value) {
-        try {
-            byte[] digest = MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(digest);
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException(e);
-        }
+        return SecureTokens.sha256(value);
     }
 
     private static ResponseStatusException invalidLink() {

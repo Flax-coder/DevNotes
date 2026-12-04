@@ -24,8 +24,8 @@ import io.github.flaxcoder.devnotes.utils.Handles;
 @Service
 public class AccountService {
 
-    /** Esito della modifica del profilo: se è cambiata l'email il token attuale non vale più. */
-    public record UpdateResult(boolean reloginRequired) {}
+    /** Esito della modifica del profilo: emailChangePending = è partito il link di conferma alla nuova email. */
+    public record UpdateResult(boolean emailChangePending) {}
 
     private final UserRepository userRepository;
     private final ArticleRepository articleRepository;
@@ -36,6 +36,7 @@ public class AccountService {
     private final PasswordEncoder passwordEncoder;
     private final StoredFiles storedFiles;
     private final PasswordResetTokenRepository resetTokenRepository;
+    private final EmailVerificationService emailVerificationService;
 
     public AccountService(UserRepository userRepository,
                           ArticleRepository articleRepository,
@@ -45,7 +46,8 @@ public class AccountService {
                           CareerRequestRepository careerRequestRepository,
                           PasswordEncoder passwordEncoder,
                           StoredFiles storedFiles,
-                          PasswordResetTokenRepository resetTokenRepository) {
+                          PasswordResetTokenRepository resetTokenRepository,
+                          EmailVerificationService emailVerificationService) {
         this.userRepository = userRepository;
         this.articleRepository = articleRepository;
         this.commentRepository = commentRepository;
@@ -55,6 +57,7 @@ public class AccountService {
         this.passwordEncoder = passwordEncoder;
         this.storedFiles = storedFiles;
         this.resetTokenRepository = resetTokenRepository;
+        this.emailVerificationService = emailVerificationService;
     }
 
     @Transactional
@@ -71,10 +74,6 @@ public class AccountService {
             requireCurrentPassword(u, dto.currentPassword);
         }
 
-        if (emailChanged && userRepository.existsByEmail(newEmail)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email già registrata");
-        }
-
         // Handle: null = non modificarlo. I vecchi link /u/vecchio_handle smettono di funzionare.
         if (dto.handle != null) {
             String newHandle = Handles.normalize(dto.handle);
@@ -84,7 +83,6 @@ public class AccountService {
         }
 
         u.setUsername(dto.username.trim());
-        u.setEmail(newEmail);
         u.setBio(dto.bio);
         u.setRoleTitle(dto.roleTitle);
         u.setGithubUrl(dto.githubUrl);
@@ -99,7 +97,9 @@ public class AccountService {
 
         userRepository.save(u);
 
-        // Il JWT identifica l'utente tramite email: dopo il cambio va rifatto il login.
+        // La nuova email vale solo dopo il link inviato a quell'indirizzo (e al vecchio arriva un avviso).
+        // Se è già di un altro account non parte niente, ma la risposta è la stessa.
+        if (emailChanged) emailVerificationService.requestEmailChange(u, newEmail);
         return new UpdateResult(emailChanged);
     }
 

@@ -24,6 +24,7 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 
 import { LogoComponent } from '../../shared/logo/logo.component';
 import { IconComponent } from '../../shared/icon/icon.component';
+import { listenForEmailConfirmed } from '../../utils/email-confirm-channel';
 
 @Component({
   selector: 'app-register',
@@ -37,6 +38,8 @@ export class RegisterComponent {
 
   loading = false;
   serverError = '';
+  /** Dopo l'invio: l'indirizzo a cui è partito il link di conferma. */
+  sentTo = '';
   submitted = false;
 
   showPwd = false;
@@ -104,10 +107,17 @@ export class RegisterComponent {
         finalize(() => (this.loading = false))
       )
       .subscribe({
-        next: () => this.router.navigate(['/login'], { queryParams: { registered: '1' } }),
+        next: () => {
+          // Risposta uguale che l'email fosse nuova o già iscritta: si chiede di controllare la posta.
+          this.sentTo = email;
+          // se il link viene aperto in un'altra scheda, questa passa da sola al login
+          const stop = listenForEmailConfirmed(() =>
+            this.router.navigate(['/login'], { queryParams: { emailConfirmed: '1' } }),
+          );
+          this.destroyRef.onDestroy(stop);
+        },
         error: (err) => {
-
-          // Es. "Email già registrata" oppure "Handle già in uso, scegline un altro"
+          // Es. "Handle già in uso, scegline un altro" o troppe registrazioni dalla stessa rete
           this.serverError = err?.error?.message || 'Errore durante la registrazione';
         },
       });

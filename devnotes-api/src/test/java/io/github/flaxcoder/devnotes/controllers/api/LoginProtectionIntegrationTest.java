@@ -56,6 +56,7 @@ class LoginProtectionIntegrationTest {
         u.setHandle("limite_" + t);
         u.setEmail("limite_" + t + "@test.devnotes");
         u.setPassword(encoder.encode("password-giusta"));
+        u.setEmailVerifiedAt(java.time.Instant.now());
         user = userRepository.save(u);
         ip = "10.77.0." + NEXT_IP.getAndIncrement();
     }
