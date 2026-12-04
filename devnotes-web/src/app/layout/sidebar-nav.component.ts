@@ -6,6 +6,7 @@ import { AdminMessagesService } from '../services/admin-messages.service';
 import { NavbarService } from '../services/navbar.service';
 import { IconComponent } from '../shared/icon/icon.component';
 import { LayoutService } from './layout.service';
+import { SITE } from '../site';
 
 /** Navigazione principale a sinistra, divisa in sezioni secondo il ruolo. */
 @Component({
@@ -17,6 +18,8 @@ import { LayoutService } from './layout.service';
   host: { '[class.open]': 'layout.navOpen()' },
 })
 export class SidebarNavComponent implements OnInit {
+  readonly site = SITE;
+  readonly year = new Date().getFullYear();
   readonly auth = inject(AuthService);
   readonly layout = inject(LayoutService);
   private messagesService = inject(AdminMessagesService);

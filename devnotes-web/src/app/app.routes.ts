@@ -129,7 +129,20 @@ export const routes: Routes = [
       },
     ],
   },
-  
+
+  // Pagine del footer (testi statici, caricate solo quando servono).
+  ...([
+    ['informazioni', 'about', 'Informazioni'],
+    ['linee-guida', 'guidelines', 'Linee guida della community'],
+    ['privacy', 'privacy', 'Privacy'],
+    ['termini', 'terms', "Termini d'uso"],
+  ] as const).map(([path, page, title]) => ({
+    path,
+    title: `${title} · DevNotes`,
+    data: { page },
+    loadComponent: () => import('./pages/site-info/site-info.component').then(m => m.SiteInfoComponent),
+  })),
+
   { path: '**', redirectTo: '' },
 ];
 

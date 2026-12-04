@@ -72,4 +72,15 @@
       }
     </ul>
   }
+
+  <footer class="sidenav__footer">
+    <nav class="legal" aria-label="Informazioni sul sito">
+      <a routerLink="/informazioni">Informazioni</a>
+      <a routerLink="/linee-guida">Linee guida</a>
+      <a routerLink="/privacy">Privacy</a>
+      <a routerLink="/termini">Termini</a>
+      <a [href]="'mailto:' + site.contactEmail">Contatti</a>
+    </nav>
+    <p class="copy">{{ site.name }} © {{ year }}</p>
+  </footer>
 </nav>

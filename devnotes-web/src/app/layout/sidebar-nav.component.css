@@ -49,6 +49,20 @@
   line-height: 20px;
 }
 
+/* Footer: link a pagine informative e legali, piccoli e discreti (come nei social). */
+/* Allineato a sinistra con la linea divisoria e le icone del menu. */
+.sidenav__footer {
+  margin: 18px 0 0 10px;          /* la linea parte dove partono le voci */
+  padding: 14px 10px 0 0;
+  border-top: 1px solid var(--border);
+  font-size: 0.76rem;
+  line-height: 1.6;
+}
+.legal { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }  /* uno per riga */
+.legal a { color: var(--muted); text-decoration: none; }
+.legal a:hover { color: var(--primary); text-decoration: underline; }
+.copy { margin: 12px 0 0; color: var(--muted); }
+
 /* Mobile: pannello che scorre da sinistra sotto l'header */
 @media (max-width: 860px) {
   :host {

@@ -76,6 +76,10 @@
       <button class="btn-dn btn-dn--primary auth__submit" type="submit" [disabled]="loading">
         {{ loading ? 'Creazione…' : 'Crea account' }}
       </button>
+      <p class="auth__legal">
+        Creando l'account accetti i <a routerLink="/termini" target="_blank">Termini d'uso</a>
+        e dichiari di aver letto l'<a routerLink="/privacy" target="_blank">informativa sulla privacy</a>.
+      </p>
     </form>
 
     <p class="auth__switch">Hai già un account? <a routerLink="/login">Accedi</a></p>

@@ -1,0 +1,204 @@
+<article class="doc panel">
+  @switch (page()) {
+
+    <!-- ===================================================================== INFORMAZIONI -->
+    @case ('about') {
+      <h1 class="doc__title">Cos'è DevNotes</h1>
+      <p class="doc__lead">
+        Il diario tecnico degli sviluppatori: scrivi quello che impari, un problema risolto alla volta.
+        Con il tempo le tue note diventano il tuo portfolio.
+      </p>
+
+      <h2>Per chi è</h2>
+      <p>
+        Per chi sta imparando a programmare o ha appena iniziato a lavorare: studenti, chi arriva da un corso,
+        sviluppatori junior. Scrivere aiuta a fissare quello che impari, e un profilo pieno di note concrete
+        racconta come lavori meglio di un elenco di tecnologie sul CV.
+      </p>
+
+      <h2>Che tipo di note</h2>
+      <ul class="doc__types">
+        @for (t of noteTypes; track t.type) {
+          <li><span aria-hidden="true">{{ t.emoji }}</span> <strong>{{ t.label }}</strong>: {{ t.hint.toLowerCase() }}.</li>
+        }
+      </ul>
+      <p>L'argomento lo dicono i <strong>tag</strong> (es. <code>java</code>, <code>spring-boot</code>), fino a 5 per nota.</p>
+
+      <h2>Come funziona</h2>
+      <ul>
+        <li>Pubblichi subito, in <strong>Markdown</strong>, con anteprima e blocchi di codice evidenziati.</li>
+        <li>Segui altri sviluppatori e leggi le loro note nel tuo feed.</li>
+        <li>Reagisci e commenti; i moderatori tengono pulita la community seguendo le <a routerLink="/linee-guida">linee guida</a>.</li>
+        <li>Il tuo profilo pubblico (<code>/u/tuo_handle</code>) mostra le tue note divise per tipo: puoi condividerlo con chi vuoi.</li>
+      </ul>
+
+      <h2 id="contatti">Contatti</h2>
+      <p>
+        Domande, segnalazioni o richieste sui tuoi dati: scrivi a
+        <a [href]="'mailto:' + site.contactEmail">{{ site.contactEmail }}</a>.
+      </p>
+    }
+
+    <!-- ===================================================================== LINEE GUIDA -->
+    @case ('guidelines') {
+      <h1 class="doc__title">Linee guida della community</h1>
+      <p class="doc__lead">
+        DevNotes funziona se è un posto dove si può imparare senza paura di fare domande "stupide".
+        Poche regole, pensate per questo.
+      </p>
+
+      <h2>Cosa ci piace</h2>
+      <ul>
+        <li><strong>Note scritte da te</strong>, anche brevi: una cosa imparata oggi vale più di un articolo copiato.</li>
+        <li><strong>Codice e fonti</strong>: se usi codice o idee di altri, cita da dove vengono.</li>
+        <li><strong>Commenti utili e gentili</strong>: correggere è prezioso, deridere no. Tutti sono stati principianti.</li>
+      </ul>
+
+      <h2>Cosa non è ammesso</h2>
+      <ul>
+        <li>Insulti, molestie, discriminazioni, contenuti violenti o sessualmente espliciti.</li>
+        <li>Spam, pubblicità, link promozionali ripetuti, note scritte solo per portare traffico altrove.</li>
+        <li>Testi o codice copiati per intero da altri senza permesso.</li>
+        <li>Dati personali di altre persone (email, telefoni, indirizzi, screenshot di chat private).</li>
+        <li>
+          <strong>Segreti</strong>: password, token, chiavi API, file <code>.env</code>. Prima di incollare configurazioni
+          o log, controlla di averli tolti: una volta pubblicati vanno considerati compromessi.
+        </li>
+      </ul>
+
+      <h2>Moderazione</h2>
+      <p>
+        Le note escono subito. I moderatori possono <strong>nascondere</strong> quelle che non rispettano queste regole:
+        una nota nascosta la vede solo il suo autore, che può correggerla. In caso di abusi gravi o ripetuti
+        l'account può essere chiuso.
+      </p>
+      <p>
+        Hai visto qualcosa che non va? Scrivi a <a [href]="'mailto:' + site.contactEmail">{{ site.contactEmail }}</a>
+        con il link alla nota o al commento. Vuoi dare una mano? <a routerLink="/career-request">Candidati come moderatore</a>.
+      </p>
+
+      <p class="doc__updated">Ultimo aggiornamento: {{ site.policiesUpdated }}</p>
+    }
+
+    <!-- ===================================================================== PRIVACY -->
+    @case ('privacy') {
+      <h1 class="doc__title">Informativa sulla privacy</h1>
+      <p class="doc__lead">
+        In breve: raccogliamo solo i dati che servono a far funzionare il tuo account e quello che scegli di pubblicare.
+        Niente pubblicità, niente profilazione, niente cookie di tracciamento.
+      </p>
+
+      <h2>Chi tratta i tuoi dati</h2>
+      <p>
+        Il titolare del trattamento è
+        @if (site.ownerName) {
+          <strong>{{ site.ownerName }}</strong>,
+        } @else {
+          <mark class="todo">[NOME E COGNOME DEL TITOLARE: da completare prima della pubblicazione]</mark>,
+        }
+        che gestisce DevNotes come progetto personale. Contatto:
+        <a [href]="'mailto:' + site.contactEmail">{{ site.contactEmail }}</a>.
+      </p>
+
+      <h2>Quali dati</h2>
+      <ul>
+        <li><strong>Account</strong>: nome visualizzato, handle, email e password (salvata solo in forma cifrata, non leggibile neanche da noi).</li>
+        <li><strong>Profilo</strong>, se lo compili: foto, bio, titolo professionale, link a GitHub, LinkedIn e portfolio.</li>
+        <li><strong>Contenuti</strong>: note, immagini, commenti, reazioni, chi segui, eventuali candidature da moderatore.</li>
+        <li><strong>Dati tecnici</strong>: i server registrano indirizzo IP e richieste per sicurezza e per risolvere problemi.</li>
+      </ul>
+      <p>
+        Sono <strong>pubblici</strong> il profilo (tranne l'email, che non mostriamo mai), le note pubblicate, i commenti,
+        le reazioni e le liste di follower e seguiti.
+      </p>
+
+      <h2>Perché e su che base</h2>
+      <ul>
+        <li>Per fornirti il servizio che hai chiesto registrandoti (esecuzione del contratto, art. 6.1.b GDPR).</li>
+        <li>Per la sicurezza del sito e la moderazione dei contenuti (legittimo interesse, art. 6.1.f GDPR).</li>
+      </ul>
+      <p>Non vendiamo né cediamo i tuoi dati e non li usiamo per pubblicità.</p>
+
+      <h2>Dove sono e chi li vede</h2>
+      <p>
+        I dati sono conservati sui server di
+        <mark class="todo">[FORNITORE DI HOSTING E PAESE: da completare con il deployment]</mark>,
+        che li tratta per nostro conto. Oltre a lui, li vedono solo gli amministratori del sito e, per i contenuti
+        pubblici, chiunque visiti DevNotes.
+      </p>
+
+      <h2>Cookie e memoria del browser</h2>
+      <p>
+        Non usiamo cookie di profilazione, strumenti di analisi o servizi di terze parti (anche i caratteri tipografici
+        sono sui nostri server). Nel tuo browser salviamo solo ciò che serve:
+      </p>
+      <ul>
+        <li>la sessione di accesso, che si cancella quando chiudi la scheda;</li>
+        <li>il tema chiaro o scuro e le ultime emoji usate.</li>
+      </ul>
+      <p>Per questo non ti chiediamo il consenso ai cookie.</p>
+
+      <h2>Per quanto tempo</h2>
+      <p>
+        Finché hai un account. Puoi eliminarlo quando vuoi dalle <a routerLink="/profile">impostazioni</a>:
+        cancelliamo il profilo, le note, i commenti e le reazioni collegate. I log tecnici si cancellano da soli
+        dopo un periodo limitato.
+      </p>
+
+      <h2>I tuoi diritti</h2>
+      <p>
+        Puoi chiederci in ogni momento di vedere, correggere, esportare o cancellare i tuoi dati, oppure opporti
+        al loro trattamento: molte cose le fai da solo dalle impostazioni, per il resto scrivi a
+        <a [href]="'mailto:' + site.contactEmail">{{ site.contactEmail }}</a>. Se pensi che i tuoi dati siano trattati
+        in modo scorretto puoi rivolgerti al <a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">Garante per la protezione dei dati personali</a>.
+      </p>
+
+      <h2>Età minima</h2>
+      <p>Per registrarti devi avere almeno 14 anni.</p>
+
+      <p class="doc__updated">Ultimo aggiornamento: {{ site.policiesUpdated }}</p>
+    }
+
+    <!-- ===================================================================== TERMINI -->
+    @case ('terms') {
+      <h1 class="doc__title">Termini d'uso</h1>
+      <p class="doc__lead">Le regole di base per usare DevNotes. Usando il sito le accetti.</p>
+
+      <h2>Il servizio</h2>
+      <p>
+        DevNotes è un progetto personale, gratuito, offerto così com'è: facciamo il possibile perché funzioni bene,
+        ma non possiamo garantire che sia sempre disponibile o privo di errori. Tieni una copia delle note a cui tieni.
+      </p>
+
+      <h2>Il tuo account</h2>
+      <ul>
+        <li>Devi avere almeno 14 anni e dare informazioni corrette.</li>
+        <li>Sei responsabile di quello che succede con il tuo account: tieni la password per te.</li>
+        <li>Puoi eliminare l'account in qualsiasi momento dalle <a routerLink="/profile">impostazioni</a>.</li>
+      </ul>
+
+      <h2>I tuoi contenuti</h2>
+      <p>
+        Quello che pubblichi resta <strong>tuo</strong>. Pubblicandolo ci autorizzi solo a mostrarlo sul sito
+        (e a conservarlo finché non lo elimini). Sei responsabile di ciò che scrivi: pubblica solo contenuti che hai il
+        diritto di condividere.
+      </p>
+
+      <h2>Regole e moderazione</h2>
+      <p>
+        Vanno rispettate le <a routerLink="/linee-guida">linee guida della community</a>. Possiamo nascondere contenuti
+        che non le rispettano e chiudere gli account che le violano in modo grave o ripetuto.
+      </p>
+
+      <h2>Modifiche</h2>
+      <p>
+        Questi termini possono cambiare: se le modifiche sono importanti lo segnaleremo sul sito.
+        Si applica la legge italiana.
+      </p>
+
+      <p>Domande? <a [href]="'mailto:' + site.contactEmail">{{ site.contactEmail }}</a></p>
+
+      <p class="doc__updated">Ultimo aggiornamento: {{ site.policiesUpdated }}</p>
+    }
+  }
+</article>
