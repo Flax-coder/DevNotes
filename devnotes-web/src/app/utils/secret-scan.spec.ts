@@ -5,20 +5,20 @@ const labels = (text: string) => findSecrets(text).map((f) => f.label);
 
 describe('findSecrets', () => {
   it('riconosce i formati più comuni', () => {
-    expect(labels('aws_key = "AKIAIOSFODNN7EXAMPL3"')).toContain('Chiave di accesso AWS');
+    expect(labels('aws_key = "AKIA' + 'X'.repeat(16) + '"')).toContain('Chiave di accesso AWS');
     expect(labels('token: ghp_' + 'a'.repeat(36))).toEqual(['Token GitHub']);
     expect(labels('-----BEGIN OPENSSH PRIVATE KEY-----\nabc')).toEqual(['Chiave privata']);
     expect(labels('-----BEGIN RSA PRIVATE KEY-----')).toEqual(['Chiave privata']);
     expect(labels('ANTHROPIC_API_KEY=sk-ant-api03-' + 'b'.repeat(40))).toContain('Chiave API Anthropic');
     expect(labels('const k = "AIza' + 'c'.repeat(35) + '"')).toEqual(['Chiave API Google']);
-    expect(labels('Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U'))
+    expect(labels('Authorization: Bearer ' + ['eyJ' + 'h'.repeat(17), 'eyJ' + 'p'.repeat(27), 's'.repeat(43)].join('.')))
       .toEqual(['Token JWT']);
     expect(labels('sk_live_' + 'd'.repeat(24))).toEqual(['Chiave Stripe']);
   });
 
   it('trova le password nelle stringhe di connessione', () => {
-    expect(labels('DB_URL=postgres://admin:S3gr3t0!@db.example.com:5432/app')).toEqual(['Password in una stringa di connessione']);
-    expect(labels('mongodb+srv://user:hunter22@cluster0.mongodb.net')).toEqual(['Password in una stringa di connessione']);
+    expect(labels('DB_URL=postgres://' + 'admin:' + 'finta-password' + '@db.example.com:5432/app')).toEqual(['Password in una stringa di connessione']);
+    expect(labels('mongodb+srv://' + 'user:' + 'finta-password' + '@cluster.example.com')).toEqual(['Password in una stringa di connessione']);
   });
 
   it('trova password e chiavi scritte in chiaro', () => {
