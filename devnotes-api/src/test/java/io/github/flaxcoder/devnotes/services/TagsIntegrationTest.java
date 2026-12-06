@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import io.github.flaxcoder.devnotes.dtos.api.ArticleApiDto;
+import io.github.flaxcoder.devnotes.dtos.api.PageDto;
 import io.github.flaxcoder.devnotes.dtos.api.TagUsageDto;
 import io.github.flaxcoder.devnotes.models.Article;
 import io.github.flaxcoder.devnotes.models.ArticleStatus;
@@ -125,8 +126,26 @@ class TagsIntegrationTest {
     void laRicercaTrovaAncheITag() {
         create("articolo cercato", t + "-kotlin");
 
-        List<String> found = articleService.searchApi(t + "-kotlin").stream().map(ArticleApiDto::getTitle).toList();
+        List<String> found = articleService.searchPage(t + "-kotlin", 0, 10).items().stream().map(ArticleApiDto::getTitle).toList();
         assertEquals(List.of("articolo cercato"), found);
+    }
+
+    @Test
+    void laRicercaEAPagineEQuellaVuotaNonRestituisceNiente() {
+        create(t + " uno", null);
+        create(t + " due", null);
+        create(t + " tre", null);
+
+        PageDto<ArticleApiDto> first = articleService.searchPage(t, 0, 2);
+        assertEquals(List.of(t + " tre", t + " due"), first.items().stream().map(ArticleApiDto::getTitle).toList());
+        assertEquals(3, first.totalElements());
+        assertTrue(first.hasNext());
+
+        PageDto<ArticleApiDto> second = articleService.searchPage(t, 1, 2);
+        assertEquals(List.of(t + " uno"), second.items().stream().map(ArticleApiDto::getTitle).toList());
+        assertFalse(second.hasNext());
+
+        assertTrue(articleService.searchPage("   ", 0, 10).items().isEmpty());
     }
 
     @Test

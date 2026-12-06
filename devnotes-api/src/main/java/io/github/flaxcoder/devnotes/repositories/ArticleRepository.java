@@ -40,14 +40,24 @@ public interface ArticleRepository extends ListCrudRepository<Article, Long> {
 
   Optional<Article> findByIdAndUser(Long id, User user);
 
-  @Query("""
-    SELECT a FROM Article a WHERE
+  /** Ricerca tra le note pubblicate (titolo, sottotitolo, autore, tag), le più recenti prima, a pagine. */
+  @Query(value = """
+    SELECT a FROM Article a
+    WHERE a.status = io.github.flaxcoder.devnotes.models.ArticleStatus.PUBLISHED AND (
       LOWER(a.title) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR
       LOWER(a.subtitle) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR
       LOWER(a.user.username) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR
-      EXISTS (SELECT t FROM a.tags t WHERE t.name LIKE LOWER(CONCAT('%', :searchTerm, '%')))
+      EXISTS (SELECT t FROM a.tags t WHERE t.name LIKE LOWER(CONCAT('%', :searchTerm, '%'))))
+    ORDER BY a.createdAt DESC, a.id DESC
+  """, countQuery = """
+    SELECT COUNT(a) FROM Article a
+    WHERE a.status = io.github.flaxcoder.devnotes.models.ArticleStatus.PUBLISHED AND (
+      LOWER(a.title) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR
+      LOWER(a.subtitle) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR
+      LOWER(a.user.username) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR
+      EXISTS (SELECT t FROM a.tags t WHERE t.name LIKE LOWER(CONCAT('%', :searchTerm, '%'))))
   """)
-  List<Article> search(@Param("searchTerm") String searchTerm);
+  Page<Article> searchPublished(@Param("searchTerm") String searchTerm, Pageable pageable);
 
   interface ArticleAdminRow {
     Long getId();

@@ -57,6 +57,10 @@ services:
   backend:
     restart: unless-stopped
     logging: *logging
+    # Java prende il 75% della memoria che vede (JAVA_TOOL_OPTIONS nel Dockerfile): senza tetto,
+    # su un server da 4 GB ne prenderebbe 3 e lascerebbe MySQL senza spazio. Con 1,25 GB il
+    # test di carico (100 utenti insieme) è rimasto sotto i 500 MB.
+    mem_limit: 1280m
     environment:
       DB_USERNAME: devnotes
       DB_PASSWORD: ${DB_PASSWORD:?Imposta DB_PASSWORD}

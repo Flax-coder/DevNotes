@@ -6,16 +6,36 @@ import java.util.Optional;
 
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import io.github.flaxcoder.devnotes.models.Tag;
+import jakarta.persistence.LockModeType;
 
 public interface TagRepository extends JpaRepository<Tag, Long> {
 
     Optional<Tag> findByName(String name);
 
     List<Tag> findByNameIn(Collection<String> names);
+
+    /**
+     * Crea il tag se non c'è. Se un'altra richiesta lo sta creando in quello stesso momento,
+     * aspetta che finisca e poi non fa niente: niente errore di chiave duplicata.
+     */
+    @Modifying
+    @Query(nativeQuery = true, value = "INSERT IGNORE INTO tags (name) VALUES (:name)")
+    void insertIfAbsent(@Param("name") String name);
+
+    /**
+     * Come findByNameIn, ma con una lettura "bloccante" (FOR SHARE): vede anche i tag appena
+     * creati da altre transazioni, che una lettura normale non vedrebbe (MySQL legge una
+     * fotografia del database presa all'inizio della transazione).
+     */
+    @Lock(LockModeType.PESSIMISTIC_READ)
+    @Query("SELECT t FROM Tag t WHERE t.name IN :names")
+    List<Tag> findByNameInLatest(@Param("names") Collection<String> names);
 
     /** Riga "tag + numero di articoli pubblicati" per tag popolari e suggerimenti. */
     interface TagUsage {

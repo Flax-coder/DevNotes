@@ -5,7 +5,7 @@
         @if (q) { Risultati per “{{ q }}” } @else { Cerca }
       </h1>
       @if (!loading && !error && q) {
-        <p class="page-head__sub">{{ items.length }} {{ items.length === 1 ? 'articolo' : 'articoli' }} tra titoli, autori e tag</p>
+        <p class="page-head__sub">{{ total }} {{ total === 1 ? 'articolo' : 'articoli' }} tra titoli, autori e tag</p>
       }
     </header>
 
@@ -26,6 +26,14 @@
         <div class="panel empty-state">
           <strong>Nessun risultato.</strong>
           Prova con una parola diversa o più generica.
+        </div>
+      }
+
+      @if (hasNext) {
+        <div class="load-more-wrap">
+          <button type="button" class="load-more" [disabled]="loadingMore" (click)="loadMore()">
+            {{ loadingMore ? 'Caricamento…' : 'Carica altri' }}
+          </button>
         </div>
       }
     }

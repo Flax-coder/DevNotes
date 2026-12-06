@@ -93,9 +93,14 @@ public class ArticleRestController {
         articleService.deleteMine(id, principal);
     }
     
+    /** Ricerca tra titoli, autori e tag, a pagine (?q=java&page=0&size=10). */
     @GetMapping("/search")
-    public List<ArticleApiDto> searchApi(@RequestParam("q") String q) {
-        return articleService.searchApi(q);
+    public PageDto<ArticleApiDto> search(
+            @RequestParam(name = "q", defaultValue = "") String q,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        return articleService.searchPage(q, page, size);
     }
 
     /** Feed personale: i tuoi articoli e quelli di chi segui, paginati. */

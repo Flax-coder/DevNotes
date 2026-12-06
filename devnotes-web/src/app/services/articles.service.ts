@@ -40,9 +40,10 @@ export class ArticlesService {
     return this.http.get<ArticleApiDto>(`${this.articlesUrl}/${id}`);
   }
 
-  search(q: string): Observable<ArticleApiDto[]> {
-    const params = new HttpParams().set('q', q);
-    return this.http.get<ArticleApiDto[]>(`${this.articlesUrl}/search`, { params });
+  /** Ricerca tra titoli, autori e tag, una pagina alla volta. */
+  search(q: string, page = 0, size = 10): Observable<Page<ArticleApiDto>> {
+    const params = new HttpParams().set('q', q).set('page', page).set('size', size);
+    return this.http.get<Page<ArticleApiDto>>(`${this.articlesUrl}/search`, { params });
   }
 
   createWithImages(payload: CreateArticlePayload, files: File[]) {

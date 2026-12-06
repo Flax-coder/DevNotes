@@ -1,0 +1,49 @@
+# =====================================================================
+# DevNotes - stack per i TEST DI CARICO. Si usa sopra compose.yaml e compose.prod.yaml
+# (lo avvia loadtest/up.sh):
+#
+#   docker compose -p devnotes-loadtest -f compose.yaml -f compose.prod.yaml \
+#     -f loadtest/compose.loadtest.yaml --env-file loadtest/.env.loadtest up -d --build
+#
+# Tetti di risorse come un VPS piccolo (2 vCPU, 4 GB): i numeri del test valgono per un
+# server così e il PC resta libero. Somma: circa 2 CPU e 3 GB, il resto è per il sistema.
+# =====================================================================
+
+services:
+  caddy:
+    cpus: 0.25
+    mem_limit: 128m
+
+  frontend:          # nginx
+    cpus: 0.25
+    mem_limit: 128m
+
+  backend:
+    cpus: 1.0
+    mem_limit: 1280m
+
+  mysql:
+    cpus: 0.5
+    mem_limit: 1g
+
+  minio:
+    cpus: 0.25
+    mem_limit: 512m
+
+  # k6, il generatore di traffico. Gira nella rete interna e parla direttamente con nginx:
+  # così può presentarsi con un IP diverso per ogni utente simulato (X-Forwarded-For,
+  # accettato solo dalla rete interna), come succederebbe con visitatori veri.
+  # Si avvia solo a richiesta: docker compose ... run --rm k6 run /scripts/scenarios.js
+  k6:
+    image: grafana/k6:latest
+    profiles: ["loadtest"]
+    cpus: 1.0
+    mem_limit: 512m
+    depends_on:
+      - frontend
+    volumes:
+      # percorso relativo alla cartella del primo file compose (la radice del repository)
+      - ./loadtest:/scripts:ro
+      - ./loadtest/results:/results       # riepiloghi JSON dei test
+    environment:
+      BASE_URL: http://frontend

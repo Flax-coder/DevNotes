@@ -1,0 +1,5 @@
+# Segreti generati a caso per lo stack di prova
+.env.loadtest
+.bot-password
+# Risultati dei test
+results/

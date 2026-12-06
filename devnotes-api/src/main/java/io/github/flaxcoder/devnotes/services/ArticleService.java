@@ -93,13 +93,6 @@ public class ArticleService {
         return dto;
     }
 
-    public List<ArticleApiDto> readAllApi() {
-        return articleRepository.findByStatusOrderByCreatedAtDescIdDesc(ArticleStatus.PUBLISHED)
-                .stream()
-                .map(this::toApiDto)
-                .toList();
-    }
-
     public ArticleApiDto readApi(Long id, Principal principal) {
 
         Article a = articleRepository.findById(id)
@@ -114,18 +107,16 @@ public class ArticleService {
         return toApiDto(a);
     }
 
-    public List<ArticleApiDto> searchApi(String keyword) {
-
+    /**
+     * Ricerca a pagine, come la home. Una ricerca vuota non restituisce niente
+     * (prima restituiva tutte le note in una volta sola).
+     */
+    public PageDto<ArticleApiDto> searchPage(String keyword, int page, int size) {
         String q = keyword == null ? "" : keyword.trim();
+        if (q.isEmpty()) return new PageDto<>(List.of(), 0, size, 0, false);
 
-        if (q.isEmpty())
-            return readAllApi();
-
-        return articleRepository.search(q)
-                .stream()
-                .filter(Article::isPublished)
-                .map(this::toApiDto)
-                .toList();
+        Page<Article> result = articleRepository.searchPublished(q, pageRequest(page, size));
+        return PageDto.of(result, withCounts(result.getContent()));
     }
 
     public List<ArticleApiDto> readMineApi(Principal principal) {

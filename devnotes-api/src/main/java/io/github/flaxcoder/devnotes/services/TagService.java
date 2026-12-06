@@ -1,5 +1,6 @@
 package io.github.flaxcoder.devnotes.services;
 
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -43,15 +44,24 @@ public class TagService {
         }
         if (names.isEmpty()) return new LinkedHashSet<>();
 
-        Map<String, Tag> existing = tagRepository.findByNameIn(names).stream()
-                .collect(Collectors.toMap(Tag::getName, Function.identity()));
+        Map<String, Tag> existing = byName(tagRepository.findByNameIn(names));
+
+        List<String> missing = names.stream().filter(n -> !existing.containsKey(n)).sorted().toList();
+        if (!missing.isEmpty()) {
+            // Più persone possono pubblicare insieme lo stesso tag nuovo: si crea "se non c'è"
+            // (sempre in ordine alfabetico, così due richieste non si bloccano a vicenda)
+            // e poi si rilegge, vedendo anche quelli creati dagli altri.
+            missing.forEach(tagRepository::insertIfAbsent);
+            existing.putAll(byName(tagRepository.findByNameInLatest(missing)));
+        }
 
         Set<Tag> result = new LinkedHashSet<>();
-        for (String name : names) {
-            Tag tag = existing.get(name);
-            result.add(tag != null ? tag : tagRepository.save(new Tag(name)));
-        }
+        for (String name : names) result.add(existing.get(name));
         return result;
+    }
+
+    private static Map<String, Tag> byName(List<Tag> tags) {
+        return tags.stream().collect(Collectors.toMap(Tag::getName, Function.identity(), (x, y) -> x, HashMap::new));
     }
 
     public List<TagUsageDto> popular(int limit) {
