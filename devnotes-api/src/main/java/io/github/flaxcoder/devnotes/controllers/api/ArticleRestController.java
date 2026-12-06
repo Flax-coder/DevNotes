@@ -17,6 +17,7 @@ import io.github.flaxcoder.devnotes.models.NoteType;
 import io.github.flaxcoder.devnotes.models.User;
 import io.github.flaxcoder.devnotes.repositories.UserRepository;
 import io.github.flaxcoder.devnotes.services.ArticleService;
+import io.github.flaxcoder.devnotes.services.TagService;
 
 @RestController
 @RequestMapping("/api/articles")
@@ -25,11 +26,14 @@ public class ArticleRestController {
     private final ContentLimits contentLimits;
     private final ArticleService articleService;
     private final UserRepository userRepository;
+    private final TagService tagService;
 
-    public ArticleRestController(ArticleService articleService, UserRepository userRepository, ContentLimits contentLimits) {
+    public ArticleRestController(ArticleService articleService, UserRepository userRepository, ContentLimits contentLimits,
+                                 TagService tagService) {
         this.contentLimits = contentLimits;
         this.articleService = articleService;
         this.userRepository = userRepository;
+        this.tagService = tagService;
     }
 
     @GetMapping("/{id:\\d+}")
@@ -47,6 +51,7 @@ public class ArticleRestController {
     ) {
         contentLimits.check(principal, ContentLimits.Action.NOTE_CREATE);
         contentLimits.check(principal, ContentLimits.Action.IMAGE, countFiles(file));
+        tagService.createMissing(tagNames);     // prima della transazione della nota (vedi TagService)
         return articleService.create(article, principal, file, tagNames);
     }
 
@@ -79,6 +84,7 @@ public class ArticleRestController {
         @RequestParam(name = "tagNames", required = false) String tagNames
     ) {
         contentLimits.check(principal, ContentLimits.Action.NOTE_EDIT);
+        tagService.createMissing(tagNames);
         return articleService.updateMine(id, article, principal, tagNames);
     }
 
