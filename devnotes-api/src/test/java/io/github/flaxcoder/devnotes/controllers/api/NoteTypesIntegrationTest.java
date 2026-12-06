@@ -123,6 +123,29 @@ class NoteTypesIntegrationTest {
                 .andExpect(jsonPath("$.noteTypeCounts.TIL").value(1))
                 .andExpect(jsonPath("$.noteTypeCounts.BUG_FIX").value(2))
                 .andExpect(jsonPath("$.noteTypeCounts.GUIDE").doesNotExist())
-                .andExpect(jsonPath("$.articles[0].noteType").exists());
+                .andExpect(jsonPath("$.articles").doesNotExist());
+    }
+
+    @Test
+    void leNoteDelProfiloArrivanoAPagineEFiltratePerTipo() throws Exception {
+        mvc.perform(newNote("BUG_FIX"));
+        mvc.perform(newNote("BUG_FIX"));
+        mvc.perform(newNote(null));
+
+        mvc.perform(get("/api/users/{handle}/articles", author.getHandle()).param("size", "2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items.length()").value(2))
+                .andExpect(jsonPath("$.hasNext").value(true))
+                .andExpect(jsonPath("$.totalElements").value(-1));
+
+        mvc.perform(get("/api/users/{handle}/articles", author.getHandle()).param("size", "2").param("page", "1"))
+                .andExpect(jsonPath("$.items.length()").value(1))
+                .andExpect(jsonPath("$.hasNext").value(false));
+
+        mvc.perform(get("/api/users/{handle}/articles", author.getHandle()).param("type", "BUG_FIX"))
+                .andExpect(jsonPath("$.items.length()").value(2))
+                .andExpect(jsonPath("$.items[?(@.noteType != 'BUG_FIX')]").isEmpty());
+
+        mvc.perform(get("/api/users/{handle}/articles", "nessuno-cosi")).andExpect(status().isNotFound());
     }
 }

@@ -43,7 +43,7 @@ public interface TagRepository extends JpaRepository<Tag, Long> {
         Long getArticlesCount();
     }
 
-    /** Tag più usati negli articoli pubblicati. */
+    /** Tutti i tag usati, con il numero di articoli pubblicati, dal più usato (TagService lo tiene in memoria). */
     @Query("""
         SELECT t.name AS name, count(a) AS articlesCount
         FROM Article a JOIN a.tags t
@@ -51,21 +51,28 @@ public interface TagRepository extends JpaRepository<Tag, Long> {
         GROUP BY t.id, t.name
         ORDER BY count(a) DESC, t.name ASC
         """)
-    List<TagUsage> findPopular(Pageable pageable);
+    List<TagUsage> findUsage();
+
+    /** Note pubblicate in tutto il sito (per stimare quanto è diffuso un tag). */
+    @Query("SELECT count(a) FROM Article a WHERE a.status = io.github.flaxcoder.devnotes.models.ArticleStatus.PUBLISHED")
+    long countPublishedArticles();
+
+    /** Profilo: i tag delle note pubblicate di un autore, dal più usato. */
+    @Query("""
+        SELECT t.name AS name, count(a) AS articlesCount
+        FROM Article a JOIN a.tags t
+        WHERE a.user.id = :userId
+          AND a.status = io.github.flaxcoder.devnotes.models.ArticleStatus.PUBLISHED
+        GROUP BY t.id, t.name
+        ORDER BY count(a) DESC, t.name ASC
+        """)
+    List<TagUsage> findTopByAuthor(@Param("userId") Long userId, Pageable pageable);
 
     /**
-     * Autocomplete: tag che iniziano con il prefisso, i più usati prima (anche quelli mai usati).
+     * Autocomplete: nomi dei tag che iniziano con il prefisso, in ordine alfabetico (usa l'indice su name).
      * Il prefisso deve essere già normalizzato (Tags.normalize: solo a-z 0-9 -),
      * quindi non può contenere i caratteri jolly di LIKE (% e _).
      */
-    @Query(nativeQuery = true, value = """
-        SELECT t.name AS name, COUNT(a.id) AS articlesCount
-        FROM tags t
-        LEFT JOIN article_tags link ON link.tag_id = t.id
-        LEFT JOIN articles a ON a.id = link.article_id AND a.status = 'PUBLISHED'
-        WHERE t.name LIKE CONCAT(:prefix, '%')
-        GROUP BY t.id, t.name
-        ORDER BY COUNT(a.id) DESC, t.name ASC
-        """)
-    List<TagUsage> findByPrefix(@Param("prefix") String prefix, Pageable pageable);
+    @Query("SELECT t.name FROM Tag t WHERE t.name LIKE concat(:prefix, '%') ORDER BY t.name")
+    List<String> findNamesByPrefix(@Param("prefix") String prefix, Pageable pageable);
 }

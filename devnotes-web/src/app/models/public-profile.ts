@@ -1,7 +1,7 @@
 import { NoteType } from './note-type';
-import { ArticleApiDto } from './article-api';
+import { TagUsage } from './tag';
 
-/** Profilo pubblico (GET /api/users/{handle}): mai email o dati privati. */
+/** Profilo pubblico (GET /api/users/{handle}): mai email o dati privati. Le note arrivano a parte, a pagine. */
 export type PublicProfileDto = {
   handle: string;
   displayName: string;
@@ -20,5 +20,6 @@ export type PublicProfileDto = {
   followingCount: number;
   /** Lo segui già? null per i visitatori e sul tuo stesso profilo. */
   followedByMe: boolean | null;
-  articles: ArticleApiDto[];
+  /** Di cosa scrive: i suoi tag, dal più usato (al massimo 12). */
+  topics: TagUsage[];
 };

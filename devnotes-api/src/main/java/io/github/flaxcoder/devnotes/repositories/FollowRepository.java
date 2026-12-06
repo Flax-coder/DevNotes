@@ -1,5 +1,7 @@
 package io.github.flaxcoder.devnotes.repositories;
 
+import java.util.List;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -41,4 +43,8 @@ public interface FollowRepository extends JpaRepository<Follow, Follow.Key> {
             """,
            countQuery = "select count(f) from Follow f where f.followerId = :userId")
     Page<User> findFollowing(@Param("userId") Long userId, Pageable pageable);
+
+    /** Handle delle persone seguite da un utente (per togliere dai suggerimenti chi segui già). */
+    @Query("select u.handle from Follow f, User u where u.id = f.followedId and f.followerId = :userId")
+    List<String> findFollowedHandles(@Param("userId") Long userId);
 }

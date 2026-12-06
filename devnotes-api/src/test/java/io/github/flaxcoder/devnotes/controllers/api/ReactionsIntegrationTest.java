@@ -143,7 +143,7 @@ class ReactionsIntegrationTest {
         mvc.perform(put("/api/articles/{id}/reactions/FIRE", articleId).with(as(author)));
         mvc.perform(put("/api/articles/{id}/reactions/HEART", articleId).with(as(reader)));
 
-        ArticleApiDto card = articleService.readPublishedByAuthor(author.getId()).get(0);
+        ArticleApiDto card = articleService.readPublishedByAuthorPage(author.getId(), null, 0, 10).items().get(0);
         assertEquals(3, card.getReactionsCount());
         assertEquals(List.of(ReactionType.FIRE, ReactionType.HEART), card.getTopReactions());
     }

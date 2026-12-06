@@ -1,5 +1,7 @@
 package io.github.flaxcoder.devnotes.services;
 
+import java.time.Duration;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -23,6 +25,7 @@ import io.github.flaxcoder.devnotes.dtos.api.TagUsageDto;
 import io.github.flaxcoder.devnotes.models.Tag;
 import io.github.flaxcoder.devnotes.repositories.TagRepository;
 import io.github.flaxcoder.devnotes.utils.Tags;
+import io.github.flaxcoder.devnotes.utils.TimedCache;
 
 @Service
 public class TagService {
@@ -31,12 +34,27 @@ public class TagService {
     /** Tentativi per creare un tag se MySQL segnala un deadlock con un'altra richiesta. */
     static final int MAX_ATTEMPTS = 4;
 
+    /** Ogni quanto si ricontano le note di ogni tag: costa (tutte le note), e i numeri cambiano lentamente. */
+    static final Duration USAGE_TTL = Duration.ofMinutes(10);
+    /** Quanti argomenti mostra il profilo pubblico. */
+    public static final int PROFILE_TOPICS = 12;
+
     private final TagRepository tagRepository;
+    /**
+     * Tutti i tag usati con il numero di note pubblicate (dal più usato e per nome),
+     * più il totale delle note pubblicate: ricalcolati ogni 10 minuti.
+     * Da qui escono i tag popolari, l'ordine dei suggerimenti e i numeri della pagina di un tag.
+     */
+    private final TimedCache<Usage> usage;
+
+    private record Usage(List<TagUsageDto> ranked, Map<String, Long> byName, long publishedArticles) {}
+
     /** Transazione propria e brevissima per creare un tag: i lock durano un istante. */
     private final TransactionTemplate ownTx;
 
     public TagService(TagRepository tagRepository, PlatformTransactionManager txManager) {
         this.tagRepository = tagRepository;
+        this.usage = new TimedCache<>(USAGE_TTL, this::countUsage);
         this.ownTx = new TransactionTemplate(txManager);
         this.ownTx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
     }
@@ -119,19 +137,70 @@ public class TagService {
         return tags.stream().collect(Collectors.toMap(Tag::getName, Function.identity(), (x, y) -> x, HashMap::new));
     }
 
+    /**
+     * Tag più usati, dalla memoria (conteggi di al massimo 10 minuti fa).
+     * Con 200.000 note contarli richiede più di un secondo, e la lista compare in ogni pagina.
+     */
     public List<TagUsageDto> popular(int limit) {
-        return tagRepository.findPopular(PageRequest.of(0, clamp(limit)))
-                .stream()
-                .map(t -> new TagUsageDto(t.getName(), t.getArticlesCount()))
-                .toList();
+        List<TagUsageDto> all = usage.get().ranked();
+        return all.subList(0, Math.min(clamp(limit), all.size()));
     }
 
-    /** Autocomplete del form: tag che iniziano con quello che l'utente sta scrivendo. */
+    /**
+     * Autocomplete del form: tag che iniziano con quello che l'utente sta scrivendo, i più usati prima.
+     * L'ordine viene dai conteggi in memoria (prima si contavano le note a ogni lettera digitata);
+     * se non bastano, si aggiungono i tag mai usati o appena nati, in ordine alfabetico.
+     */
     public List<TagUsageDto> suggest(String prefix, int limit) {
         String normalized = Tags.normalize(prefix);
         if (normalized.isEmpty()) return List.of();
+        int n = clamp(limit);
 
-        return tagRepository.findByPrefix(normalized, PageRequest.of(0, clamp(limit)))
+        List<TagUsageDto> result = new ArrayList<>(usage.get().ranked().stream()
+                .filter(t -> t.name().startsWith(normalized))
+                .limit(n)
+                .toList());
+        if (result.size() < n) {
+            Set<String> already = result.stream().map(TagUsageDto::name).collect(Collectors.toSet());
+            for (String name : tagRepository.findNamesByPrefix(normalized, PageRequest.of(0, n * 2))) {
+                if (result.size() >= n) break;
+                if (already.add(name)) result.add(new TagUsageDto(name, 0));
+            }
+        }
+        return result;
+    }
+
+    /** Il prossimo popular()/suggest() riconta subito (per i test). */
+    void forgetCachedUsage() {
+        usage.invalidate();
+    }
+
+    /**
+     * Note pubblicate con questo tag, contate al massimo 10 minuti fa; -1 se il tag non compare
+     * nei conteggi (appena nato, o senza note pubblicate).
+     */
+    public long cachedArticlesCount(String tagName) {
+        return usage.get().byName().getOrDefault(Tags.normalize(tagName), -1L);
+    }
+
+    /** Note pubblicate in tutto il sito, contate al massimo 10 minuti fa. */
+    public long cachedPublishedArticles() {
+        return usage.get().publishedArticles();
+    }
+
+    private Usage countUsage() {
+        List<TagUsageDto> ranked = tagRepository.findUsage()
+                .stream()
+                .map(t -> new TagUsageDto(t.getName(), t.getArticlesCount()))
+                .toList();
+        Map<String, Long> byName = ranked.stream()
+                .collect(Collectors.toMap(TagUsageDto::name, TagUsageDto::articlesCount, (x, y) -> x, HashMap::new));
+        return new Usage(ranked, byName, tagRepository.countPublishedArticles());
+    }
+
+    /** Profilo pubblico: gli argomenti di cui scrive un autore (i suoi tag, dal più usato). */
+    public List<TagUsageDto> topByAuthor(Long userId) {
+        return tagRepository.findTopByAuthor(userId, PageRequest.of(0, PROFILE_TOPICS))
                 .stream()
                 .map(t -> new TagUsageDto(t.getName(), t.getArticlesCount()))
                 .toList();

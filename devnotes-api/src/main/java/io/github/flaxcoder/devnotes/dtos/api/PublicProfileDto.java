@@ -9,6 +9,7 @@ import io.github.flaxcoder.devnotes.models.NoteType;
 /**
  * Profilo pubblico di un utente (pagina /u/{handle}).
  * Contiene solo dati che l'utente ha scelto di mostrare: mai email, ruoli o id interni.
+ * Le note arrivano a parte e a pagine: GET /api/users/{handle}/articles.
  */
 public record PublicProfileDto(
         String handle,
@@ -28,5 +29,6 @@ public record PublicProfileDto(
         long followingCount,
         /** Lo segui già? null per i visitatori e quando guardi il tuo profilo. */
         Boolean followedByMe,
-        List<ArticleApiDto> articles
+        /** Argomenti di cui scrive: i tag delle sue note, dal più usato (al massimo 12). */
+        List<TagUsageDto> topics
 ) {}

@@ -2,12 +2,13 @@ import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { switchMap } from 'rxjs';
+import { Subscription, switchMap } from 'rxjs';
 
 import { UsersService } from '../../services/users.service';
 import { AuthService } from '../../auth/auth.service';
 import { PublicProfileDto } from '../../models/public-profile';
-import { DEFAULT_NOTE_TYPE, NoteType, noteTypeSummary } from '../../models/note-type';
+import { NoteType, noteTypeSummary } from '../../models/note-type';
+import { ArticleApiDto } from '../../models/article-api';
 import { FollowState } from '../../models/user-summary';
 import { FollowButtonComponent } from '../../shared/follow-button/follow-button.component';
 import { AvatarComponent } from '../../shared/avatar/avatar.component';
@@ -24,6 +25,8 @@ import { monthYear } from '../../utils/time';
   styleUrl: './public-profile.component.css',
 })
 export class PublicProfileComponent implements OnInit {
+  static readonly PAGE_SIZE = 10;
+
   private route = inject(ActivatedRoute);
   private users = inject(UsersService);
   private destroyRef = inject(DestroyRef);
@@ -32,6 +35,14 @@ export class PublicProfileComponent implements OnInit {
   profile: PublicProfileDto | null = null;
   /** Tipo di nota scelto nelle schede; null = tutte. */
   typeFilter: NoteType | null = null;
+  /** Note caricate finora (a pagine, con «Carica altri»). */
+  articles: ArticleApiDto[] = [];
+  hasNext = false;
+  loadingArticles = false;
+  loadingMore = false;
+  articlesError = '';
+  private nextPage = 0;
+  private articlesSub?: Subscription;
   loading = true;
   notFound = false;
   error = '';
@@ -46,6 +57,8 @@ export class PublicProfileComponent implements OnInit {
           this.error = '';
           this.profile = null;
           this.typeFilter = null;
+          this.articlesSub?.unsubscribe();
+          this.articles = [];
           return this.users.getPublicProfile(params.get('handle') ?? '');
         }),
         takeUntilDestroyed(this.destroyRef)
@@ -54,6 +67,7 @@ export class PublicProfileComponent implements OnInit {
         next: (p) => {
           this.profile = p;
           this.loading = false;
+          this.resetArticles();
         },
         error: (err) => {
           this.loading = false;
@@ -81,23 +95,51 @@ export class PublicProfileComponent implements OnInit {
     return noteTypeSummary(this.profile?.noteTypeCounts);
   }
 
-  visibleArticles() {
-    const all = this.profile?.articles ?? [];
-    return this.typeFilter ? all.filter((a) => (a.noteType ?? DEFAULT_NOTE_TYPE) === this.typeFilter) : all;
+  /** Scheda di un tipo di nota (null = tutte): si ricomincia dalla prima pagina di quel tipo. */
+  selectType(type: NoteType | null): void {
+    if (this.typeFilter === type) return;
+    this.typeFilter = type;
+    this.resetArticles();
+  }
+
+  loadMore(): void {
+    if (this.loadingMore || !this.hasNext) return;
+    this.loadingMore = true;
+    this.loadArticles();
+  }
+
+  private resetArticles(): void {
+    this.articles = [];
+    this.nextPage = 0;
+    this.hasNext = false;
+    this.articlesError = '';
+    this.loadingArticles = true;
+    this.loadArticles();
   }
 
   /**
-   * Argomenti di cui scrive: i tag dei suoi articoli, dal più usato.
-   * Per chi visita il profilo (anche un recruiter) è un riassunto delle sue competenze.
+   * Carica la pagina successiva. Cambiando scheda (o profilo) mentre una pagina sta arrivando,
+   * la richiesta vecchia si annulla: non mescola note di un altro tipo.
    */
-  topics(): { name: string; count: number }[] {
-    const counts = new Map<string, number>();
-    for (const a of this.profile?.articles ?? []) {
-      for (const t of a.tags ?? []) counts.set(t, (counts.get(t) ?? 0) + 1);
-    }
-    return [...counts.entries()]
-      .map(([name, count]) => ({ name, count }))
-      .sort((x, y) => y.count - x.count || x.name.localeCompare(y.name))
-      .slice(0, 12);
+  private loadArticles(): void {
+    if (!this.profile) return;
+    this.articlesSub?.unsubscribe();
+    this.articlesSub = this.users
+      .getArticles(this.profile.handle, this.typeFilter, this.nextPage, PublicProfileComponent.PAGE_SIZE)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (page) => {
+          this.articles = [...this.articles, ...page.items];
+          this.hasNext = page.hasNext;
+          this.nextPage = page.page + 1;
+          this.loadingArticles = false;
+          this.loadingMore = false;
+        },
+        error: () => {
+          this.articlesError = 'Errore nel caricamento delle note';
+          this.loadingArticles = false;
+          this.loadingMore = false;
+        },
+      });
   }
 }

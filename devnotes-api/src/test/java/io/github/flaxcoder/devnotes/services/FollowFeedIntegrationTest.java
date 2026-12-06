@@ -8,6 +8,7 @@ import java.security.Principal;
 import java.util.List;
 import java.util.UUID;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -126,11 +127,18 @@ class FollowFeedIntegrationTest {
         article(carla, "di carla", ArticleStatus.PUBLISHED);
         followService.follow(bruno.getHandle(), as(anna));
         em.flush();
+        followService.forgetCachedAuthors(); // la classifica in memoria non conosce bruno e carla
 
         List<String> suggested = followService.suggestions(as(anna), 10).stream().map(s -> s.handle()).toList();
 
         assertFalse(suggested.contains(anna.getHandle()), "non me stessa");
         assertFalse(suggested.contains(bruno.getHandle()), "non chi seguo già");
         // carla ha 1 articolo: compare se rientra tra i 10 autori più attivi del database
+    }
+
+    /** La classifica di questo test sparisce con il rollback: non lasciarla agli altri test. */
+    @AfterEach
+    void forgetAuthors() {
+        followService.forgetCachedAuthors();
     }
 }

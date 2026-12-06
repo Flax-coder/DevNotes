@@ -4,8 +4,8 @@
       <h1 id="search-title" class="page-head__title">
         @if (q) { Risultati per “{{ q }}” } @else { Cerca }
       </h1>
-      @if (!loading && !error && q) {
-        <p class="page-head__sub">{{ total }} {{ total === 1 ? 'articolo' : 'articoli' }} tra titoli, autori e tag</p>
+      @if (q) {
+        <p class="page-head__sub">Note, tag e persone. Nelle note conta ogni parola di almeno 3 lettere, anche solo l'inizio.</p>
       }
     </header>
 
@@ -14,27 +14,63 @@
         <strong>Cosa stai cercando?</strong>
         Scrivi una parola nella barra in alto: un argomento, un tag, il nome di una persona.
       </div>
-    } @else if (loading) {
-      <div class="skeleton"></div>
-      <div class="skeleton"></div>
-    } @else if (error) {
-      <div class="panel empty-state" role="alert"><strong>{{ error }}</strong></div>
     } @else {
-      @for (a of items; track a.id) {
-        <app-post-card [article]="a" />
-      } @empty {
-        <div class="panel empty-state">
-          <strong>Nessun risultato.</strong>
-          Prova con una parola diversa o più generica.
-        </div>
+      @if (tags.length) {
+        <section class="panel results-box" aria-labelledby="tags-title">
+          <h2 id="tags-title" class="panel-title">Tag</h2>
+          <div class="tag-chips">
+            @for (t of tags; track t.name) {
+              <a class="tag-chip" [routerLink]="['/tag', t.name]">#{{ t.name }} <span class="muted">· {{ t.articlesCount }}</span></a>
+            }
+          </div>
+        </section>
       }
 
-      @if (hasNext) {
-        <div class="load-more-wrap">
-          <button type="button" class="load-more" [disabled]="loadingMore" (click)="loadMore()">
-            {{ loadingMore ? 'Caricamento…' : 'Carica altri' }}
-          </button>
-        </div>
+      @if (people.length) {
+        <section class="panel results-box" aria-labelledby="people-title">
+          <h2 id="people-title" class="panel-title">Persone</h2>
+          <ul class="people">
+            @for (p of people; track p.handle) {
+              <li>
+                <a class="person" [routerLink]="['/u', p.handle]">
+                  <app-avatar [name]="p.displayName" [seed]="p.handle" [src]="p.avatarUrl" [size]="36" />
+                  <span class="person__text">
+                    <span class="person__name">{{ p.displayName }}</span>
+                    <span class="person__meta">&#64;{{ p.handle }}@if (p.roleTitle) { · {{ p.roleTitle }} }</span>
+                  </span>
+                </a>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      @if (tags.length || people.length) {
+        <h2 class="results-heading">Note</h2>
+      }
+
+      @if (loading) {
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+      } @else if (error) {
+        <div class="panel empty-state" role="alert"><strong>{{ error }}</strong></div>
+      } @else {
+        @for (a of items; track a.id) {
+          <app-post-card [article]="a" />
+        } @empty {
+          <div class="panel empty-state">
+            <strong>Nessuna nota trovata.</strong>
+            Prova con una parola diversa o più generica (almeno 3 lettere).
+          </div>
+        }
+
+        @if (hasNext) {
+          <div class="load-more-wrap">
+            <button type="button" class="load-more" [disabled]="loadingMore" (click)="loadMore()">
+              {{ loadingMore ? 'Caricamento…' : 'Carica altri' }}
+            </button>
+          </div>
+        }
       }
     }
   </section>

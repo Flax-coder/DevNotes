@@ -59,6 +59,13 @@ public class FollowRestController {
      * "Persone da seguire". Percorso letterale: Spring lo preferisce a /{handle},
      * e "suggestions" è tra gli handle riservati.
      */
+    /** Ricerca persone per handle o nome (/api/users/search?q=giu): "search" è tra gli handle riservati. */
+    @GetMapping("/search")
+    public List<UserSummaryDto> search(@RequestParam("q") String q,
+                                       @RequestParam(defaultValue = "5") int limit) {
+        return followService.searchPeople(q, limit);
+    }
+
     @GetMapping("/suggestions")
     public List<UserSummaryDto> suggestions(
             @RequestParam(defaultValue = "5") int limit,

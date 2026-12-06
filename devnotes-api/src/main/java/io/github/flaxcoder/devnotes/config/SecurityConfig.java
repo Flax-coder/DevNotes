@@ -53,7 +53,8 @@ public class SecurityConfig {
             // Profilo privato (prima della regola pubblica qui sotto, che altrimenti lo includerebbe)
             .requestMatchers("/api/users/me", "/api/users/me/**").authenticated()
             .requestMatchers(HttpMethod.GET, "/api/users/*").permitAll()   // profili e suggerimenti
-            .requestMatchers(HttpMethod.GET, "/api/users/*/followers", "/api/users/*/following").permitAll()
+            .requestMatchers(HttpMethod.GET, "/api/users/*/followers", "/api/users/*/following",
+                    "/api/users/*/articles").permitAll()
             // POST/DELETE /api/users/{handle}/follow ricadono in "/api/**" authenticated qui sotto
             .requestMatchers(HttpMethod.GET, "/api/images/**").permitAll()
             .requestMatchers(HttpMethod.GET, "/api/articles/*/images").permitAll()

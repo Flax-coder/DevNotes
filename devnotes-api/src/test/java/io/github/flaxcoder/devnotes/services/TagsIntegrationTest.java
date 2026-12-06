@@ -9,10 +9,12 @@ import java.security.Principal;
 import java.util.List;
 import java.util.UUID;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -23,6 +25,7 @@ import io.github.flaxcoder.devnotes.dtos.api.TagUsageDto;
 import io.github.flaxcoder.devnotes.models.Article;
 import io.github.flaxcoder.devnotes.models.ArticleStatus;
 import io.github.flaxcoder.devnotes.models.User;
+import io.github.flaxcoder.devnotes.repositories.ArticleRepository;
 import io.github.flaxcoder.devnotes.repositories.TagRepository;
 import io.github.flaxcoder.devnotes.repositories.UserRepository;
 import jakarta.persistence.EntityManager;
@@ -39,6 +42,7 @@ class TagsIntegrationTest {
     @Autowired TagService tagService;
     @Autowired UserRepository userRepository;
     @Autowired TagRepository tagRepository;
+    @Autowired ArticleRepository articleRepository;
     @Autowired EntityManager em;
 
     private User author;
@@ -57,6 +61,12 @@ class TagsIntegrationTest {
         u.setPassword("x");
         author = userRepository.save(u);
         principal = new UsernamePasswordAuthenticationToken(author.getEmail(), null, List.of());
+    }
+
+    /** I conteggi in memoria di questo test spariscono con il rollback: non lasciarli agli altri test. */
+    @AfterEach
+    void forgetUsage() {
+        tagService.forgetCachedUsage();
     }
 
     private ArticleApiDto create(String title, String tagNames) {
@@ -109,43 +119,52 @@ class TagsIntegrationTest {
     }
 
     @Test
-    void autocompleteEPopolari() {
+    void autocompleteDalPiuUsato() {
         create("uno", t + "-spring, " + t + "-spring-boot");
         create("due", t + "-spring-boot");
 
+        tagService.forgetCachedUsage(); // i conteggi in memoria non vedono ancora le due note appena create
         List<String> suggested = tagService.suggest(t + "-spr", 8).stream().map(TagUsageDto::name).toList();
         // spring-boot (2 articoli) prima di spring (1 articolo)
         assertEquals(List.of(t + "-spring-boot", t + "-spring"), suggested);
 
-        TagUsageDto top = tagService.popular(20).stream()
+        TagUsageDto top = tagService.suggest(t + "-spring-boot", 1).stream()
                 .filter(p -> p.name().equals(t + "-spring-boot")).findFirst().orElseThrow();
         assertEquals(2, top.articlesCount());
     }
 
     @Test
-    void laRicercaTrovaAncheITag() {
-        create("articolo cercato", t + "-kotlin");
+    void paginaDelTagIDueModiDiLeggereDannoLeStessePagine() {
+        create("primo", t + "-rust");
+        create("secondo", t + "-rust");
+        create("terzo", t + "-rust");
+        create("senza tag", null);
 
-        List<String> found = articleService.searchPage(t + "-kotlin", 0, 10).items().stream().map(ArticleApiDto::getTitle).toList();
-        assertEquals(List.of("articolo cercato"), found);
+        for (int page = 0; page < 3; page++) {
+            var byTag = articleRepository.findPublishedByTag(t + "-rust", PageRequest.of(page, 2));
+            var newestFirst = articleRepository.findPublishedByTagNewestFirst(t + "-rust", PageRequest.of(page, 2));
+            assertEquals(byTag.getContent().stream().map(Article::getId).toList(),
+                    newestFirst.getContent().stream().map(Article::getId).toList(), "pagina " + page);
+            assertEquals(byTag.hasNext(), newestFirst.hasNext(), "pagina " + page);
+        }
     }
 
     @Test
-    void laRicercaEAPagineEQuellaVuotaNonRestituisceNiente() {
-        create(t + " uno", null);
-        create(t + " due", null);
-        create(t + " tre", null);
+    void paginaDelTagTotaleDaiConteggiInMemoria() {
+        tagService.popular(1); // conteggi in memoria fatti PRIMA delle note di questo test
+        create("uno", t + "-zig");
+        create("due", t + "-zig");
 
-        PageDto<ArticleApiDto> first = articleService.searchPage(t, 0, 2);
-        assertEquals(List.of(t + " tre", t + " due"), first.items().stream().map(ArticleApiDto::getTitle).toList());
-        assertEquals(3, first.totalElements());
-        assertTrue(first.hasNext());
+        // tag non ancora contato: niente totale, ma le note ci sono
+        PageDto<ArticleApiDto> beforeCount = articleService.readByTagPage(t + "-zig", 0, 10);
+        assertEquals(PageDto.NOT_COUNTED, beforeCount.totalElements());
+        assertEquals(List.of("due", "uno"), beforeCount.items().stream().map(ArticleApiDto::getTitle).toList());
 
-        PageDto<ArticleApiDto> second = articleService.searchPage(t, 1, 2);
-        assertEquals(List.of(t + " uno"), second.items().stream().map(ArticleApiDto::getTitle).toList());
-        assertFalse(second.hasNext());
-
-        assertTrue(articleService.searchPage("   ", 0, 10).items().isEmpty());
+        tagService.forgetCachedUsage();
+        PageDto<ArticleApiDto> counted = articleService.readByTagPage(t + "-zig", 0, 1);
+        assertEquals(2, counted.totalElements());
+        assertEquals(List.of("due"), counted.items().stream().map(ArticleApiDto::getTitle).toList());
+        assertTrue(counted.hasNext());
     }
 
     @Test

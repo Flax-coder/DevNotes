@@ -2,8 +2,8 @@
   <section class="stream__list" aria-labelledby="tag-title">
     <header class="page-head">
       <h1 id="tag-title" class="page-head__title">#{{ tag }}</h1>
-      @if (!loading && !error) {
-        <p class="page-head__sub">{{ total }} {{ total === 1 ? 'articolo' : 'articoli' }}</p>
+      @if (!loading && !error && shownTotal() !== null) {
+        <p class="page-head__sub">{{ shownTotal() }} {{ shownTotal() === 1 ? 'articolo' : 'articoli' }}</p>
       }
     </header>
 

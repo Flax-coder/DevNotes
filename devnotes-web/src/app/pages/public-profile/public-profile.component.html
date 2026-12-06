@@ -67,42 +67,55 @@
       <!-- Note per tipo: per chi visita (anche un recruiter) dice subito che lavoro c'è dietro. -->
       <div class="tabs" role="tablist" aria-label="Filtra le note per tipo">
         <button type="button" role="tab" class="tab-btn" [class.active]="!typeFilter"
-                [attr.aria-selected]="!typeFilter" (click)="typeFilter = null">Tutte · {{ p.articlesCount }}</button>
+                [attr.aria-selected]="!typeFilter" (click)="selectType(null)">Tutte · {{ p.articlesCount }}</button>
         @for (t of typeSummary(); track t.type) {
           <button type="button" role="tab" class="tab-btn" [class.active]="typeFilter === t.type"
-                  [attr.aria-selected]="typeFilter === t.type" (click)="typeFilter = t.type">
+                  [attr.aria-selected]="typeFilter === t.type" (click)="selectType(t.type)">
             <span aria-hidden="true">{{ t.emoji }}</span> {{ t.label }} · {{ t.count }}
           </button>
         }
       </div>
 
-      @for (a of visibleArticles(); track a.id) {
-        <app-post-card [article]="a" />
-      } @empty {
-        <div class="panel empty-state">
-          @if (isMe()) {
-            <strong>Non hai ancora pubblicato niente.</strong>
-            Scrivi la tua prima nota: anche una cosa piccola che hai imparato oggi.
-            <a class="btn-dn btn-dn--primary empty-state__cta" routerLink="/articles/create">Scrivi una nota</a>
-          } @else {
-            <strong>Nessun articolo pubblicato.</strong>
-          }
-        </div>
+      @if (loadingArticles) {
+        <div class="skeleton"></div>
+      } @else if (articlesError) {
+        <div class="panel empty-state" role="alert"><strong>{{ articlesError }}</strong></div>
+      } @else {
+        @for (a of articles; track a.id) {
+          <app-post-card [article]="a" />
+        } @empty {
+          <div class="panel empty-state">
+            @if (isMe()) {
+              <strong>Non hai ancora pubblicato niente.</strong>
+              Scrivi la tua prima nota: anche una cosa piccola che hai imparato oggi.
+              <a class="btn-dn btn-dn--primary empty-state__cta" routerLink="/articles/create">Scrivi una nota</a>
+            } @else {
+              <strong>Nessun articolo pubblicato.</strong>
+            }
+          </div>
+        }
+        @if (hasNext) {
+          <div class="load-more-wrap">
+            <button type="button" class="load-more" [disabled]="loadingMore" (click)="loadMore()">
+              {{ loadingMore ? 'Caricamento…' : 'Carica altri' }}
+            </button>
+          </div>
+        }
       }
     }
   </div>
 
   <aside class="stream__aside">
     @if (profile; as p) {
-      @if (topics().length) {
+      @if (p.topics.length) {
         <section class="panel box" aria-labelledby="topics-title">
           <h2 id="topics-title" class="panel-title">Di cosa scrive</h2>
           <ul class="topics">
-            @for (t of topics(); track t.name) {
+            @for (t of p.topics; track t.name) {
               <li>
                 <a class="topic" [routerLink]="['/tag', t.name]">
                   <span>#{{ t.name }}</span>
-                  <span class="topic__count">{{ t.count }}</span>
+                  <span class="topic__count">{{ t.articlesCount }}</span>
                 </a>
               </li>
             }

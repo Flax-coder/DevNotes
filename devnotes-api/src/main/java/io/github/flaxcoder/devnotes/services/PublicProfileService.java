@@ -8,6 +8,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import io.github.flaxcoder.devnotes.dtos.api.ArticleApiDto;
+import io.github.flaxcoder.devnotes.dtos.api.PageDto;
 import io.github.flaxcoder.devnotes.dtos.api.PublicProfileDto;
 import io.github.flaxcoder.devnotes.models.ArticleStatus;
 import io.github.flaxcoder.devnotes.models.NoteType;
@@ -26,22 +28,24 @@ public class PublicProfileService {
     private final ArticleReactionRepository reactionRepository;
     private final FollowRepository followRepository;
     private final ArticleService articleService;
+    private final TagService tagService;
 
     public PublicProfileService(UserRepository userRepository,
                                 ArticleRepository articleRepository,
                                 ArticleReactionRepository reactionRepository,
                                 FollowRepository followRepository,
-                                ArticleService articleService) {
+                                ArticleService articleService,
+                                TagService tagService) {
         this.userRepository = userRepository;
         this.articleRepository = articleRepository;
         this.reactionRepository = reactionRepository;
         this.followRepository = followRepository;
         this.articleService = articleService;
+        this.tagService = tagService;
     }
 
     public PublicProfileDto getByHandle(String handle, Principal principal) {
-        User u = userRepository.findByHandle(Handles.normalize(handle))
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Utente non trovato"));
+        User u = findUser(handle);
 
         return new PublicProfileDto(
                 u.getHandle(),
@@ -59,9 +63,21 @@ public class PublicProfileService {
                 followRepository.countByFollowedId(u.getId()),
                 followRepository.countByFollowerId(u.getId()),
                 followedByMe(u, principal),
-                // Solo articoli pubblicati: quelli nascosti dai moderatori non compaiono.
-                articleService.readPublishedByAuthor(u.getId())
+                tagService.topByAuthor(u.getId())
         );
+    }
+
+    /**
+     * Note pubblicate di un utente, una pagina alla volta (quelle nascoste dai moderatori non compaiono).
+     * Prima arrivavano tutte insieme al profilo: con centinaia di note la pagina diventava lentissima.
+     */
+    public PageDto<ArticleApiDto> articles(String handle, NoteType noteType, int page, int size) {
+        return articleService.readPublishedByAuthorPage(findUser(handle).getId(), noteType, page, size);
+    }
+
+    private User findUser(String handle) {
+        return userRepository.findByHandle(Handles.normalize(handle))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Utente non trovato"));
     }
 
     private Map<NoteType, Long> noteTypeCounts(Long userId) {

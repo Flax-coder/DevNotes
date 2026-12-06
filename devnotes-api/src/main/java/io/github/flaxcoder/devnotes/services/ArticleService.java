@@ -1,15 +1,18 @@
 package io.github.flaxcoder.devnotes.services;
 
 import java.security.Principal;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Collectors;
 
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -111,12 +114,47 @@ public class ArticleService {
      * Ricerca a pagine, come la home. Una ricerca vuota non restituisce niente
      * (prima restituiva tutte le note in una volta sola).
      */
-    public PageDto<ArticleApiDto> searchPage(String keyword, int page, int size) {
-        String q = keyword == null ? "" : keyword.trim();
-        if (q.isEmpty()) return new PageDto<>(List.of(), 0, size, 0, false);
+    /** Parole più corte non sono nell'indice FULLTEXT (innodb_ft_min_token_size di MySQL). */
+    static final int MIN_SEARCH_WORD = 3;
+    /** Oltre, le parole in più si ignorano: nessuno cerca con 20 parole, e ognuna costa. */
+    static final int MAX_SEARCH_WORDS = 8;
 
-        Page<Article> result = articleRepository.searchPublished(q, pageRequest(page, size));
+    /**
+     * Ricerca nelle note: tutte le parole devono comparire. Parole di almeno 3 caratteri;
+     * se non ne resta nessuna, nessun risultato. Tag e persone hanno le loro ricerche
+     * (sezioni in cima alla pagina dei risultati).
+     *
+     * Prima si cercano le parole intere; solo se non c'è nessuna nota, l'inizio di parola
+     * ("spri" trova "Spring"). Cercare sempre l'inizio di parola costava troppo: con 200.000 note
+     * "css*" richiedeva 0,4 secondi e "java*" 1,5, contro 7 e 170 millisecondi delle parole intere.
+     */
+    @Transactional(readOnly = true)
+    public PageDto<ArticleApiDto> searchPage(String keyword, int page, int size) {
+        String words = toBooleanQuery(keyword, false);
+        if (words.isEmpty()) return new PageDto<>(List.of(), 0, size, 0, false);
+
+        Slice<Article> result = articleRepository.searchPublished(words, pageRequest(page, size));
+        // Pagina vuota: o le parole intere non trovano niente (si passa all'inizio di parola),
+        // o si è andati oltre l'ultima pagina (dalla seconda pagina in poi si controlla quale dei due).
+        if (!result.hasContent() && (page <= 0 || articleRepository.countPublishedMatches(words) == 0)) {
+            result = articleRepository.searchPublished(toBooleanQuery(keyword, true), pageRequest(page, size));
+        }
         return PageDto.of(result, withCounts(result.getContent()));
+    }
+
+    /**
+     * "Spring Boot, JWT!" -> "+spring +boot +jwt", oppure "+spring* +boot* +jwt*" con prefix
+     * (sintassi BOOLEAN MODE di MySQL). Si tengono solo lettere e cifre:
+     * + - * " ( ) ~ < > @ scritti da chi cerca non diventano operatori.
+     */
+    static String toBooleanQuery(String keyword, boolean prefix) {
+        if (keyword == null) return "";
+        return Arrays.stream(keyword.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}]+"))
+                .filter(w -> w.length() >= MIN_SEARCH_WORD)
+                .distinct()
+                .limit(MAX_SEARCH_WORDS)
+                .map(w -> "+" + w + (prefix ? "*" : ""))
+                .collect(Collectors.joining(" "));
     }
 
     public List<ArticleApiDto> readMineApi(Principal principal) {
@@ -238,10 +276,15 @@ public class ArticleService {
         return user;
     }
 
-    /** Profilo pubblico: articoli pubblicati di un autore, dal più recente. */
-    public List<ArticleApiDto> readPublishedByAuthor(Long userId) {
-        return withCounts(articleRepository
-                .findByUserIdAndStatusOrderByCreatedAtDescIdDesc(userId, ArticleStatus.PUBLISHED));
+    /** Profilo pubblico: articoli pubblicati di un autore, una pagina alla volta; noteType null = tutti. */
+    @Transactional(readOnly = true)
+    public PageDto<ArticleApiDto> readPublishedByAuthorPage(Long userId, NoteType noteType, int page, int size) {
+        Slice<Article> result = noteType == null
+                ? articleRepository.findByUserIdAndStatusOrderByCreatedAtDescIdDesc(
+                        userId, ArticleStatus.PUBLISHED, pageRequest(page, size))
+                : articleRepository.findByUserIdAndStatusAndNoteTypeOrderByCreatedAtDescIdDesc(
+                        userId, ArticleStatus.PUBLISHED, noteType, pageRequest(page, size));
+        return PageDto.of(result, withCounts(result.getContent()));
     }
 
     /** Moderazione: articoli in un certo stato, dal più recente. */
@@ -265,24 +308,49 @@ public class ArticleService {
     public static final int MAX_PAGE_SIZE = 50;
 
     /** Home: articoli pubblicati di tutti, una pagina alla volta (con reazioni e commenti); noteType null = tutti i tipi. */
+    @Transactional(readOnly = true)
     public PageDto<ArticleApiDto> readPublishedPage(int page, int size, NoteType noteType) {
-        Page<Article> result = noteType == null
+        Slice<Article> result = noteType == null
                 ? articleRepository.findByStatusOrderByCreatedAtDescIdDesc(ArticleStatus.PUBLISHED, pageRequest(page, size))
                 : articleRepository.findByStatusAndNoteTypeOrderByCreatedAtDescIdDesc(
                         ArticleStatus.PUBLISHED, noteType, pageRequest(page, size));
         return PageDto.of(result, withCounts(result.getContent()));
     }
 
-    /** Pagina /tag/{nome}: articoli pubblicati con quel tag, una pagina alla volta. */
+    /**
+     * Pagina /tag/{nome}: articoli pubblicati con quel tag, una pagina alla volta.
+     *
+     * Due modi di leggerli, si sceglie il più economico con i conteggi in memoria di TagService:
+     * - scorrere le note del sito dalla più recente finché se ne trovano abbastanza con il tag:
+     *   servono circa (pagine lette × size) × (note pubblicate / note col tag) righe;
+     * - prendere tutte le note del tag e ordinarle: servono tante righe quante note col tag.
+     * Il totale mostrato viene dagli stessi conteggi (al massimo di 10 minuti fa; -1 se il tag è nuovo):
+     * contarlo ogni volta costava 0,7 secondi per un tag con 21.000 note.
+     */
+    @Transactional(readOnly = true)
     public PageDto<ArticleApiDto> readByTagPage(String tagName, int page, int size) {
-        Page<Article> result = articleRepository
-                .findPublishedByTag(Tags.normalize(tagName), pageRequest(page, size));
-        return PageDto.of(result, withCounts(result.getContent()));
+        String name = Tags.normalize(tagName);
+        Pageable pageable = pageRequest(page, size);
+        long tagged = tagService.cachedArticlesCount(name);
+
+        boolean newestFirst = false;
+        if (tagged > 0) {
+            long rowsByDate = (pageable.getPageNumber() + 1L) * pageable.getPageSize()
+                    * tagService.cachedPublishedArticles() / tagged;
+            newestFirst = rowsByDate < tagged;
+        }
+        Slice<Article> result = newestFirst
+                ? articleRepository.findPublishedByTagNewestFirst(name, pageable)
+                : articleRepository.findPublishedByTag(name, pageable);
+
+        return new PageDto<>(withCounts(result.getContent()), result.getNumber(), result.getSize(),
+                tagged >= 0 ? tagged : PageDto.NOT_COUNTED, result.hasNext());
     }
 
     /** Feed: articoli dell'utente e di chi segue, una pagina alla volta (con reazioni e commenti). */
+    @Transactional(readOnly = true)
     public PageDto<ArticleApiDto> readFeedPage(User user, int page, int size) {
-        Page<Article> result = articleRepository.findFeed(user.getId(), pageRequest(page, size));
+        Slice<Article> result = articleRepository.findFeed(user.getId(), pageRequest(page, size));
         return PageDto.of(result, withCounts(result.getContent()));
     }
 

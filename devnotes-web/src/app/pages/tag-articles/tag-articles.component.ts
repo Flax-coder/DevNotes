@@ -45,6 +45,14 @@ export class TagArticlesComponent implements OnInit {
     });
   }
 
+  /**
+   * Numero da mostrare: il backend lo conta ogni 10 minuti, quindi può essere un po' indietro
+   * (mai meno degli articoli già in pagina); null se il tag è troppo nuovo per essere stato contato.
+   */
+  shownTotal(): number | null {
+    return this.total < 0 ? null : Math.max(this.total, this.articles.length);
+  }
+
   loadMore(): void {
     if (this.loadingMore || !this.hasNext) return;
     this.loadingMore = true;
