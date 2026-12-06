@@ -3,6 +3,7 @@
 #
 #   ./loadtest/loadtest.sh up        avvia lo stack di prova (https://localhost:8443)
 #   ./loadtest/loadtest.sh seed      crea 100 bot già verificati, poi le loro note, follow, reazioni e commenti
+#   ./loadtest/loadtest.sh volume    aggiunge i dati di un social avviato (20.000 utenti, 200.000 note...)
 #   ./loadtest/loadtest.sh smoke     prova veloce (1 minuto)
 #   ./loadtest/loadtest.sh load      100 utenti per 8 minuti
 #   ./loadtest/loadtest.sh stress    fino a 400 utenti, per trovare il limite
@@ -61,16 +62,21 @@ k6() {
   dc --profile loadtest run --rm k6 run "$@"
 }
 
+# Hash bcrypt della password dei bot, come quelli del backend (htpasswd produce $2y$, che Spring accetta).
+bot_hash() {
+  [ -f loadtest/.bot-password ] || secret 16 > loadtest/.bot-password
+  local pw
+  pw=$(tr -d '\r\n' < loadtest/.bot-password)
+  docker run --rm httpd:2.4-alpine htpasswd -nbBC 10 bot "$pw" | tr -d '\r\n' | cut -d: -f2
+}
+
 seed_users() {
   if [ "$(mysql_root -N -e "SELECT COUNT(*) FROM users WHERE email LIKE '%@loadtest.invalid' AND handle LIKE 'bot\\_%'")" -gt 0 ]; then
     echo "I bot esistono già."
     return
   fi
-  [ -f loadtest/.bot-password ] || secret 16 > loadtest/.bot-password
-  local pw hash
-  pw=$(tr -d '\r\n' < loadtest/.bot-password)
-  # hash bcrypt come quelli del backend (htpasswd produce $2y$, che Spring accetta)
-  hash=$(docker run --rm httpd:2.4-alpine htpasswd -nbBC 10 bot "$pw" | tr -d '\r\n' | cut -d: -f2)
+  local hash
+  hash=$(bot_hash)
   mysql_root <<SQL
 INSERT INTO users (username, handle, email, email_verified_at, password, bio, role_title, token_version, created_at)
 WITH RECURSIVE n AS (SELECT 1 AS i UNION ALL SELECT i + 1 FROM n WHERE i < $BOTS)
@@ -99,8 +105,17 @@ case "${1:-}" in
     k6 -e PHASE=notes -e BOTS=$BOTS /scripts/seed.js
     k6 -e PHASE=social -e BOTS=$BOTS /scripts/seed.js
     ;;
+  volume)
+    if [ "$(mysql_root -N -e "SELECT COUNT(*) FROM users WHERE handle LIKE 'vol\\_%'")" -gt 0 ]; then
+      echo "I dati del test di volume ci sono già."
+      exit 0
+    fi
+    echo "Riempio il database di prova (20.000 utenti, 200.000 note...): qualche minuto."
+    { echo "SET @pw_hash = '$(bot_hash)';"; cat loadtest/volume.sql; } | mysql_root -t
+    ;;
   smoke|load|stress|soak)
-    k6 -e PROFILE="$1" -e BOTS=$BOTS /scripts/scenarios.js
+    vol=$(mysql_root -N -e "SELECT COUNT(*) FROM users WHERE handle LIKE 'vol\\_%'")
+    k6 -e PROFILE="$1" -e BOTS=$BOTS -e VOLUME_USERS="$vol" /scripts/scenarios.js
     ;;
   limits)
     k6 /scripts/limits.js
@@ -114,7 +129,7 @@ case "${1:-}" in
     echo "Stack di prova cancellato."
     ;;
   *)
-    sed -n '2,16p' "$0"
+    sed -n '2,17p' "$0"
     exit 1
     ;;
 esac

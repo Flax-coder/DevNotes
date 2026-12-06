@@ -15,6 +15,7 @@ import {
 } from './lib.js';
 
 const PROFILE = __ENV.PROFILE || 'smoke';
+const VOLUME_USERS = parseInt(__ENV.VOLUME_USERS || '0', 10);   // 20000 dopo "loadtest.sh volume"
 
 function ramp(target, up, hold, down) {
   return [{ duration: up, target }, { duration: hold, target }, { duration: down, target: 0 }];
@@ -32,8 +33,8 @@ const PROFILES = {
 
 const NAMES = [
   'GET /api/articles', 'GET /api/articles?page=N', 'GET /api/tags/popular', 'GET /api/articles/:id',
-  'GET /api/articles/:id/comments', 'GET /api/articles/:id/reactions', 'GET /api/users/:handle',
-  'GET /api/tags/:name/articles', 'GET /api/articles/search', 'GET /api/articles/feed',
+  'GET /api/articles/:id/comments', 'GET /api/articles/:id/reactions', 'GET /api/users/:handle', 'GET /api/users/:handle/articles',
+  'GET /api/tags/:name/articles', 'GET /api/articles/search', 'GET /api/tags/suggest', 'GET /api/users/search', 'GET /api/articles/feed',
   'GET /api/users/suggestions', 'GET /api/users/me', 'POST /api/auth/login',
   'PUT /api/articles/:id/reactions/:type', 'POST /api/articles/:id/comments',
   'POST /api/users/:handle/follow', 'POST /api/articles',
@@ -64,14 +65,23 @@ export function setup() {
   const res = http.get(`${BASE}/api/articles?page=0&size=50`, { headers: headers(ipFor(9998)) });
   const ids = res.json('items').map((a) => a.id);
   if (ids.length === 0) throw new Error('Nessuna nota: esegui prima ./loadtest/loadtest.sh seed');
-  return { ids, total: res.json('totalElements') };
+  const total = res.json('totalElements');
+  // la nota più vecchia: ultima pagina della home
+  const last = http.get(`${BASE}/api/articles?page=${Math.floor((total - 1) / 50)}&size=50`, { headers: headers(ipFor(9998)) });
+  const all = ids.concat(last.json('items').map((a) => a.id));
+  return { ids, total, minId: Math.min(...all), maxId: Math.max(...all) };
 }
 
 // ---------------------------------------------------------------- richieste con nome
 
-function get(url, name, ip, token) {
-  const res = http.get(`${BASE}${url}`, { headers: headers(ip, token), tags: { name, kind: 'read' } });
-  check(res, { [`${name} 200`]: (r) => r.status === 200 });
+function get(url, name, ip, token, okStatuses) {
+  const ok = okStatuses || [200];
+  const res = http.get(`${BASE}${url}`, {
+    headers: headers(ip, token),
+    tags: { name, kind: 'read' },
+    responseCallback: http.expectedStatuses(...ok),
+  });
+  check(res, { [`${name} ok`]: (r) => ok.includes(r.status) });
   return res;
 }
 
@@ -82,19 +92,34 @@ function write(method, url, name, ip, token, body, json) {
   return res;
 }
 
-/** Un id di nota: per lo più tra le recenti, a volte una vecchia (pagine profonde, cache fredda). */
+/**
+ * Un id di nota: per lo più tra le recenti; a volte una delle prime pagine della home
+ * (chi scorre con «Carica altri»); a volte una nota qualunque, anche vecchia (link da fuori).
+ */
 function someNoteId(data, ip, token) {
-  if (chance(0.7)) return pick(data.ids);
-  const page = rnd(Math.max(1, Math.floor(data.total / 10)));
-  const res = get(`/api/articles?page=${page}&size=10`, 'GET /api/articles?page=N', ip, token);
-  const items = res.status === 200 ? res.json('items') : [];
-  return items.length ? pick(items).id : pick(data.ids);
+  const r = Math.random();
+  if (r < 0.6) return pick(data.ids);
+  if (r < 0.8) {
+    const page = 1 + rnd(Math.min(20, Math.max(1, Math.floor(data.total / 10))));
+    const res = get(`/api/articles?page=${page}&size=10`, 'GET /api/articles?page=N', ip, token);
+    const items = res.status === 200 ? res.json('items') : [];
+    return items.length ? pick(items).id : pick(data.ids);
+  }
+  return data.minId + rnd(data.maxId - data.minId + 1);
+}
+
+/** Un profilo: un bot o, se c'è il test di volume, uno dei 20.000 utenti. */
+function someHandle() {
+  if (VOLUME_USERS > 0 && chance(0.7)) return `vol_${rnd(VOLUME_USERS)}`;
+  return botHandle(1 + rnd(BOTS));
 }
 
 /** Apertura di una nota: la pagina chiede la nota, i commenti e le reazioni. */
 function openNote(id, ip, token) {
   group('nota', () => {
-    get(`/api/articles/${id}`, 'GET /api/articles/:id', ip, token);
+    // 404 è normale: una nota presa a caso può essere stata nascosta o cancellata
+    const note = get(`/api/articles/${id}`, 'GET /api/articles/:id', ip, token, [200, 404]);
+    if (note.status !== 200) return;
     get(`/api/articles/${id}/comments`, 'GET /api/articles/:id/comments', ip, token);
     get(`/api/articles/${id}/reactions`, 'GET /api/articles/:id/reactions', ip, token);
   });
@@ -118,11 +143,18 @@ export function visitor(data) {
     if (r < 0.5) {
       openNote(someNoteId(data, ip), ip);
     } else if (r < 0.65) {
-      get(`/api/users/${botHandle(1 + rnd(BOTS))}`, 'GET /api/users/:handle', ip);
+      // come la pagina profilo: dati del profilo, poi la prima pagina di note
+      const handle = someHandle();
+      get(`/api/users/${handle}`, 'GET /api/users/:handle', ip);
+      get(`/api/users/${handle}/articles?page=0&size=10`, 'GET /api/users/:handle/articles', ip);
     } else if (r < 0.8) {
       get(`/api/tags/${randomTag()}/articles?page=0&size=10`, 'GET /api/tags/:name/articles', ip);
     } else if (r < 0.9) {
-      get(`/api/articles/search?q=${randomSearch()}&page=0&size=10`, 'GET /api/articles/search', ip);
+      // come la pagina di ricerca: note, tag e persone
+      const q = randomSearch();
+      get(`/api/articles/search?q=${q}&page=0&size=10`, 'GET /api/articles/search', ip);
+      get(`/api/tags/suggest?q=${q}&limit=8`, 'GET /api/tags/suggest', ip);
+      get(`/api/users/search?q=${q}&limit=5`, 'GET /api/users/search', ip);
     } else {
       get(`/api/articles?page=${1 + rnd(5)}&size=10`, 'GET /api/articles?page=N', ip);
     }
